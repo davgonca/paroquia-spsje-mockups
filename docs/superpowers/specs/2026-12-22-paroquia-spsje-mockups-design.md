@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-22  
 **Autor:** Estudo co-desenhado com David Gonçalves  
-**Estado:** Em revisão. A versão inicial teve revisão técnica independente; as melhorias do Cartório e do pároco, acrescentadas a 2026-12-22, estão por aprovar. As escolhas novas estão marcadas *(proposta a confirmar)*.  
+**Estado:** Aprovado pelo David a 2026-12-22, incluindo as melhorias do Cartório e do pároco. As escolhas marcadas *(proposta a confirmar)* esperam a resposta do pároco e do Cartório (secção 10).  
 **Repositório-alvo:** `davgonca/paroquia-spsje-mockups` (novo repositório público dedicado com GitHub Pages, `noindex, nofollow` e zero dados pessoais reais)
 
 ---
