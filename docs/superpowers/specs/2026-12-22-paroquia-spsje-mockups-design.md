@@ -234,7 +234,7 @@ Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Ín
 Todas mostram também a mesma informação essencial, para a comparação ser justa:
 - rodapé comum com Missas, Lausperene, Cartório, contactos e donativos (já aplicado no esboço);
 - horários especiais em destaque, quando existirem;
-- bloco de urgências pastorais e porta de acolhimento **«Precisa de nós?»**, com a mesma informação e o desenho próprio de cada maquete. Na Maquete 3, o acolhimento surge logo abaixo das 4 portas.
+- bloco de urgências pastorais e porta de acolhimento **«Precisa de nós?»**, com a mesma informação e o desenho próprio de cada maquete. Na Maquete 3, o acolhimento surge logo abaixo das 4 portas (já aplicado no esboço, com textos a rever com o pároco).
 
 1. **Maquete 1 — «Luz e Presença» (`propostas/luz-e-presenca/index.html`)** — *Cinemática & Contemplativa*
    - Palco editorial em atos alternados (azul paroquial profundo `#1D4362` com textura luminosa de azulejos ↔ esmalte branco AAA `#FAF8F4`). Barra de progresso de leitura no topo, revelações suaves ao deslizar (`animation-timeline: view()`), destaque contemplativo para o Lausperene e transições suaves entre vistas.

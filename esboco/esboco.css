@@ -1104,7 +1104,7 @@ button {
   margin-bottom: 1.35rem;
 }
 
-.p2-quick-3 {
+.p2-quick-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.75rem;
@@ -1567,8 +1567,8 @@ button {
     grid-template-columns: 7fr 5fr;
     padding: 2.75rem 2.5rem;
   }
-  .viewport-frame[data-viewport="desktop"] .p2-quick-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .viewport-frame[data-viewport="desktop"] .p2-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .viewport-frame[data-viewport="desktop"] .p2-bulletin {
     grid-template-columns: 5fr 7fr;
@@ -1601,6 +1601,126 @@ button {
   .viewport-frame[data-viewport="desktop"] .p4-bottom-cell:last-child {
     border-right: 0;
   }
+}
+
+/* ================= ACOLHIMENTO E URGÊNCIAS ================= */
+.acolher {
+  padding: 2.25rem 1.75rem;
+  background: var(--esmalte);
+  font-size: 1rem;
+}
+
+.acolher h3 {
+  margin-bottom: 1.1rem;
+  font-size: 1.45rem;
+}
+
+.acolher-grelha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.acolher h4 {
+  margin-bottom: 0.35rem;
+  font-size: 1.0625rem;
+  color: var(--azul-paroquial);
+}
+
+.acolher p {
+  overflow-wrap: anywhere;
+}
+
+.acolher a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--azul-paroquial);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.acolher-urgencia {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-inline-start: 5px solid var(--ouro-vidrado);
+  background: var(--ouro-suave);
+}
+
+.acolher .acolher-nota {
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  color: var(--tinta-sec);
+}
+
+/* 1. Luz e Presença: título clássico e linha dourada */
+.acolher--p1 h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.acolher--p1 .acolher-item {
+  padding-top: 0.85rem;
+  border-top: 2px solid var(--ouro-vidrado);
+}
+
+/* 2. Casa Comum: cartões claros e letra maior */
+.acolher--p2 {
+  border-top: 1px solid var(--junta);
+  font-size: 1.125rem;
+}
+
+.acolher--p2 h4 {
+  font-size: 1.1875rem;
+}
+
+.acolher--p2 .acolher-nota {
+  font-size: 1rem;
+}
+
+.acolher--p2 .acolher-item,
+.acolher--p3 .acolher-item {
+  padding: 1.1rem;
+  border: 1px solid var(--junta-forte);
+  border-radius: 12px;
+  background: var(--branco);
+}
+
+/* 3. Caminho e Comunidade: continua as 4 portas */
+.acolher--p3 {
+  padding-top: 0;
+  background: var(--fundo-modular);
+}
+
+.acolher--p3 .acolher-item {
+  border-color: transparent;
+  background: var(--azul-nevoa);
+}
+
+.acolher--p3 .acolher-urgencia {
+  border-radius: 12px;
+}
+
+/* 4. Traço Paroquial: linhas finas, sem caixas */
+.acolher--p4 {
+  border-top: 2px solid var(--azul-paroquial);
+  background: var(--papel);
+}
+
+.acolher--p4 h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.acolher--p4 .acolher-item {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--junta-forte);
+}
+
+.acolher--p4 .acolher-urgencia {
+  border-inline-start-width: 2px;
+  background: transparent;
 }
 
 /* ================= RODAPÉ COMUM ÀS 4 PROPOSTAS ================= */

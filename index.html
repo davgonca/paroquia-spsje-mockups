@@ -50,7 +50,7 @@
   <main id="area-principal" class="studio-shell studio-main">
 
     <div class="aviso-esboco" role="note">
-      <p><strong>Isto é um esboço para vermos e comentarmos juntos.</strong> Os menus e botões dentro das propostas ainda não funcionam, e nenhum pedido é enviado ao Cartório. Só os contactos no fim de cada proposta são reais e já funcionam.</p>
+      <p><strong>Isto é um esboço para vermos e comentarmos juntos.</strong> Os menus e botões dentro das propostas ainda não funcionam, e nenhum pedido é enviado ao Cartório. Só o telefone, os emails e o mapa já funcionam, e são os verdadeiros.</p>
       <p>As imagens são ilustrativas, não são fotografias da igreja. Os horários de hoje seguem o cartaz e não contam com feriados, como o Natal.</p>
     </div>
 
@@ -305,7 +305,7 @@
           <section class="p1-act3">
             <div>
               <p class="thumb-kicker-gold">Pedidos ao Cartório</p>
-              <p><strong>Marcação de Missas · Batizados e Casamentos · Catequese</strong></p>
+              <p><strong>Marcação de Missas · Batizados e Casamentos · Catequese · Certidões</strong></p>
               <p class="brand-sub-light">Pedido simples, com um espaço próprio para a equipa do Cartório responder.</p>
             </div>
             <div>
@@ -317,6 +317,7 @@
               <p class="brand-sub-light">Centro Social Paroquial (CSPSPSJE) · Donativos MBWAY: <strong>91 742 70 53</strong></p>
             </div>
           </section>
+          <div class="acolher acolher--p1" data-acolher></div>
           <div class="rodape-paroquia" data-rodape></div>
         </div>
       </div>
@@ -355,10 +356,11 @@
               <p class="kicker-ouro">Casa Aberta a Todas as Gerações</p>
               <h2 class="p2-title">Uma paróquia próxima, clara e fácil de consultar.</h2>
               <p class="p2-lead">Encontre num instante a próxima Missa, leia o Boletim Pastoral em letra confortável ou envie o seu pedido ao Cartório sem precisar de se deslocar primeiro.</p>
-              <div class="p2-quick-3">
+              <div class="p2-quick-grid">
                 <div class="p2-quick-card"><span class="kicker-ouro">Cartório</span><strong>Marcar Missa</strong></div>
                 <div class="p2-quick-card"><span class="kicker-ouro">Sacramentos</span><strong>Batizados e Casamentos</strong></div>
                 <div class="p2-quick-card"><span class="kicker-ouro">Formação</span><strong>Inscrição Catequese</strong></div>
+                <div class="p2-quick-card"><span class="kicker-ouro">Documentos</span><strong>Pedir Certidão</strong></div>
               </div>
             </div>
 
@@ -394,6 +396,7 @@
               </div>
             </div>
           </section>
+          <div class="acolher acolher--p2" data-acolher></div>
           <div class="rodape-paroquia" data-rodape></div>
         </div>
       </div>
@@ -428,7 +431,7 @@
                 <div class="door-card">
                   <p class="kicker-ouro">02 · Cartório</p>
                   <strong>Fazer um Pedido</strong>
-                  <span>Missas · Batizados · Casamentos · Catequese</span>
+                  <span>Missas · Batizados · Casamentos · Catequese · Certidões</span>
                 </div>
                 <div class="door-card">
                   <p class="kicker-ouro">03 · Participar</p>
@@ -452,6 +455,7 @@
             </div>
           </section>
 
+          <div class="acolher acolher--p3" data-acolher></div>
           <section class="p3-movements">
             <div class="p3-mov-head">
               <div>
@@ -575,7 +579,7 @@
             <div class="p4-bottom-cell">
               <p class="kicker-ouro">Cartório Paroquial</p>
               <h3 class="serif-title">2.ª a 6.ª · 10h–12h e 16h–18h</h3>
-              <p>Marcação de Missas, informação de Batizados/Casamentos e Inscrição na Catequese num só lugar.</p>
+              <p>Marcação de Missas, informação de Batizados e Casamentos, Inscrição na Catequese e certidões num só lugar.</p>
             </div>
             <div class="p4-bottom-cell">
               <p class="kicker-ouro">Comunidade &amp; Obra Social</p>
@@ -583,6 +587,7 @@
               <p>Lista dos movimentos, ligação ao Centro Social Paroquial e donativos MBWAY (91 742 70 53).</p>
             </div>
           </section>
+          <div class="acolher acolher--p4" data-acolher></div>
           <div class="rodape-paroquia" data-rodape></div>
         </div>
       </div>
@@ -671,6 +676,34 @@
       <span>Sem fotografias de pessoas nem dados pessoais.</span>
     </div>
   </footer>
+
+  <!-- Acolhimento e urgências: texto único; o desenho muda em cada proposta -->
+  <template id="acolher-comum">
+    <h3>Precisa de nós?</h3>
+    <div class="acolher-grelha">
+      <div class="acolher-item">
+        <h4>Estou de luto</h4>
+        <p>Rezamos consigo e ajudamos a preparar a celebração.</p>
+        <p><a href="tel:+351214661819">Ligar:&nbsp;21&nbsp;466&nbsp;1819</a></p>
+      </div>
+      <div class="acolher-item">
+        <h4>Preciso de ajuda</h4>
+        <p>Fale connosco. A Conferência Vicentina, o Mar Solidário e o Centro Social estão por perto.</p>
+        <p><a href="tel:+351214661819">Ligar:&nbsp;21&nbsp;466&nbsp;1819</a></p>
+      </div>
+      <div class="acolher-item">
+        <h4>Quero aproximar-me da Igreja</h4>
+        <p>Seja qual for o seu caminho, há lugar para si. Escreva-nos.</p>
+        <p><a href="mailto:geral@paroquiaspedroesjoao.pt">geral@paroquiaspedroesjoao.pt</a></p>
+      </div>
+    </div>
+    <div class="acolher-urgencia">
+      <h4>Urgência: falecimento ou unção dos doentes</h4>
+      <p><strong>No horário do Cartório:</strong> <a href="tel:+351214661819">ligar:&nbsp;21&nbsp;466&nbsp;1819</a></p>
+      <p><strong>Fora desse horário:</strong> contacto a indicar pela paróquia</p>
+    </div>
+    <p class="acolher-nota">Textos de exemplo, a rever com o pároco.</p>
+  </template>
 
   <!-- Rodapé comum às 4 propostas: texto único, para a comparação ser justa -->
   <template id="rodape-comum">
