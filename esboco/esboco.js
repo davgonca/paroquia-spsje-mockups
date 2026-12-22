@@ -31,6 +31,12 @@
     });
   });
 
+  /* O mesmo rodapé, com horários e contactos, nas 4 propostas */
+  const rodapeComum = document.getElementById('rodape-comum');
+  document.querySelectorAll('[data-rodape]').forEach((el) => {
+    el.append(rodapeComum.content.cloneNode(true));
+  });
+
   /* «Hoje»: horário semanal do cartaz oficial (0 = domingo). Não contempla feriados nem dias santos. */
   const MISSAS = [['10h00', '11h30', '19h00'], ['19h00'], ['19h00'], ['10h00', '19h00'], ['19h00'], ['10h00', '19h00'], ['19h00']];
   const LAUSPERENE = [

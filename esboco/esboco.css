@@ -456,7 +456,7 @@ button {
 }
 
 /* :where() mantém especificidade zero, para as margens de cada componente prevalecerem */
-:where(.parish-canvas) :where(h2, h3, p, ul, dl, dd, figure) {
+:where(.parish-canvas) :where(h2, h3, h4, p, ul, dl, dd, figure) {
   margin: 0;
 }
 
@@ -1601,6 +1601,50 @@ button {
   .viewport-frame[data-viewport="desktop"] .p4-bottom-cell:last-child {
     border-right: 0;
   }
+}
+
+/* ================= RODAPÉ COMUM ÀS 4 PROPOSTAS ================= */
+.rodape-paroquia {
+  padding: 2rem 1.75rem;
+  border-top: 1px solid var(--junta-forte);
+  background: var(--branco);
+  font-size: 1rem;
+}
+
+.rodape-paroquia h3 {
+  margin-bottom: 1.1rem;
+  font-size: 1.3rem;
+}
+
+/* auto-fit adapta-se à largura da moldura, também na simulação de telemóvel */
+.rodape-grelha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.5rem;
+}
+
+.rodape-grelha h4 {
+  margin-bottom: 0.4rem;
+  font-size: 1.0625rem;
+  color: var(--azul-paroquial);
+}
+
+.rodape-grelha p {
+  margin-bottom: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.rodape-grelha .hora {
+  white-space: nowrap;
+}
+
+.rodape-grelha a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--azul-paroquial);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 /* ================= DAR OPINIÃO ================= */
