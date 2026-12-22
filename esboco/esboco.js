@@ -30,6 +30,47 @@
     });
   });
 
+  /* «Hoje»: horário semanal do cartaz oficial (0 = domingo). Não contempla feriados nem dias santos. */
+  const MISSAS = [['10h00', '11h30', '19h00'], ['19h00'], ['19h00'], ['10h00', '19h00'], ['19h00'], ['10h00', '19h00'], ['19h00']];
+  const LAUSPERENE = [
+    '17h00–18h45',
+    '10h00–13h00 e 17h00–18h45',
+    '10h40–18h45',
+    '10h40–18h45',
+    '10h40–18h45',
+    '17h00–18h45',
+    '17h00–18h45'
+  ];
+
+  function missasDoDia(dia) {
+    const primeiroSabado = dia.getUTCDay() === 6 && dia.getUTCDate() <= 7;
+    return primeiroSabado ? ['10h00', '19h00'] : MISSAS[dia.getUTCDay()];
+  }
+
+  function atualizarHoje() {
+    const partes = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Lisbon', hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }).formatToParts(new Date()).forEach((p) => { partes[p.type] = p.value; });
+
+    const hoje = new Date(Date.UTC(partes.year, partes.month - 1, partes.day));
+    const amanha = new Date(Date.UTC(partes.year, partes.month - 1, Number(partes.day) + 1));
+    const agora = partes.hour + 'h' + partes.minute;
+    const seguinte = missasDoDia(hoje).find((hora) => hora > agora);
+    const textos = {
+      missa: seguinte ? 'Hoje às ' + seguinte : 'Amanhã às ' + missasDoDia(amanha)[0],
+      lausperene: LAUSPERENE[hoje.getUTCDay()]
+    };
+
+    document.querySelectorAll('[data-hoje]').forEach((el) => {
+      el.textContent = textos[el.getAttribute('data-hoje')];
+    });
+  }
+
+  atualizarHoje();
+  setInterval(atualizarHoje, 60000);
+
   function activateTab(tab, moveFocus) {
     const targetId = tab.getAttribute('data-target');
     const apply = () => {
