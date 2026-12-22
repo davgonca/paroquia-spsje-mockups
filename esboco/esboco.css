@@ -26,7 +26,6 @@
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --canvas-base: 16px;
 }
 
 *, *::before, *::after {
@@ -47,8 +46,9 @@ html[data-motion="paused"] {
   scroll-behavior: auto;
 }
 
+/* Todos os tamanhos estão em rem: aumentar a raiz aumenta todo o texto */
 html[data-text-scale="large"] {
-  --canvas-base: 19px;
+  font-size: 118.75%;
 }
 
 body {
@@ -181,6 +181,13 @@ button {
   display: none;
 }
 
+/* Num telemóvel a simulação de ecrã não tem efeito e só ocupa espaço */
+@media (max-width: 767px) {
+  .vp-group {
+    display: none;
+  }
+}
+
 .vp-btn,
 .ctrl-btn {
   min-block-size: 40px;
@@ -309,6 +316,24 @@ button {
 .swatch--esmalte { background: var(--esmalte); }
 .swatch--madeira { background: var(--madeira-altar); }
 
+/* Aviso de esboço, visível em todas as vistas */
+.aviso-esboco {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  border-inline-start: 5px solid var(--ouro-vidrado);
+  background: var(--ouro-suave);
+  font-size: 0.95rem;
+}
+
+.aviso-esboco p {
+  margin: 0;
+}
+
+.aviso-esboco p + p {
+  margin-top: 0.35rem;
+}
+
 /* Grelha 2x2 de comparação */
 .compare-grid {
   display: grid;
@@ -425,18 +450,13 @@ button {
 
 /* ================= CANVAS DA PARÓQUIA ================= */
 .parish-canvas {
-  font-size: var(--canvas-base);
+  font-size: 1rem;
   line-height: 1.55;
   color: var(--tinta);
 }
 
-.parish-canvas h2,
-.parish-canvas h3,
-.parish-canvas p,
-.parish-canvas ul,
-.parish-canvas dl,
-.parish-canvas dd,
-.parish-canvas figure {
+/* :where() mantém especificidade zero, para as margens de cada componente prevalecerem */
+:where(.parish-canvas) :where(h2, h3, p, ul, dl, dd, figure) {
   margin: 0;
 }
 
@@ -463,6 +483,28 @@ button {
     radial-gradient(ellipse 65% 75% at 15% 70%, rgba(29, 67, 98, 0.24), transparent 64%),
     repeating-linear-gradient(90deg, rgba(29, 67, 98, 0.08) 0 1px, transparent 1px 36px),
     repeating-linear-gradient(0deg, rgba(29, 67, 98, 0.08) 0 1px, transparent 1px 36px);
+}
+
+/* Etiqueta «Imagem ilustrativa» */
+.img-nota {
+  position: absolute;
+  inset: auto 0.6rem 0.6rem auto;
+  z-index: 1;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(14, 34, 54, 0.88);
+  color: var(--branco);
+  font-size: 0.8125rem;
+}
+
+.img-nota--linha {
+  position: static;
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.img-nota--topo {
+  inset: 0.6rem 0.6rem auto auto;
 }
 
 /* ================= MINIATURAS NA GRELHA 2×2 ================= */
@@ -959,7 +1001,7 @@ button {
   font-weight: 600;
 }
 
-.adoration-figure {
+.azulejo-figure {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
@@ -967,19 +1009,10 @@ button {
   box-shadow: 0 8px 24px rgba(14, 34, 54, 0.14);
 }
 
-.adoration-figure img {
+.azulejo-figure img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.adoration-figure figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 0.75rem 1rem;
-  font-size: 0.8rem;
-  color: var(--branco);
-  background: linear-gradient(to top, rgba(14, 34, 54, 0.9), transparent);
 }
 
 .p1-act3 {
@@ -996,6 +1029,15 @@ button {
 }
 
 /* ================= PROPOSTA 2: CASA COMUM ================= */
+/* Letra grande de origem: 18px no corpo e nunca menos de 16px */
+.p2-wrap {
+  font-size: 1.125rem;
+}
+
+.p2-wrap :is(.p2-ribbon, .nav-items, .kicker-ouro, .brand-sub-dark, .badge-nevoa, .cta-azul, .btn-pill-outline, .p2-board-row, .p2-quick-card strong, .img-nota) {
+  font-size: 1rem;
+}
+
 .p2-ribbon {
   background: var(--azul-paroquial);
   color: var(--branco);
@@ -1094,6 +1136,7 @@ button {
 
 .p2-today-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -1119,6 +1162,7 @@ button {
 
 .p2-board-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.65rem;
@@ -1142,6 +1186,7 @@ button {
 }
 
 .photo-frame-43 {
+  position: relative;
   border-radius: 12px;
   overflow: hidden;
   aspect-ratio: 4 / 3;
@@ -1430,6 +1475,7 @@ button {
 }
 
 .p4-photo {
+  position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--junta);
@@ -1495,7 +1541,7 @@ button {
   margin-block: 0.35rem 0.4rem;
 }
 
-.p4-bottom-cell p {
+.p4-bottom-cell p:not(.kicker-ouro) {
   font-size: 0.85rem;
   color: var(--tinta-sec);
 }
