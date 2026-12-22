@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-22  
 **Autor:** Estudo co-desenhado com David Gonçalves  
-**Estado:** Pronto para aprovação (após revisão técnica independente)  
+**Estado:** Aprovado pelo David a 2026-12-22, incluindo as melhorias do Cartório e do pároco. As escolhas marcadas *(proposta a confirmar)* esperam a resposta do pároco e do Cartório (secção 10).  
 **Repositório-alvo:** `davgonca/paroquia-spsje-mockups` (novo repositório público dedicado com GitHub Pages, `noindex, nofollow` e zero dados pessoais reais)
 
 ---
@@ -27,8 +27,9 @@ Este projeto entrega um **portal de estudo e pré-visualização interativa em G
 1. **Comparação real entre 4 direções distintas:** disponibilizar 4 maquetes com estruturas, ritmos visuais e hierarquias genuinamente diferentes (não meras variações de cor), a partir de uma página-índice de revisão em GitHub Pages.
 2. **Autenticidade local imediata:** usar o logótipo oficial vetorizado (`@spedrosjoao`), a paleta real da igreja (azul paroquial `#1D4362`, azulejos interiores em azul-cobalto, ouro/mel e esmalte branco, madeira quente do altar), os horários oficiais confirmados no cartaz paroquial (Missas, Capela de N.ª Sr.ª do Livramento, Lausperene, Cartório e Donativos MBWAY) e os movimentos reais da paróquia.
 3. **Conciliar modo cinemático com acessibilidade intergeracional:** combinar transições suaves e ritmo contemplativo com contraste WCAG 2.1 AA/AAA, botão persistente **«Pausar movimento»** (WCAG 2.2.2) e controlo **«Texto maior»** (`A / A+`).
-4. **Testar ponta a ponta os 3 pedidos prioritários e o Painel do Cartório (modo demo):** permitir submeter **Marcação de Missas**, **Pedido de Informação para Sacramentos (Batizados e Casamentos)** e **Inscrição na Catequese**, e gerir esses pedidos imediatamente no **Painel do Cartório**.
+4. **Testar ponta a ponta os pedidos ao Cartório e o respetivo Painel (modo demo):** permitir submeter os 3 pedidos prioritários (**Marcação de Missas**, **Pedido de Informação para Sacramentos (Batizados e Casamentos)** e **Inscrição na Catequese**) e o **Pedido de Certidão**, e gerir esses pedidos imediatamente no **Painel do Cartório**.
 5. **Demonstrar manutenção sem código e apoiar a futura decisão de alojamento:** oferecer um separador de **«Gestão de Conteúdos sem Código (Demo)»** que atualiza em tempo real avisos, boletim, horários e movimentos em todas as maquetes, mais um quadro comparativo claro das opções futuras de alojamento.
+6. **Acolher e responder ao que é urgente:** mostrar em todas as maquetes um contacto para urgências pastorais e uma porta de entrada para quem está de luto, precisa de ajuda ou quer aproximar-se da Igreja.
 
 ### Não-Objetivos (fora desta fase)
 - Não é o site final de produção: não inclui servidor, base de dados remota, envio real de emails nem autenticação real.
@@ -66,6 +67,10 @@ Este projeto entrega um **portal de estudo e pré-visualização interativa em G
   - **Não serão geradas fachadas sintéticas inventadas** da igreja nem da Capela do Livramento, evitando o risco de apresentar edifícios que os paroquianos não reconheçam como seus.
   - Os ativos visuais originais (em WebP com `srcset` responsivo) focam-se exclusivamente em: (1) **murais contemporâneos de azulejos em azul-cobalto, ouro/mel e luz natural** inspirados diretamente nas fotografias do interior real, sem pessoas; (2) **texturas arquitetónicas de esmalte branco, madeira de nogueira e luz litúrgica**; e (3) **vetorização SVG fiel do logótipo oficial** traçada diretamente a partir do cartaz fornecido. Ficam ainda espaços limpos preparados para substituir facilmente por fotografias oficiais reais (sem rostos ou com consentimento) na fase de produção.
 - **Faixa de demonstração transparente:** indicação clara em todas as páginas de que se trata de maquetes de validação e de que nenhum pedido é enviado para o Cartório real.
+- **Dados sensíveis na fase de produção *(proposta a confirmar)*:** pedidos de sacramentos e intenções de Missa revelam convicções religiosas, que são uma categoria especial de dados no RGPD (art. 9.º), e a unção dos doentes envolve dados de saúde. Antes de o site receber pedidos reais, a paróquia define por escrito:
+  - quem vê cada tipo de pedido, incluindo os dados de menores da Catequese;
+  - durante quanto tempo se guardam os pedidos e quem os apaga;
+  - o texto de informação e de consentimento, validado com o Patriarcado.
 
 ### Arquitetura de Navegação Interna de Cada Maquete *(decisão nossa)*
 Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidade para paroquianos seniores e conforto em telemóvel (`390×844`):
@@ -132,6 +137,10 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
      - Sexta-feira, Sábado e Domingo: `17h00–18h45`
    - **Cartório Paroquial:**
      - Segunda a Sexta-feira: `10h00–12h00` e `16h00–18h00` (o motor calcula se está *Aberto agora* ou qual a próxima abertura, respeitando alterações feitas no editor sem código).
+   - **Horários especiais (Natal, Tríduo Pascal, Páscoa, feriados e dias santos):**
+     - Cada data especial tem o seu próprio horário e **substitui** o horário semanal nesse dia: Missas, Lausperene e Cartório.
+     - Aparecem em destaque no topo do site desde 15 dias antes *(proposta a confirmar)* e saem sozinhos depois da data.
+     - Na maquete usam-se datas de exemplo, marcadas `(Exemplo)`, até a paróquia indicar as reais.
 
 3. **Diretório de Movimentos e Pastorais (12 entradas + cartão CSPSPSJE):**
    - **Confirmados (8):**
@@ -158,7 +167,7 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
 
 ## 6. Motor Funcional Partilhado (`shared/motor-paroquia.js`)
 
-### 6.1 Pedidos dos Paroquianos (3 fluxos)
+### 6.1 Pedidos dos Paroquianos (4 fluxos), Urgências e Acolhimento
 1. **Marcação de Missa:**
    - Campos: **local** (*Igreja Paroquial* por defeito, ou *Capela de N.ª Sr.ª do Livramento — Domingo 10h30 quinzenal, sujeito a confirmação de calendário*) *(decisão nossa)*, tipo de intenção (*Sufrágio*, *Ação de graças*, *Intenção particular*), descrição da intenção, data pretendida, lista dinâmica de horários disponíveis para esse dia/local (calculada pelo motor a partir do horário ativo!), nome de quem pede, contacto (telefone ou email) e observações.
    - Nota visível: *«Pedido sujeito a confirmação pela equipa do Cartório.»*
@@ -166,20 +175,40 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
    - Campos: escolha entre **Batizado** ou **Casamento** → exibe de imediato um resumo orientador (antecedência recomendada, documentos habituais e passos na paróquia, poupando contactos repetitivos ao Cartório), época/mês pretendido, nome, contacto e dúvida.
 3. **Inscrição na Catequese:**
    - Campos: ano/etapa (1.º ao 10.º ano / Crisma), primeiro nome fictício de demonstração *(lembrete explícito para não introduzir dados reais de menores na maquete)*, nome do encarregado de educação, contacto, preferência de horário e caixa de conhecimento RGPD.
+4. **Pedido de Certidão** *(proposta a confirmar)*:
+   - Campos: tipo (*Batismo*, *Crisma* ou *Matrimónio*), nome de quem consta no registo, data ou ano aproximado, finalidade (por exemplo, casamento ou ser padrinho/madrinha), nome de quem pede e contacto.
+   - Nota visível: *«O Cartório confirma onde está o registo e como levantar a certidão.»*
 
 - **Ao submeter:** gera código `PED-2026-XXX`, guarda no estado partilhado, anuncia confirmação acessível (`aria-live`) e mostra atalho imediato **«Ver este pedido no Painel do Cartório →»**.
+- **Urgências pastorais (falecimento e unção dos doentes)** *(proposta a confirmar)*:
+  - **Não têm formulário:** ninguém nesta situação deve ficar à espera de resposta a um pedido escrito.
+  - Todas as maquetes mostram um bloco sempre fácil de encontrar, com o telefone do Cartório, o seu horário e um contacto para fora de horas.
+  - Enquanto a paróquia não indicar esse contacto, a maquete mostra *«Contacto a indicar pela paróquia»*. Não se inventa nenhum número.
+- **«Precisa de nós?»: porta de acolhimento** *(proposta a confirmar)*:
+  - Três entradas em linguagem simples: *«Estou de luto»*, *«Preciso de ajuda»* e *«Quero aproximar-me da Igreja»*.
+  - Cada uma tem uma mensagem breve e um contacto direto. A ajuda liga também à Conferência Vicentina, ao Mar Solidário e ao Centro Social Paroquial.
+  - Não pede que se descreva a situação por escrito, para não recolher dados sensíveis.
 
 ### 6.2 Painel da Equipa do Cartório (Demo) e Papéis *(decisão nossa sobre papéis e edição estruturada)*
 - **Seletor de papel simulado em 1 clique** (com aviso claro de que na produção existirá autenticação real):
-  - **Secretariado do Cartório:** acesso completo à gestão de todos os pedidos (filtrar, alterar estados, registar notas internas assinadas como *Cartório Paroquial*, simular resposta ao paroquiano) e à edição de avisos, horários e movimentos.
+  - **Secretariado do Cartório:** gestão de todos os pedidos (filtrar, alterar estados, registar notas internas assinadas como *Cartório Paroquial*, simular resposta ao paroquiano) e à edição de avisos, horários e movimentos.
   - **Pároco / Coordenação:** acesso completo a tudo acima + assinatura de notas como *Pároco / Coordenação* + controlo exclusivo de **publicar/atualizar o Boletim Pastoral da semana** (quando em modo *Secretariado*, o formulário do Boletim aparece em modo «Rascunho — publicação reservada à Coordenação/Pároco» com botão de 1 clique para alternar de papel e testar de imediato, garantindo que nenhum revisor fica bloqueado).
+    - **Notas reservadas** *(proposta a confirmar)*: o pároco pode marcar uma nota como reservada, e o Secretariado vê apenas que ela existe.
+    - **Delegação da publicação** *(proposta a confirmar)*: quando está ausente, o pároco autoriza o Secretariado a publicar o Boletim até uma data à escolha. A autorização termina sozinha nessa data.
 - **Separador 1 — Caixa de Pedidos:**
   - Contadores por estado (*Novo*, *Em análise*, *Confirmado*, *Concluído*).
-  - 5 pedidos fictícios pré-carregados `(Exemplo)` cobrindo Missas, Batizado, Casamento e Catequese.
+  - 7 pedidos fictícios pré-carregados `(Exemplo)` cobrindo Missas, Batizado, Casamento, Catequese, uma certidão e um funeral registado por telefone.
+  - **«Registar pedido recebido»:** o Cartório introduz os pedidos feitos por telefone ou ao balcão, incluindo funerais, para existir uma só lista. Cada pedido mostra a origem (*Site*, *Telefone* ou *Balcão*).
+  - **Funerais no topo da lista**, assinalados como urgentes por texto e ícone, e não só pela cor.
+  - **Responsável:** cada pedido pode ser atribuído a uma pessoa da equipa (nomes `(Exemplo)`), com filtro *«Os meus pedidos»*.
+  - **Pedidos novos e parados:** contador de pedidos novos sempre visível e destaque para os que estão há mais de 3 dias úteis sem resposta *(prazo a confirmar)*. A maquete simula o email de aviso ao Cartório, sem o enviar.
   - Filtros por tipo e estado, painel de detalhe, transição de estados, registo de notas internas e simulação de envio de resposta com histórico datado.
-- **Separador 2 — Gestão de Conteúdos sem Código (Demo):**
+- **Separador 2 — Intenções por Missa:**
+  - Escolhe-se o dia e a Missa, e aparece a lista das intenções **confirmadas**, pronta a imprimir para o celebrante através de `print.css`.
+  - A folha impressa traz só a intenção e o tipo. Não inclui contactos nem observações internas.
+- **Separador 3 — Gestão de Conteúdos sem Código (Demo):**
   - **Aviso de destaque no topo do site** (ligar/desligar + texto).
-  - **Edição estruturada de horários em tempo real:** alterar horários de Missa de um dia da semana, ligar/desligar o aviso *«Há Missa na Capela do Livramento este domingo (10h30)»*, editar horário de atendimento do Cartório e acrescentar uma nota de exceção litúrgica — recalculando automaticamente a tabela pública, o indicador **«Próxima Missa»**, o estado **«Cartório aberto/fechado»** e os horários disponíveis no formulário de Marcação de Missa!
+  - **Edição estruturada de horários em tempo real:** alterar horários de Missa de um dia da semana, ligar/desligar o aviso *«Há Missa na Capela do Livramento este domingo (10h30)»*, editar horário de atendimento do Cartório e criar **horários especiais** por data (Natal, Páscoa, feriados e dias santos) — recalculando automaticamente a tabela pública, o indicador **«Próxima Missa»**, o estado **«Cartório aberto/fechado»** e os horários disponíveis no formulário de Marcação de Missa!
   - **Boletim Pastoral da semana** (título, resumo/reflexão e avisos).
   - **Movimentos** (editar resumo de um movimento existente ou adicionar um novo movimento de teste).
   - Botão **«Repor demonstração original»** sempre acessível.
@@ -202,6 +231,11 @@ Pensada para abrir diretamente na reunião do Conselho Pastoral e da Equipa da V
 ### 7.1 As 4 Maquetes Completas (`propostas/...`)
 Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Índice · Saltar entre Propostas 1–4 · Pausar movimento · Texto maior*) e acesso direto ao *Painel do Cartório (Demo)*.
 
+Todas mostram também a mesma informação essencial, para a comparação ser justa:
+- rodapé comum com Missas, Lausperene, Cartório, contactos e donativos (já aplicado no esboço);
+- horários especiais em destaque, quando existirem;
+- bloco de urgências pastorais e porta de acolhimento **«Precisa de nós?»**, com a mesma informação e o desenho próprio de cada maquete. Na Maquete 3, o acolhimento surge logo abaixo das 4 portas.
+
 1. **Maquete 1 — «Luz e Presença» (`propostas/luz-e-presenca/index.html`)** — *Cinemática & Contemplativa*
    - Palco editorial em atos alternados (azul paroquial profundo `#1D4362` com textura luminosa de azulejos ↔ esmalte branco AAA `#FAF8F4`). Barra de progresso de leitura no topo, revelações suaves ao deslizar (`animation-timeline: view()`), destaque contemplativo para o Lausperene e transições suaves entre vistas.
 2. **Maquete 2 — «Casa Comum» (`propostas/casa-comum/index.html`)** — *Editorial Luminosa & Acessibilidade em 1.º Lugar*
@@ -216,9 +250,10 @@ Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Ín
 ## 8. Verificação e Qualidade Automatizada
 
 - **Validação HTML:** `html-validate` nas 5 páginas (`index.html` + 4 propostas).
-- **Testes unitários (`node --test`):** cálculo da Próxima Missa (incluindo 1.º sábado do mês), estado do Cartório, horários disponíveis por dia/local na Marcação de Missas, criação/transição de pedidos, permissões dos papéis do Cartório e edição estruturada + reposição no CMS demo.
+- **Testes unitários (`node --test`):** cálculo da Próxima Missa (incluindo 1.º sábado do mês), estado do Cartório, horários disponíveis por dia/local na Marcação de Missas, criação/transição de pedidos, permissões dos papéis do Cartório e edição estruturada + reposição no CMS demo. Incluem ainda: horário especial a substituir o semanal (Próxima Missa, Cartório e horários do formulário), funerais no topo da lista, pedidos sem resposta fora do prazo, lista de intenções só com pedidos confirmados e sem contactos, notas reservadas e fim automático da delegação.
 - **Testes automatizados de interface e acessibilidade (Playwright + `@axe-core/playwright`):**
   - Desktop (`1440×900`) e telemóvel (`390×844`) nas 5 páginas e nas vistas Site Público + Painel do Cartório.
+  - Segundo fluxo completo: registar um funeral por telefone → atribuir responsável → confirmar; e confirmar uma Missa → imprimir a folha de intenções.
   - Zero violações WCAG 2.1 AA, zero erros de consola, zero overflow horizontal, verificação real de «Pausar movimento» e «Texto maior», e fluxo E2E completo (submeter pedido → gerir no Cartório → editar horário/aviso/boletim sem código → confirmar atualização imediata no Site Público).
 - **GitHub Actions:** validação automática em cada push + publicação automática em GitHub Pages.
 
@@ -228,5 +263,25 @@ Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Ín
 
 - Escolha final das famílias tipográficas (priorizando legibilidade, leveza e carregamento rápido).
 - Curvas exatas de transição/animação, breakpoints responsivos e organização interna das folhas CSS de cada maquete.
-- Redação detalhada dos 5 pedidos fictícios `(Exemplo)`, das 3 edições de demonstração do Boletim Pastoral e dos textos base dos 4 movimentos etiquetados como «Exemplo a confirmar».
+- Redação detalhada dos 7 pedidos fictícios `(Exemplo)`, das 3 edições de demonstração do Boletim Pastoral e dos textos base dos 4 movimentos etiquetados como «Exemplo a confirmar».
 - Estrutura fina dos testes Playwright e da GitHub Action de validação e deploy.
+
+---
+
+## 10. Por Confirmar com o Pároco e o Cartório
+
+As maquetes podem avançar sem estas respostas, usando textos de exemplo assinalados. O site final não.
+
+**Com o pároco**
+- [ ] Contacto para urgências pastorais fora do horário do Cartório, e quem atende.
+- [ ] Horário das confissões, que não consta do cartaz.
+- [ ] Horários especiais do Natal, do Tríduo Pascal e da Páscoa.
+- [ ] Quem acolhe os contactos de *«Estou de luto»*, *«Preciso de ajuda»* e *«Quero aproximar-me da Igreja»*.
+- [ ] Quem pode publicar o Boletim na sua ausência.
+- [ ] Quem pode ver cada tipo de pedido e durante quanto tempo se guardam os dados.
+
+**Com o Cartório**
+- [ ] Que certidões se pedem mais e que dados são necessários para as encontrar.
+- [ ] Como se tratam hoje os pedidos de funeral, do primeiro contacto à celebração.
+- [ ] Prazo razoável para responder a um pedido.
+- [ ] Que informação deve ter a folha de intenções entregue ao celebrante.
