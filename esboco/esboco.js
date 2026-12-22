@@ -5,6 +5,7 @@
   const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
   const vpGroup = document.getElementById('viewport-switch');
   const vpButtons = Array.from(document.querySelectorAll('[data-set-vp]'));
+  const ctaOpiniao = document.getElementById('cta-opiniao');
   const frames = Array.from(document.querySelectorAll('.viewport-frame'));
   const btnTextScale = document.getElementById('btn-text-scale');
   const btnMotion = document.getElementById('btn-motion-toggle');
@@ -83,7 +84,10 @@
         p.hidden = p.id !== targetId;
       });
       if (vpGroup) {
-        vpGroup.hidden = targetId === 'panel-comparar';
+        vpGroup.hidden = !document.querySelector('#' + targetId + ' .viewport-frame');
+      }
+      if (ctaOpiniao) {
+        ctaOpiniao.hidden = targetId === 'panel-opiniao';
       }
     };
 
@@ -120,7 +124,7 @@
     btn.addEventListener('click', () => {
       const targetTab = document.getElementById(btn.getAttribute('data-open-tab'));
       if (targetTab) {
-        activateTab(targetTab, false);
+        activateTab(targetTab, true);
         window.scrollTo({ top: 0, behavior: isMotionReduced() ? 'auto' : 'smooth' });
       }
     });
@@ -169,4 +173,65 @@
       announce(visible + ' movimentos visíveis');
     });
   });
+
+  /* Perguntas ao Conselho: as respostas ficam só nesta página, até a pessoa as copiar */
+  const btnCopiar = document.getElementById('btn-copiar');
+  if (btnCopiar) {
+    const estado = document.getElementById('opiniao-estado');
+    const resumo = document.getElementById('opiniao-resumo');
+    const campoTexto = document.getElementById('opiniao-texto');
+    const opcoes = (nome) => Array.from(document.querySelectorAll('input[name="' + nome + '"]'));
+    const escolhidas = (nome) => opcoes(nome).filter((o) => o.checked).map((o) => o.value).join('; ');
+    const escrito = (id) => document.getElementById(id).value.trim();
+
+    /* A segunda escolha tem de ser diferente da primeira */
+    opcoes('q1-primeira').forEach((primeira) => {
+      primeira.addEventListener('change', () => {
+        opcoes('q1-segunda').forEach((segunda) => {
+          segunda.disabled = segunda.value === primeira.value;
+          if (segunda.disabled) segunda.checked = false;
+        });
+      });
+    });
+
+    /* Pergunta 3: no máximo duas */
+    opcoes('q3').forEach((opcao) => {
+      opcao.addEventListener('change', () => {
+        const cheio = opcoes('q3').filter((o) => o.checked).length >= 2;
+        opcoes('q3').forEach((o) => { o.disabled = cheio && !o.checked; });
+      });
+    });
+
+    btnCopiar.addEventListener('click', async () => {
+      const respostas = [
+        ['1. Primeira escolha', escolhidas('q1-primeira')],
+        ['1. Segunda escolha', escolhidas('q1-segunda')],
+        ['1. Porquê', escrito('q1-porque')],
+        ['2. Mais fácil de ler', escolhidas('q2')],
+        ['3. Procuraria primeiro', escolhidas('q3')],
+        ['4. Mudaria ou juntaria', escrito('q4')],
+        ['5. O meu movimento ou serviço', escrito('q5')],
+        ['Movimento que represento', escrito('q-movimento')]
+      ];
+
+      if (!respostas.some((r) => r[1])) {
+        resumo.hidden = true;
+        estado.textContent = 'Responda a pelo menos uma pergunta antes de copiar.';
+        return;
+      }
+
+      campoTexto.value = 'A minha opinião sobre o site da paróquia\n\n' +
+        respostas.map((r) => r[0] + ': ' + (r[1] || 'sem resposta')).join('\n');
+      resumo.hidden = false;
+
+      try {
+        await navigator.clipboard.writeText(campoTexto.value);
+        estado.textContent = 'Respostas copiadas. Agora cole-as numa mensagem e envie-a a quem lhe enviou este link. Obrigado!';
+      } catch {
+        campoTexto.focus();
+        campoTexto.select();
+        estado.textContent = 'Não foi possível copiar automaticamente. O texto está selecionado em baixo: copie-o e cole-o numa mensagem.';
+      }
+    });
+  }
 })();

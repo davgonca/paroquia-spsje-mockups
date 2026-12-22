@@ -1603,6 +1603,153 @@ button {
   }
 }
 
+/* ================= DAR OPINIÃO ================= */
+.cta-opiniao {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--borda-estudo);
+  background: var(--branco);
+  text-align: center;
+}
+
+.cta-opiniao p {
+  margin: 0 0 0.85rem;
+}
+
+.cta-opiniao .btn-open-proposal {
+  max-width: 24rem;
+}
+
+.opiniao {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.opiniao h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.opiniao > p {
+  margin: 0 0 0.5rem;
+}
+
+.pergunta {
+  min-width: 0;
+  margin: 1.25rem 0 0;
+  padding: 1.1rem;
+  border: 1px solid var(--borda-estudo);
+  border-radius: 12px;
+  background: var(--branco);
+}
+
+.pergunta > legend,
+.pergunta-titulo {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--azul-paroquial);
+}
+
+/* Mantém a pergunta dentro da caixa, em vez de sobre a borda */
+.pergunta > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.75rem;
+}
+
+.pergunta > legend + * {
+  clear: both;
+}
+
+.pergunta-titulo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.escolha {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.escolha:last-child {
+  margin-bottom: 0;
+}
+
+.escolha > legend,
+.rotulo {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.pergunta textarea + .rotulo {
+  margin-top: 0.85rem;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 44px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  background: var(--azul-nevoa);
+}
+
+.opcao:has(:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.opcao input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  accent-color: var(--azul-paroquial);
+}
+
+.opiniao textarea,
+.opiniao input[type="text"] {
+  display: block;
+  width: 100%;
+  min-block-size: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--tinta-sec);
+  border-radius: 8px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.opiniao textarea {
+  resize: vertical;
+}
+
+:where(input, textarea):focus-visible {
+  outline: 3px solid var(--ouro-vidrado);
+  outline-offset: 2px;
+}
+
+.opiniao #btn-copiar {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+
+.opiniao .opiniao-estado {
+  margin-block: 0.75rem;
+  font-weight: 600;
+}
+
 /* ================= MOVIMENTO PROGRESSIVO E REDUZIDO ================= */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="paused"]) .cinematic-pan {
@@ -1654,7 +1801,7 @@ html[data-motion="paused"] ::view-transition-new(*) {
 }
 
 @media print {
-  .studio-header, .preview-bar, .btn-open-proposal {
+  .studio-header, .preview-bar, .cta-opiniao, .btn-open-proposal {
     display: none !important;
   }
   body {

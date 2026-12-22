@@ -39,6 +39,7 @@
           <button type="button" role="tab" id="tab-p2" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p2">2. Casa Comum</button>
           <button type="button" role="tab" id="tab-p3" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p3">3. Caminho e Comunidade</button>
           <button type="button" role="tab" id="tab-p4" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p4">4. Traço Paroquial</button>
+          <button type="button" role="tab" id="tab-opiniao" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-opiniao">Dar opinião</button>
         </div>
       </nav>
     </div>
@@ -581,6 +582,81 @@
           </section>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== PAINEL 5: DAR OPINIÃO ==================== -->
+    <div id="panel-opiniao" role="tabpanel" aria-labelledby="tab-opiniao" hidden>
+      <div class="opiniao">
+        <h2>A sua opinião conta</h2>
+        <p>São 5 perguntas e não há respostas certas nem erradas. Responda só ao que quiser.</p>
+        <p>No fim, copie as respostas e envie-as a quem lhe enviou este link. O site não guarda nem envia nada, e não precisa de indicar o seu nome.</p>
+
+        <fieldset class="pergunta">
+          <legend>1. Qual das propostas sente mais como a nossa paróquia?</legend>
+          <fieldset class="escolha">
+            <legend>Primeira escolha</legend>
+            <label class="opcao"><input type="radio" name="q1-primeira" value="1. Luz e Presença"> <span>1. Luz e Presença</span></label>
+            <label class="opcao"><input type="radio" name="q1-primeira" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
+            <label class="opcao"><input type="radio" name="q1-primeira" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
+            <label class="opcao"><input type="radio" name="q1-primeira" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+          </fieldset>
+          <fieldset class="escolha">
+            <legend>Segunda escolha</legend>
+            <label class="opcao"><input type="radio" name="q1-segunda" value="1. Luz e Presença"> <span>1. Luz e Presença</span></label>
+            <label class="opcao"><input type="radio" name="q1-segunda" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
+            <label class="opcao"><input type="radio" name="q1-segunda" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
+            <label class="opcao"><input type="radio" name="q1-segunda" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+          </fieldset>
+          <label for="q1-porque" class="rotulo">Numa frase, porquê?</label>
+          <textarea id="q1-porque" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="pergunta">
+          <legend>2. Qual é a mais fácil de ler e de perceber, a pensar em todas as idades?</legend>
+          <div class="escolha">
+            <label class="opcao"><input type="radio" name="q2" value="1. Luz e Presença"> <span>1. Luz e Presença</span></label>
+            <label class="opcao"><input type="radio" name="q2" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
+            <label class="opcao"><input type="radio" name="q2" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
+            <label class="opcao"><input type="radio" name="q2" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+            <label class="opcao"><input type="radio" name="q2" value="Não noto diferença"> <span>Não noto diferença</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="pergunta">
+          <legend>3. O que procuraria primeiro no site? Escolha até duas.</legend>
+          <div class="escolha">
+            <label class="opcao"><input type="checkbox" name="q3" value="Horários de Missas e Lausperene"> <span>Horários de Missas e Lausperene</span></label>
+            <label class="opcao"><input type="checkbox" name="q3" value="Pedidos ao Cartório"> <span>Pedidos ao Cartório</span></label>
+            <label class="opcao"><input type="checkbox" name="q3" value="Movimentos"> <span>Movimentos</span></label>
+            <label class="opcao"><input type="checkbox" name="q3" value="Boletim e avisos"> <span>Boletim e avisos</span></label>
+            <label class="opcao"><input type="checkbox" name="q3" value="Contactos e donativos"> <span>Contactos e donativos</span></label>
+          </div>
+        </fieldset>
+
+        <div class="pergunta">
+          <label for="q4" class="pergunta-titulo">4. O que mudaria na sua proposta preferida, ou que ideia de outra lhe juntaria?</label>
+          <textarea id="q4" rows="3"></textarea>
+        </div>
+
+        <div class="pergunta">
+          <label for="q5" class="pergunta-titulo">5. Que frase curta descreve bem o seu movimento ou serviço? Se ele ainda não aparece na página, diga-nos.</label>
+          <textarea id="q5" rows="3"></textarea>
+          <label for="q-movimento" class="rotulo">Movimento ou serviço que representa (opcional)</label>
+          <input type="text" id="q-movimento" autocomplete="off">
+        </div>
+
+        <button type="button" id="btn-copiar" class="btn-open-proposal">Copiar respostas</button>
+        <p id="opiniao-estado" class="opiniao-estado" role="status"></p>
+        <div id="opiniao-resumo" hidden>
+          <label for="opiniao-texto" class="rotulo">As suas respostas</label>
+          <textarea id="opiniao-texto" rows="14" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="cta-opiniao" class="cta-opiniao">
+      <p><strong>Já viu as quatro propostas?</strong> Diga-nos o que pensa em 5 perguntas.</p>
+      <button type="button" class="btn-open-proposal" data-open-tab="tab-opiniao">Dar a minha opinião →</button>
     </div>
 
   </main>
