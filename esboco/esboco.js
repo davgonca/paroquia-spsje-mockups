@@ -31,10 +31,12 @@
     });
   });
 
-  /* O mesmo rodapé, com horários e contactos, nas 4 propostas */
-  const rodapeComum = document.getElementById('rodape-comum');
-  document.querySelectorAll('[data-rodape]').forEach((el) => {
-    el.append(rodapeComum.content.cloneNode(true));
+  /* O mesmo conteúdo nas 4 propostas: rodapé, acolhimento e urgências */
+  [['rodape-comum', '[data-rodape]'], ['acolher-comum', '[data-acolher]']].forEach(([modelo, destino]) => {
+    const conteudo = document.getElementById(modelo).content;
+    document.querySelectorAll(destino).forEach((el) => {
+      el.append(conteudo.cloneNode(true));
+    });
   });
 
   /* «Hoje»: horário semanal do cartaz oficial (0 = domingo). Não contempla feriados nem dias santos. */
