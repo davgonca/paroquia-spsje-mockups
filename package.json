@@ -1,0 +1,8 @@
+{
+  "name": "paroquia-spsje-mockups",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,19 @@
+/* Cores e letras da paróquia, comuns às maquetes */
+:root {
+  --azul-paroquial: #1D4362;
+  --azul-liturgico: #262E5E;
+  --azul-nevoa: #EAF1F7;
+  --ouro-vidrado: #B88735;
+  --ouro-suave: #F7EFE0;
+  --ouro-tinta: #6B490E;
+  --esmalte: #FAF8F4;
+  --superficie: #FFFFFF;
+  --madeira-altar: #4B2E1E;
+  --tinta-principal: #142230;
+  --tinta-secundaria: #3B4E60;
+  --junta-azulejo: rgba(29, 67, 98, 0.16);
+  --contorno: #6F8496;
+
+  --letra-titulo: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --letra-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}

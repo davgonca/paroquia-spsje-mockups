@@ -190,6 +190,8 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
   - Não pede que se descreva a situação por escrito, para não recolher dados sensíveis.
 
 ### 6.2 Painel da Equipa do Cartório (Demo) e Papéis *(decisão nossa sobre papéis e edição estruturada)*
+*Construído em `cartorio/`, como página própria comum às quatro maquetes. Enquanto não existir o site público, a secção «Como aparece no site» mostra o efeito de cada alteração.*
+
 - **Seletor de papel simulado em 1 clique** (com aviso claro de que na produção existirá autenticação real):
   - **Secretariado do Cartório:** gestão de todos os pedidos (filtrar, alterar estados, registar notas internas assinadas como *Cartório Paroquial*, simular resposta ao paroquiano) e à edição de avisos, horários e movimentos.
   - **Pároco / Coordenação:** acesso completo a tudo acima + assinatura de notas como *Pároco / Coordenação* + controlo exclusivo de **publicar/atualizar o Boletim Pastoral da semana** (quando em modo *Secretariado*, o formulário do Boletim aparece em modo «Rascunho — publicação reservada à Coordenação/Pároco» com botão de 1 clique para alternar de papel e testar de imediato, garantindo que nenhum revisor fica bloqueado).
