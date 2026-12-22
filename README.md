@@ -11,11 +11,13 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
   - `index.html`, `esboco/esboco.css`, `esboco/esboco.js` — Esboço visual interativo sem dependências externas das 4 direções (**1. Luz e Presença**, **2. Casa Comum**, **3. Caminho e Comunidade**, **4. Traço Paroquial**), com alternância Computador/Telemóvel, **Texto maior (A+)**, **Pausar movimento** e filtro de movimentos.
   - `img/logo-paroquia.svg` e `img/logo-paroquia-traco.svg` — Logótipo oficial vetorizado a partir do cartaz (`#1D4362`).
   - `img/azulejo-*.webp` — Ativos visuais originais inspirados nos murais contemporâneos de azulejos interiores da igreja (sem pessoas nem rostos identificáveis, variantes 1200 px e 640 px).
+  - `cartorio/` — **Painel do Cartório (demonstração)**: pedidos, folha de intenções por Missa e conteúdos do site. Os dados são inventados e ficam só no navegador de quem experimenta.
+  - `shared/` — base comum às maquetes: `motor-paroquia.js` (regras), `paroquia-data.js` (dados oficiais), `tokens.css` (cores e letras) e `conforto.js` (texto maior e movimento).
+  - `tests/` — testes das regras.
   - `robots.txt` e `.nojekyll` — Preparado para GitHub Pages com bloqueio de indexação (`noindex, nofollow`).
 - **Próximo passo sugerido no Claude Code:**
   1. Rever com o David o documento de desenho (`docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md`) e o esboço visual (`index.html`).
   2. Após aprovação/afinações do David, criar o plano de implementação (`docs/superpowers/plans/...`) e construir:
-     - motor partilhado (`shared/tokens.css`, `shared/paroquia-data.js`, `shared/motor-paroquia.js`);
      - página-índice de revisão com roteiro de validação e quadro comparativo de alojamento sem código;
      - as 4 maquetes completas navegáveis (`propostas/luz-e-presenca/`, `propostas/casa-comum/`, `propostas/caminho-e-comunidade/`, `propostas/traco-paroquial/`);
      - testes automatizados (`html-validate`, `node --test`, Playwright + `@axe-core/playwright`) e GitHub Action de qualidade + deploy em GitHub Pages.
@@ -28,5 +30,7 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
 ## Testar localmente
 ```bash
 python3 -m http.server 8080
-# abrir http://localhost:8080
+# abrir http://localhost:8080 (o painel está em /cartorio/)
+
+npm test   # testes das regras do painel (não instala nada)
 ```

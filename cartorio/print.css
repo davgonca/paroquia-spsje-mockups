@@ -1,0 +1,22 @@
+/* No papel fica só o conteúdo: a folha de intenções, o pedido aberto ou a pré-visualização */
+@page { margin: 18mm; }
+
+.topo, .demo, .barra, .rodape, .saltar, .anuncio, .email, .coluna-lista, .voltar, .editar,
+.escolher-missa, #por-confirmar, .ficha form, #form-registo, dialog { display: none !important; }
+
+.coluna-detalhe { display: block !important; }
+.largura { max-width: none; padding: 0; }
+[role="tabpanel"], #painel-intencoes { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; }
+.pedidos, .conteudos { display: block; }
+.previa { padding: 0; border: 0; background: none; }
+
+.folha {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  font-size: 15pt;
+}
+
+.folha li { font-size: 17pt; break-inside: avoid; }
