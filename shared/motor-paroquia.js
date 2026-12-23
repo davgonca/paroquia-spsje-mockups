@@ -76,7 +76,7 @@ const diaDaSemana = (dia) => new Date(dia + 'T00:00:00Z').getUTCDay();
 const formatoHora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 /* Domingo de Páscoa no calendário gregoriano (algoritmo de Meeus, Jones e Butcher) */
-function pascoa(ano) {
+export function pascoa(ano) {
   const a = ano % 19;
   const b = Math.floor(ano / 100);
   const c = ano % 100;
