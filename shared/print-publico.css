@@ -11,6 +11,8 @@
 .hero-acoes,
 .barra-progresso,
 .portas-intencao,
+#sec-pedidos,
+section:has([data-bloco="pedidos"]),
 [data-bloco="pedidos"],
 .sacramentos-topo-acoes,
 .sacramento-acoes,
@@ -48,6 +50,7 @@ body {
 
 /* Imagens ilustrativas e camadas decorativas não desperdiçam tinta */
 img[data-ilustrativa],
+.masthead-figura,
 .hero-fundo,
 .hero-velatura {
   display: none !important;

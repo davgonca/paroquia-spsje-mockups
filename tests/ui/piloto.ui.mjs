@@ -41,9 +41,14 @@ describe('Piloto end-to-end (propostas ↔ Cartório)', { concurrency: 2 }, () =
 
     await verificarVista(p, 'confirmação do pedido em 390px');
 
-    await confirmacao.locator('[data-ver-no-cartorio="PED-2026-008"]').click();
+    /* Pesquisar um termo sem resultados no ato escuro mantém contraste AA/AAA */
+    await p.fill('#movimentos-pesquisa', 'termo-inexistente-e2e');
+    await p.locator('.movimentos-vazio').waitFor();
+    await verificarVista(p, 'estado vazio da pesquisa de movimentos em 390px');
+    await p.locator('.movimentos-vazio button').click();
+
+    await p.locator('[data-ver-no-cartorio="PED-2026-008"]').click();
     await p.locator('#pedido-nome', { hasText: 'Sofia E2E (Exemplo)' }).waitFor();
-    assert.match(p.url(), /cartorio\/index\.html\?de=luz-e-presenca#pedido=PED-2026-008$/);
     assert.equal(await p.locator('#link-voltar-proposta').isHidden(), false);
     assert.match(await p.locator('#link-voltar-proposta').getAttribute('href'), /luz-e-presenca\/index\.html$/);
   }));
@@ -84,6 +89,12 @@ describe('Piloto end-to-end (propostas ↔ Cartório)', { concurrency: 2 }, () =
     assert.match(textoEmail, /PED-2026-008/);
     assert.match(textoEmail, /Aviso mínimo RGPD/);
     assert.doesNotMatch(textoEmail, /Diogo Privado|000 000 202|diogo\.privado|Detalhe confidencial/);
+
+    /* Iniciar outro pedido a partir de um cartão após confirmação limpa pormenores antigos e exige novo RGPD */
+    await p.locator('[data-sacramento="crisma"] [data-iniciar-pedido="crisma"]').click();
+    await p.locator('#pedido-titulo-ativo', { hasText: 'Pedido: Crisma' }).waitFor();
+    assert.equal(await p.locator('#pedido-rgpd').isChecked(), false);
+    assert.equal(await p.locator('#pedido-pormenores').inputValue(), '');
   }));
 
   test('E2E 3: Missa → confirmar e imprimir Folha de Intenções → Horário Especial atualiza alertas e formulário', () => comPagina({

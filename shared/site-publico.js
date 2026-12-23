@@ -356,6 +356,13 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     assinaturaPublicado: ''
   };
 
+  let assinaturaAviso = null;
+  let assinaturaEspeciais = null;
+  let assinaturaHoje = '';
+  let assinaturaHorarios = '';
+  let assinaturaMovimentos = '';
+  let assinaturaOpcoesMissa = '';
+  let assinaturaOpcoesMovimentos = '';
   let assinaturaRodape = '';
 
   /* Referências estáveis para não destruir inputs do utilizador em atualizações ao vivo */
@@ -503,6 +510,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (!blocos.length) return;
     const texto = String(estado.aviso?.texto ?? '').trim();
     const ativo = Boolean(estado.aviso?.ativo && texto);
+    const assinatura = ativo ? texto : '';
+    if (assinatura === assinaturaAviso) return;
+    assinaturaAviso = assinatura;
 
     blocos.forEach((bloco) => {
       if (!ativo) {
@@ -524,6 +534,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const blocos = document.querySelectorAll('[data-bloco="especiais"]');
     if (!blocos.length) return;
     const lista = motor.especiaisEmDestaque(estado, hoje());
+    const assinatura = JSON.stringify(lista);
+    if (assinatura === assinaturaEspeciais) return;
+    assinaturaEspeciais = assinatura;
 
     blocos.forEach((bloco) => {
       if (!lista.length) {
@@ -564,6 +577,10 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const infoHoje = motor.horarioDoDia(estado, diaHoje);
     const cart = motor.estadoCartorio(estado, instante);
     const capela = estadoCapelaDomingo(estado, diaHoje);
+    const assinatura = JSON.stringify({ diaHoje, prox, infoHoje, cart, capela });
+    if (assinatura === assinaturaHoje) return;
+    assinaturaHoje = assinatura;
+
     const missasHojeIgreja = infoHoje.missas
       .filter((m) => m.local === IGREJA)
       .map((m) => m.hora);
@@ -591,7 +608,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('p', { className: 'hoje-cartao-detalhe' },
               missasHojeIgreja.length
                 ? `Hoje na Igreja Paroquial: ${formatarMissasFrase(missasHojeIgreja)}.`
-                : 'Não há mais Missas na Igreja Paroquial hoje.'),
+                : 'Sem Missas na Igreja Paroquial hoje.'),
             prox?.especial && h('p', { className: 'hoje-cartao-rodape' },
               h('span', { className: 'etiqueta etiqueta--ouro' }, `Horário especial: ${prox.especial}`))),
 
@@ -638,6 +655,16 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const cart = motor.estadoCartorio(estado, instante);
     const capela = estadoCapelaDomingo(estado, diaHoje);
     const futurosEspeciais = estado.especiais.filter((e) => e.data >= diaHoje);
+    const assinatura = JSON.stringify({
+      diaHoje,
+      semanal: estado.semanal,
+      cart,
+      capela,
+      futurosEspeciais
+    });
+    if (assinatura === assinaturaHorarios) return;
+    assinaturaHorarios = assinatura;
+
     const primeiroSabadoHoras = estado.semanal.primeiroSabado ?? [];
 
     blocos.forEach((bloco) => {
@@ -814,7 +841,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         sac.urgenciaTelefonica && h('div', { className: 'sacramento-urgencia', role: 'note' },
           h('p', { className: 'sacramento-urgencia-titulo' }, 'Sem formulário online — contacto direto por telefone'),
           h('p', {},
-            'Para pedir a Unção dos Doentes, ligue diretamente para o Cartório Paroquial (2.ª a 6.ª feira, ',
+            `Para pedir a Unção dos Doentes, ligue diretamente para o Cartório Paroquial: ${CONTACTOS.telefone} (2.ª a 6.ª feira, `,
             h('span', { 'data-vivo': 'cartorio-horario' }, estado.semanal.cartorio),
             ').'),
           h('p', { className: 'dica' }, `Fora do horário do Cartório: ${CONTACTOS.urgenciaForaDeHoras}.`)),
@@ -892,6 +919,13 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const resto = ids.filter((id) => !id.startsWith('erro-'));
     if (resto.length) el.setAttribute('aria-describedby', resto.join(' '));
     else el.removeAttribute('aria-describedby');
+    if (el.form && !el.form.querySelector('.erro')) {
+      const resumo = el.form.querySelector('[data-erro-geral]');
+      if (resumo) {
+        resumo.textContent = '';
+        resumo.hidden = true;
+      }
+    }
   }
 
   function mostrarErrosForm(form, falha) {
@@ -937,7 +971,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (tipo === 'movimento') {
       const mov = movId ? estado.movimentos.find((m) => m.id === movId) : null;
       const destino = mov?.email
-        ? `${mov.email} (CC: ${EMAIL_CARTORIO})`
+        ? (mov.email.toLowerCase() === EMAIL_CARTORIO.toLowerCase()
+          ? EMAIL_CARTORIO
+          : `${mov.email} (CC: ${EMAIL_CARTORIO})`)
         : `${EMAIL_CARTORIO} (o Cartório encaminha para o movimento)`;
       return `Destino de reencaminhamento: ${destino} · Modo ativo no Cartório: ${modoTexto}.`;
     }
@@ -956,6 +992,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const valorAntes = selectHora.value;
     const lista = dataEscolhida ? motor.missasDisponiveis(estado, dataEscolhida, agora()) : [];
     const especial = dataEscolhida ? estado.especiais.find((e) => e.data === dataEscolhida) : null;
+    const assinatura = JSON.stringify({ diaHoje, dataEscolhida, lista, especial });
+    if (assinatura === assinaturaOpcoesMissa && selectHora.options.length > 0) return;
+    assinaturaOpcoesMissa = assinatura;
 
     if (!dataEscolhida) {
       selectHora.replaceChildren(...opcoes([['', 'Escolha primeiro a data']], ''));
@@ -988,20 +1027,29 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const { selectMovimento, dicaMovimentoRota } = refsForm;
     if (!selectMovimento) return;
     const atual = movimentoPreselecionado !== undefined ? movimentoPreselecionado : selectMovimento.value;
-    const pares = [
-      ['', 'Por definir (encaminha para o Cartório Paroquial)'],
-      ...estado.movimentos.map((m) => [
-        m.id,
-        m.nome + (m.email ? ' (email próprio)' : '')
-      ])
-    ];
-    const valida = pares.some(([v]) => v === atual) ? atual : '';
-    selectMovimento.replaceChildren(...opcoes(pares, valida));
-    if (dicaMovimentoRota) {
-      dicaMovimentoRota.textContent = descreverRotaAtiva('movimento', selectMovimento.value);
+    const assinaturaLista = JSON.stringify(estado.movimentos.map((m) => [m.id, m.nome, m.email]));
+    const precisaReconstruir = movimentoPreselecionado !== undefined
+      || assinaturaLista !== assinaturaOpcoesMovimentos
+      || selectMovimento.options.length === 0;
+
+    if (precisaReconstruir) {
+      assinaturaOpcoesMovimentos = assinaturaLista;
+      const pares = [
+        ['', 'Por definir (encaminha para o Cartório Paroquial)'],
+        ...estado.movimentos.map((m) => [
+          m.id,
+          m.nome + (m.email ? ' (email próprio)' : '')
+        ])
+      ];
+      const valida = pares.some(([v]) => v === atual) ? atual : '';
+      selectMovimento.replaceChildren(...opcoes(pares, valida));
     }
-    if (refsForm.metaRota && formEstado.tipo === 'movimento') {
-      refsForm.metaRota.textContent = descreverRotaAtiva('movimento', selectMovimento.value);
+    const textoRota = descreverRotaAtiva('movimento', selectMovimento.value);
+    if (dicaMovimentoRota && dicaMovimentoRota.textContent !== textoRota) {
+      dicaMovimentoRota.textContent = textoRota;
+    }
+    if (refsForm.metaRota && formEstado.tipo === 'movimento' && refsForm.metaRota.textContent !== textoRota) {
+      refsForm.metaRota.textContent = textoRota;
     }
   }
 
@@ -1012,6 +1060,8 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     refsForm.selectSubtipo = null;
     refsForm.selectMovimento = null;
     refsForm.dicaMovimentoRota = null;
+    assinaturaOpcoesMissa = '';
+    assinaturaOpcoesMovimentos = '';
 
     const nos = [];
 
@@ -1180,18 +1230,24 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     }
   }
 
+  function sairDaConfirmacao() {
+    const { confirmacao, formEnvolta, form } = refsForm;
+    if (!confirmacao || confirmacao.hidden) return;
+    confirmacao.hidden = true;
+    confirmacao.replaceChildren();
+    if (formEnvolta) formEnvolta.hidden = false;
+    if (form) {
+      form.reset();
+      limparErrosForm(form);
+    }
+  }
+
   function desenharConfirmacao(resultado) {
     const { confirmacao, formEnvolta } = refsForm;
     if (!confirmacao || !formEnvolta) return;
 
     const reiniciarParaNovoPedido = () => {
-      confirmacao.hidden = true;
-      confirmacao.replaceChildren();
-      formEnvolta.hidden = false;
-      if (refsForm.form) {
-        refsForm.form.reset();
-        limparErrosForm(refsForm.form);
-      }
+      sairDaConfirmacao();
       aplicarTipoNoFormulario(formEstado.tipo, { usarTransicao: false });
       refsForm.tituloAtivo?.focus();
       anunciar('Formulário pronto para um novo pedido.');
@@ -1293,11 +1349,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         'data-tipo-pedido': id,
         'aria-pressed': String(id === formEstado.tipo),
         onclick: () => {
-          if (refsForm.confirmacao && !refsForm.confirmacao.hidden) {
-            refsForm.confirmacao.hidden = true;
-            refsForm.confirmacao.replaceChildren();
-            if (refsForm.formEnvolta) refsForm.formEnvolta.hidden = false;
-          }
+          sairDaConfirmacao();
           aplicarTipoNoFormulario(id, { anunciarMudanca: true, usarTransicao: true });
         }
       }, rotulo);
@@ -1513,11 +1565,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
   function irParaPedido({ tipo = 'missa', subtipo = '', movimentoId = '' } = {}) {
     if (!refsForm.bloco) return;
-    if (refsForm.confirmacao && !refsForm.confirmacao.hidden) {
-      refsForm.confirmacao.hidden = true;
-      refsForm.confirmacao.replaceChildren();
-      if (refsForm.formEnvolta) refsForm.formEnvolta.hidden = false;
-    }
+    sairDaConfirmacao();
 
     const tipoValido = Object.hasOwn(ROTULO_TIPO, tipo) ? tipo : 'acolhimento';
     aplicarTipoNoFormulario(tipoValido, {
@@ -1558,6 +1606,10 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     const termo = normalizarPesquisa(movimentosEstado.pesquisa);
     const cat = movimentosEstado.categoria;
+    const assinatura = JSON.stringify({ cat, termo, movimentos: estado.movimentos });
+    if (assinatura === assinaturaMovimentos) return;
+    assinaturaMovimentos = assinatura;
+
     const filtrados = estado.movimentos.filter((m) => {
       if (cat && m.categoria !== cat) return false;
       if (!termo) return true;
@@ -1594,7 +1646,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('p', {}, m.resumo),
             h('p', { className: 'dica' },
               m.email
-                ? `Encaminha para ${m.email} (CC: ${EMAIL_CARTORIO}).`
+                ? (m.email.toLowerCase() === EMAIL_CARTORIO.toLowerCase()
+                  ? `Encaminha para ${EMAIL_CARTORIO}.`
+                  : `Encaminha para ${m.email} (CC: ${EMAIL_CARTORIO}).`)
                 : `Encaminha via ${EMAIL_CARTORIO} (o Cartório encaminha).`),
             h('div', { className: 'movimento-acoes' },
               h('button', {
@@ -1617,6 +1671,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (!bloco) return;
     refsMovimentos.bloco = bloco;
     refsMovimentos.botoesCat.clear();
+    assinaturaMovimentos = '';
 
     const mostrarTitulo = !temCabecalhoExterno(bloco);
     const categorias = [['', 'Todos'], ...CATEGORIAS_MOVIMENTOS.map((c) => [c, c])];
@@ -1822,7 +1877,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     boletimEstado.assinaturaPublicado = assinaturaBoletimPublicado();
 
     const mostrarTitulo = !temCabecalhoExterno(bloco);
-    const leitura = h('article', { className: 'boletim-leitura', 'aria-live': 'polite' });
+    const leitura = h('article', { className: 'boletim-leitura' });
     const arquivoLista = h('ul', { className: 'boletim-arquivo-lista', role: 'list' });
 
     const arquivoAside = h('div', { className: 'boletim-arquivo' },

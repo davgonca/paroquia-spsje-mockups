@@ -46,7 +46,11 @@
   }
 }
 
-html[data-sem-movimento] .barra-progresso,
+html[data-sem-movimento] .barra-progresso {
+  display: none !important;
+  animation: none !important;
+}
+
 html[data-sem-movimento] .ato-revelar {
   animation: none !important;
   transform: none !important;
@@ -285,10 +289,6 @@ html[data-sem-movimento] .ato-revelar {
   --site-destaque: var(--ouro-claro);
 }
 
-.ato--escuro :focus-visible {
-  outline-color: var(--ouro-claro);
-}
-
 .ato--escuro .bloco-titulo {
   color: var(--superficie);
 }
@@ -359,10 +359,6 @@ html[data-sem-movimento] .ato-revelar {
   --site-destaque-hover: var(--superficie);
   --site-borda: rgba(255, 255, 255, 0.22);
   --site-borda-forte: rgba(232, 198, 128, 0.45);
-}
-
-.rodape-luz :focus-visible {
-  outline-color: var(--ouro-claro);
 }
 
 .rodape-luz .rodape-barra-demo .botao {

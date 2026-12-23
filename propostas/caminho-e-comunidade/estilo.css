@@ -142,10 +142,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .porta-cartao {
+  html:not([data-sem-movimento]) .porta-cartao {
     transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
   }
-  .porta-cartao:hover {
+  html:not([data-sem-movimento]) .porta-cartao:hover {
     transform: translateY(-2px);
   }
 }
