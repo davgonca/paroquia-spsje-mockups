@@ -1,0 +1,374 @@
+/* Proposta 1 — «Luz e Presença» (Cinemática & Contemplativa)
+   Atos alternados azul-noite/azulejo ↔ esmalte AAA, barra de progresso de leitura CSS e revelações suaves progressivas. */
+
+.barra-progresso {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 4px;
+  z-index: 120;
+  background: linear-gradient(90deg, var(--ouro-vidrado), var(--ouro-claro));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html:not([data-sem-movimento]) .barra-progresso {
+      animation: progresso-leitura linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    html:not([data-sem-movimento]) .ato-revelar {
+      animation: revelar-ato var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+}
+
+@keyframes progresso-leitura {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes revelar-ato {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+html[data-sem-movimento] .barra-progresso {
+  display: none !important;
+  animation: none !important;
+}
+
+html[data-sem-movimento] .ato-revelar {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* ---------- Cabeçalho contemplativo ---------- */
+.topo-luz {
+  background: var(--azul-escuro);
+  color: var(--superficie);
+  border-bottom: 1px solid rgba(232, 198, 128, 0.25);
+}
+
+.topo-luz :focus-visible {
+  outline-color: var(--ouro-claro);
+}
+
+.topo-luz-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.85rem;
+}
+
+.marca-luz {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--superficie);
+  text-decoration: none;
+}
+
+.marca-luz:hover {
+  color: var(--ouro-claro);
+}
+
+.marca-luz strong {
+  display: block;
+  font-family: var(--letra-titulo);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.marca-luz small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ouro-claro);
+}
+
+.nav-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.nav-principal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  color: var(--superficie);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-principal a:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ouro-claro);
+}
+
+/* ---------- Hero cinemático sobre azulejo luminoso ---------- */
+.hero-luz {
+  position: relative;
+  overflow: hidden;
+  background: var(--azul-noite);
+  color: var(--superficie);
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+  border-bottom: 3px solid var(--ouro-vidrado);
+}
+
+.hero-luz :focus-visible {
+  outline-color: var(--ouro-claro);
+}
+
+.hero-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.hero-velatura {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(14, 34, 54, 0.92) 0%,
+    rgba(29, 67, 98, 0.84) 55%,
+    rgba(17, 42, 66, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-luz-conteudo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.35rem;
+}
+
+.hero-kicker {
+  color: var(--ouro-claro);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-luz h1 {
+  font-family: var(--letra-titulo);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.12;
+  max-width: 20ch;
+  color: var(--superficie);
+}
+
+.hero-sub {
+  max-width: 60ch;
+  font-size: 1.0625rem;
+  color: #eef4fa;
+}
+
+.hero-vivo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.hero-vivo-item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid rgba(232, 198, 128, 0.45);
+  border-radius: var(--site-raio);
+  background: rgba(14, 34, 54, 0.82);
+}
+
+.hero-vivo-etiqueta {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ouro-claro);
+}
+
+.hero-vivo-item strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.18rem;
+  font-weight: 400;
+  color: var(--superficie);
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.botao--ouro {
+  border-color: var(--ouro-claro);
+  background: var(--ouro-claro);
+  color: var(--azul-noite);
+}
+
+.botao--ouro:hover {
+  border-color: var(--superficie);
+  background: var(--superficie);
+  color: var(--azul-noite);
+}
+
+.botao--cristal {
+  border-color: rgba(255, 255, 255, 0.65);
+  background: rgba(14, 34, 54, 0.65);
+  color: var(--superficie);
+}
+
+.botao--cristal:hover {
+  border-color: var(--ouro-claro);
+  background: var(--superficie);
+  color: var(--azul-noite);
+}
+
+.hero-legenda {
+  font-size: 0.875rem;
+  color: #dce7f2;
+}
+
+/* ---------- Atos alternados (claro / papel / escuro) ---------- */
+.ato {
+  padding-block: clamp(2.5rem, 5.5vw, 4.25rem);
+}
+
+.ato--especiais {
+  padding-block: 1.25rem 0;
+  background: var(--esmalte);
+}
+
+.ato--especiais:has([data-bloco="especiais"][hidden]) {
+  padding-block: 0;
+}
+
+.ato--claro {
+  background: var(--esmalte);
+}
+
+.ato--papel {
+  background: var(--superficie);
+  border-block: 1px solid var(--junta-azulejo);
+}
+
+.ato--escuro {
+  background: linear-gradient(180deg, var(--azul-escuro) 0%, var(--azul-paroquial) 100%);
+  color: var(--superficie);
+  --site-tinta: var(--superficie);
+  --site-tinta-suave: #e3edf6;
+  --site-destaque: var(--ouro-claro);
+}
+
+.ato--escuro .bloco-titulo {
+  color: var(--superficie);
+}
+
+.ato--escuro .ato-kicker {
+  color: var(--ouro-claro);
+}
+
+.ato--escuro .movimentos-pesquisa-campo label {
+  color: var(--superficie);
+}
+
+.ato--escuro .movimentos-pesquisa-campo input {
+  color: var(--tinta-principal);
+}
+
+.ato--escuro .tipo-pill {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(14, 34, 54, 0.72);
+  color: var(--superficie);
+}
+
+.ato--escuro .tipo-pill:hover {
+  background: var(--superficie);
+  color: var(--azul-noite);
+}
+
+.ato--escuro .tipo-pill[aria-pressed="true"] {
+  border-color: var(--ouro-claro);
+  background: var(--ouro-claro);
+  color: var(--azul-noite);
+}
+
+.ato--escuro .sacramentos-topo-acoes .botao {
+  border-color: var(--ouro-claro);
+  background: rgba(14, 34, 54, 0.72);
+  color: var(--superficie);
+}
+
+.ato--escuro .sacramentos-topo-acoes .botao:hover {
+  background: var(--ouro-claro);
+  color: var(--azul-noite);
+}
+
+.ato-cabecalho {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.ato-kicker {
+  color: var(--ouro-tinta);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Rodapé ---------- */
+.rodape-luz {
+  padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  background: var(--azul-noite);
+  color: var(--superficie);
+  border-top: 3px solid var(--ouro-vidrado);
+  --site-tinta: var(--superficie);
+  --site-tinta-suave: #dce7f2;
+  --site-destaque: var(--ouro-claro);
+  --site-destaque-hover: var(--superficie);
+  --site-borda: rgba(255, 255, 255, 0.22);
+  --site-borda-forte: rgba(232, 198, 128, 0.45);
+}
+
+.rodape-luz .rodape-barra-demo .botao {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: var(--superficie);
+}
+
+.rodape-luz .rodape-barra-demo .botao:hover {
+  background: var(--ouro-claro);
+  border-color: var(--ouro-claro);
+  color: var(--azul-noite);
+}

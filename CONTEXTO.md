@@ -68,17 +68,17 @@ Resumo da opinião do Cartório depois de ver a primeira versão: gostou do resu
 
 ---
 
-## 5. Estado Atual do Repositório (Snapshot `73c8ac2`)
+## 5. Estado Atual do Repositório (Piloto End-to-End Completo)
 
 | Área | Ficheiros | Estado | Notas |
 |---|---|---|---|
-| **Especificação** | `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` | Aprovada (a ampliar na Tarefa 1) | Falta incorporar os 6 Sacramentos e o reencaminhamento para email |
-| **Plano End-to-End** | `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` | Pronto para revisão/OK do David | 8 tarefas com TDD, E2E Playwright + `axe-core` e CI |
-| **Motor Puro + Testes** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `tests/motor-paroquia.test.js` | **32/32 testes a passar (`npm test`)** | Falta `proximaMissa`, `estadoCartorio`, `lerHora` com `:`, Sacramentos completos e `reencaminharPedido` |
-| **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Funcional (demo)** | Lista «livro de assentos», funerais no topo, Folha de Intenções, notas reservadas, delegação de Boletim e horários especiais. Falta `#pedido=ID`, novos tipos e bloco de Reencaminhamento |
-| **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Publicado em GitHub Pages** | Tem 4 capas, «Precisa de nós?», urgências e «Dar opinião» (5 perguntas). **Atenção:** ainda não usa `shared/conforto.js` nem `shared/motor-paroquia.js` (previsto na Tarefa 5) |
-| **4 Maquetes Completas** | `propostas/<slug>/` | Por construir (Tarefas 6 e 7) | Luz e Presença · Casa Comum · Caminho e Comunidade · Traço Paroquial |
-| **Qualidade & CI** | `html-validate`, Playwright + `axe-core`, `.github/workflows/` | Por configurar (Tarefa 8) | Seguir o padrão de qualidade do `agr1246-site-mockups` |
+| **Especificação** | `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` | **Atualizada e alinhada (PRs #8–#9)** | Guia dos 6 Sacramentos (+ Ordem), Unção só por telefone no site, movimentos encaminhados via Cartório e modos RGPD |
+| **Plano + Blueprint** | `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md`, `docs/arquitetura-producao-reencaminhamento.md` | **Concluídos (8/8 tarefas)** | Inclui contrato `POST /api/pedidos`, 3 opções de alojamento sem código e checklist RGPD Art. 9.º |
+| **Motor Puro + Transporte** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `shared/horarios-texto.js`, `shared/transporte.js`, `tests/motor-paroquia.test.js` | **Testes unitários a passar** | `lerHora` flexível, `proximaMissa`, `estadoCartorio`, `reencaminharPedido`, migração `v1 → v2`, honeypot e contrato HTTP |
+| **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Completo (demo end-to-end)** | Deep-link `#pedido=ID`, `?de=<slug>`, novos tipos (incl. Unção registada por telefone/balcão), Folha de Intenções e Reencaminhamento de emails (`resumo_estruturado` vs. `aviso_minimo`) |
+| **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Unificado com `shared/`** | Horários ao vivo do motor, `shared/conforto.js`, ligações diretas às 4 propostas, separador **Alojamento e Email** e **Dar opinião** |
+| **4 Maquetes Completas** | `propostas/{luz-e-presenca,casa-comum,caminho-e-comunidade,traco-paroquial}/`, `propostas/arranque.js`, `shared/site-publico.js`, `shared/site-base.css`, `shared/print-publico.css` | **Completas e verificadas** | 4 arquiteturas visuais distintas ligadas ao motor ao vivo, Sacramentos, pedidos com pré-visualização de email e impressão limpa |
+| **Qualidade & CI** | `.htmlvalidate.json`, `tests/regras-paginas.test.js`, `tests/ui/{apoio,cartorio,indice,paginas,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 6 páginas HTML válidas, 56 testes unitários/regras + 143 testes Playwright & `axe-core` (320px/390px/1440px, letra normal e maior + 4 percursos E2E) |
 
 ---
 
@@ -90,14 +90,14 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
    - Estado da demonstração: `paroquia_spsje_demo_v1` (migração transparente `versao: 1 → 2` dentro de `shared/motor-paroquia.js`).
    - Preferências de conforto: `paroquia_spsje_conforto` (gerido exclusivamente por `shared/conforto.js`).
 2. **Atributos de acessibilidade em `<html>`:**
-   - `data-texto-maior` (escala ~118.75%, sem overflow horizontal em `390px`).
+   - `data-texto-maior` (escala ~118.75%, sem overflow horizontal em `320px`/`390px`).
    - `data-sem-movimento` (WCAG 2.2.2 — botão com rótulo «Pausar movimento» / «Retomar movimento», **sem** `aria-pressed`).
 3. **Tokens visuais:** única fonte em `shared/tokens.css` (nunca duplicar cores em ficheiros soltos).
-4. **CSP e segurança:** zero scripts inline, zero `style="..."` inline no HTML, zero `innerHTML` (construir DOM só com `createElement` / `textContent`).
+4. **CSP e segurança:** zero scripts inline, zero `style="..."` inline no HTML, zero construção de HTML a partir de texto (construir DOM só com `createElement` / `textContent`).
 5. **Fuso horário:** `Europe/Lisbon` sempre (nunca depender do fuso local da máquina).
 6. **Comandos de verificação:**
-   - Atual: `npm test` (`node --test`).
-   - Após Tarefa 8: `npm run lint:html && npm test && npm run test:ui`.
+   - Regras rápidas: `npm test` (`node --test`).
+   - Bateria completa: `npm run test:tudo` (`npm run lint:html && npm test && npm run test:ui`).
 
 ---
 
@@ -119,6 +119,7 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 - [ ] Contacto para urgências pastorais fora do horário do Cartório e quem atende.
 - [ ] Horário das Confissões (não consta do cartaz).
 - [ ] Horários especiais reais (Natal, Tríduo Pascal, Páscoa).
+- [ ] Cartório encerrado em todos os feriados nacionais (assim está no piloto) e também no feriado municipal?
 - [ ] Quem acolhe contactos de *«Estou de luto»*, *«Preciso de ajuda»* e *«Quero aproximar-me da Igreja»*.
 - [ ] Quem pode publicar o Boletim na ausência do pároco e política de conservação/acesso de dados (RGPD Art. 9.º).
 - [ ] Validação do modo de email preferido (*Resumo estruturado* vs. *Aviso mínimo*), prazos de resposta e dados da Folha de Intenções.
@@ -131,8 +132,10 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 |---|---|---|---|---|
 | 2026-12-22 18:31 | **Antigravity** | `8da281e` | Criação do repo `paroquia-spsje-mockups`, spec inicial após *builder check*, logótipo SVG, ativos WebP de azulejos sem pessoas, esboço inicial das 4 direções e ativação do GitHub Pages. | Revisão inicial no Claude Code. |
 | 2026-12-22 18:40–23:36 | **Claude Code** | PRs `#1`–`#6` (`73c8ac2`) | Afinação editorial/acessibilidade do esboço, «Dar opinião» (5 perguntas), rodapé/acolhimento/urgências comuns, spec com Secção 10 + RGPD Art. 9.º, motor puro `shared/motor-paroquia.js` (32 testes) e Painel do Cartório (`cartorio/`). | Revisão cruzada + integrar feedback do Cartório. |
-| 2026-12-23 09:22 | **Antigravity** | *(este commit)* | Revisão técnica completa (32/32 testes verificados), identificação das arestas de integração (`conforto.js`, duplicação de horários em `esboco.js`, `lerHora`, imagens órfãs), incorporação do feedback real do Cartório (Sacramentos + forms para email), criação do plano completo end-to-end em `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` e criação deste `CONTEXTO.md`. | **Aguardar OK do David no plano de 8 tarefas** e escolha de execução (Antigravity, Claude Code ou ambos por PR) antes de iniciar a Tarefa 1. |
+| 2026-12-23 09:22 | **Antigravity** | `e7ce6a9` | Revisão técnica completa (32/32 testes verificados), identificação das arestas de integração (`conforto.js`, duplicação de horários em `esboco.js`, `lerHora`, imagens órfãs), incorporação do feedback real do Cartório (Sacramentos + forms para email), criação do plano completo end-to-end em `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` e criação deste `CONTEXTO.md`. | **Aguardar OK do David no plano de 8 tarefas** e escolha de execução (Antigravity, Claude Code ou ambos por PR) antes de iniciar a Tarefa 1. |
 | 2026-12-23 10:00 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Tarefa 8, primeira parte**, em paralelo com o Antigravity e só em ficheiros que as Tarefas 1–4 não usam: validação do HTML, regras do projeto (`tests/regras-paginas.test.js`), 42 testes no navegador (`tests/ui/`) e verificação automática no GitHub (`qualidade.yml`). Os testes encontraram botões com 36–41 px na página inicial, já com 44 px (3 linhas em `esboco/esboco.css`). | **Para o Antigravity:** não criar `tests/ui-e2e.mjs`, `.htmlvalidate.json` nem `qualidade.yml`, que já existem. Cada página em `propostas/` entra sozinha nos testes comuns. Correr `npm run test:tudo` antes de cada PR. Um email ou telefone novo faz falhar o teste até o David confirmar que pode ser público. **Claude Code:** revê os PRs e junta os 4 percursos do plano quando as Tarefas 4–7 existirem. |
 | 2026-12-23 12:15 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | Testes da Tarefa 8 integrados no `main` (PR 7). **Decisão do David:** os contactos para o Agrupamento 1246 seguem para o email do Cartório, que os encaminha; nenhum email do Agrupamento aparece no site. Plano acertado, e o teste dos contactos passa a ler também os documentos. | **Para o Antigravity:** na Tarefa 2, a rota `agrupamento-1246` aponta para `cartorio@paroquiaspedroesjoao.pt`. Os outros movimentos também não têm email confirmado: usar a mesma rota. |
 | 2026-12-23 12:20 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Decisão do David:** no site, a Unção dos Doentes tem só informação e telefone, sem formulário, como já propõe a secção 6.1 da especificação. Plano acertado nas Tarefas 1, 2, 4, 6 e 8. | **Para o Antigravity:** o tipo `uncao` existe só no Painel, para o Cartório registar um telefonema ou uma visita ao balcão; `registarPedido` rejeita-o com `origem: 'site'`. Falta o pároco confirmar e indicar o contacto para fora de horas. |
 | 2026-12-23 12:25 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | A mensagem do Cartório (secção 4) passa a resumo, por decisão do David: foi escrita em privado e este ficheiro é público. | **Para todos:** opiniões recebidas entram aqui resumidas, sem citar a pessoa nem a mensagem. |
+| 2026-12-23 15:28 | **Antigravity** | ramo `feat/piloto-end-to-end` | **Piloto End-to-End completo (Tarefas 1–8):** alinhamento total com PRs #7–#10 (Unção só por telefone no site, movimentos encaminhados via Cartório, 0 contactos não aprovados), motor v2 + transporte + blueprint de produção, Painel do Cartório com `#pedido=ID` e Reencaminhamento de emails, índice unificado, controlador público `shared/site-publico.js`, as 4 propostas completas em `propostas/` e os 4 percursos E2E (`tests/ui/piloto.ui.mjs`), com `npm run test:tudo` verde a 100%. | **Aguardar decisão do David** (integrar em `main` para publicar no GitHub Pages ou abrir PR para revisão cruzada pelo Claude Code). |
+| 2026-12-23 | **Claude Code** | ramo `feat/piloto-end-to-end` (PR 11) | **Correções da revisão do PR 11**, a pedido do David, cada uma com um teste que falhava antes: palavra «false» nas propostas; Cartório fechado nos feriados nacionais; formulário que guarda o que já foi escrito e avisa quando a Missa escolhida desaparece; índice com horários e Capela sempre iguais ao Painel (novo `shared/horarios-texto.js`); Unção com um só horário; foco no Boletim; impressão só da parte pedida e com letra escura; barra que já não tapa títulos em telemóvel e tablet; confirmação verdadeira quando o navegador não guarda dados; envio em produção só por `https://`. | **Para o Antigravity:** fazer `git pull` antes de continuar neste ramo. Em `site-publico.js`, usar `preencher(el, …)` em vez de `el.replaceChildren(…)` quando houver partes opcionais. **David:** decidir a integração do PR 11 no `main`. |

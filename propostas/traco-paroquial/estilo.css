@@ -1,0 +1,258 @@
+/* Proposta 4 — «Traço Paroquial» (Arquitetónica & Editorial de Revista)
+   Juntas estruturais de 1px inspiradas nos azulejos e no logótipo a traço, masthead assimétrico serif + sans e foco no Boletim/Livramento. */
+
+:root {
+  --site-fundo: var(--superficie);
+  --site-superficie: var(--superficie);
+  --site-superficie-suave: var(--papel);
+  --site-borda: var(--junta-forte);
+  --site-borda-forte: var(--azul-paroquial);
+  --site-raio: 3px;
+  --site-raio-cartao: 4px;
+}
+
+/* ---------- Cabeçalho de revista ---------- */
+.topo-traco {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--azul-paroquial);
+}
+
+.topo-traco-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.85rem;
+}
+
+.marca-traco {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  color: var(--azul-paroquial);
+  text-decoration: none;
+}
+
+.marca-traco strong {
+  display: block;
+  font-family: var(--letra-titulo);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.marca-traco small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--tinta-secundaria);
+  letter-spacing: 0.03em;
+}
+
+.nav-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.65rem;
+}
+
+.nav-principal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border-bottom: 2px solid transparent;
+  color: var(--tinta-principal);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-principal a:hover {
+  border-bottom-color: var(--ouro-vidrado);
+  color: var(--azul-paroquial);
+}
+
+/* ---------- Masthead arquitetónico + Índice Litúrgico ---------- */
+.masthead {
+  padding-block: clamp(2rem, 5vw, 3.75rem);
+  border-bottom: 1px solid var(--azul-paroquial);
+  background: var(--superficie);
+}
+
+.masthead-grelha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 58rem) {
+  .masthead-grelha {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .masthead-principal {
+    padding-inline-end: 2.25rem;
+    border-inline-end: 1px solid var(--junta-forte);
+  }
+
+  .indice-liturgico {
+    padding-inline-start: 2.25rem;
+  }
+}
+
+.masthead-principal {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.traco-kicker {
+  color: var(--ouro-tinta);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.masthead h1 {
+  font-family: var(--letra-titulo);
+  font-size: clamp(2.1rem, 4.8vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--azul-paroquial);
+}
+
+.masthead-lead {
+  max-width: 56ch;
+  font-size: 1.0625rem;
+  color: var(--tinta-secundaria);
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.masthead-figura {
+  margin-top: 0.5rem;
+  border: 1px solid var(--junta-forte);
+  background: var(--papel);
+}
+
+.masthead-figura img {
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+}
+
+.masthead-figura figcaption {
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid var(--junta-forte);
+  font-size: 0.875rem;
+  color: var(--tinta-secundaria);
+}
+
+.indice-liturgico {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.indice-liturgico h2 {
+  font-family: var(--letra-titulo);
+  font-size: 1.65rem;
+  font-weight: 400;
+  color: var(--azul-paroquial);
+  padding-bottom: 0.65rem;
+  border-bottom: 2px solid var(--ouro-vidrado);
+}
+
+.indice-tabela {
+  display: grid;
+}
+
+.indice-tabela > div {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.indice-tabela dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tinta-secundaria);
+}
+
+.indice-tabela dd {
+  font-family: var(--letra-titulo);
+  font-size: 1.15rem;
+  color: var(--tinta-principal);
+}
+
+.indice-tel {
+  margin-top: 0.25rem;
+  border-bottom: 1px solid var(--azul-paroquial);
+  width: fit-content;
+}
+
+/* ---------- Secções numeradas com juntas 1px ---------- */
+.faixa-traco-especiais {
+  padding-block: 1.25rem 0;
+  background: var(--superficie);
+}
+
+.faixa-traco-especiais:has([data-bloco="especiais"][hidden]) {
+  padding-block: 0;
+}
+
+.folha-seccao {
+  padding-block: clamp(2.5rem, 5.5vw, 4rem);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.folha-seccao--papel {
+  background: var(--papel);
+}
+
+.folha-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.35rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.folha-indice {
+  font-family: var(--letra-titulo);
+  font-size: 1.6rem;
+  color: var(--ouro-tinta);
+  line-height: 1;
+}
+
+.hoje-cartao,
+.horarios-cartao,
+.sacramento-cartao,
+.movimento-cartao,
+.area-cartao,
+.acolher-cartao {
+  box-shadow: none;
+}
+
+/* ---------- Rodapé arquitetónico ---------- */
+.rodape-traco {
+  padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  background: var(--papel);
+  border-top: 2px solid var(--azul-paroquial);
+}

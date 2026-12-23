@@ -1,6 +1,17 @@
-/* Regras do Painel do Cartório. Não toca na página: cada operação recebe um
-   estado e devolve outro, sem alterar o anterior. */
-import { CAPELA, EMAIL_CARTORIO, IGREJA, MOVIMENTOS, SEMANAL } from './paroquia-data.js';
+/* Regras do Painel do Cartório e do Site Público. Não toca na página: cada operação
+   recebe um estado e devolve outro, sem alterar o anterior. */
+import {
+  CAPELA,
+  CATEGORIAS_MOVIMENTOS,
+  EMAIL_CARTORIO,
+  EMAIL_GERAL,
+  FERIADOS_FIXOS,
+  FERIADOS_MOVEIS,
+  IGREJA,
+  MOVIMENTOS,
+  ROTAS_REENCAMINHAMENTO,
+  SEMANAL
+} from './paroquia-data.js';
 
 export const CHAVE = 'paroquia_spsje_demo_v1';
 export const DIAS_SEM_RESPOSTA = 3;
@@ -10,9 +21,13 @@ export const TIPOS = {
   missa: 'Missa',
   batizado: 'Batizado',
   casamento: 'Casamento',
+  crisma: 'Crisma',
   catequese: 'Catequese',
+  uncao: 'Unção dos Doentes',
   certidao: 'Certidão',
-  funeral: 'Funeral'
+  funeral: 'Funeral',
+  acolhimento: 'Acolhimento',
+  movimento: 'Movimento'
 };
 export const ESTADOS = { novo: 'Novo', analise: 'Em análise', confirmado: 'Confirmado', concluido: 'Concluído' };
 export const ORIGENS = { site: 'Site', telefone: 'Telefone', balcao: 'Balcão' };
@@ -21,6 +36,10 @@ export const EQUIPA = ['Ana (Exemplo)', 'Rui (Exemplo)', 'Pároco'];
 export const PAPEIS = {
   secretariado: { nome: 'Secretariado', pessoa: 'Ana (Exemplo)', assinatura: 'Cartório Paroquial' },
   paroco: { nome: 'Pároco / Coordenação', pessoa: 'Pároco', assinatura: 'Pároco / Coordenação' }
+};
+export const MODOS_EMAIL = {
+  resumo_estruturado: 'Resumo estruturado seguro (envia os campos mínimos para responder por email)',
+  aviso_minimo: 'Aviso mínimo RGPD (sem nome, contacto nem detalhes no corpo do email)'
 };
 
 /* ---------- Utilitários ---------- */
@@ -37,6 +56,7 @@ function alterar(estado, mudanca) {
 
 const limpo = (texto) => String(texto ?? '').trim();
 const eData = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto));
+const eEmail = (texto) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpo(texto));
 
 /* ---------- Datas ---------- */
 
@@ -54,7 +74,26 @@ export function somarDias(dia, n) {
 
 const diaDaSemana = (dia) => new Date(dia + 'T00:00:00Z').getUTCDay();
 const formatoHora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const eFimDeSemana = (dia) => [0, 6].includes(diaDaSemana(dia));
+
+/* Domingo de Páscoa no calendário gregoriano (algoritmo de Meeus, Jones e Butcher) */
+function pascoa(ano) {
+  const a = ano % 19;
+  const b = Math.floor(ano / 100);
+  const c = ano % 100;
+  const d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
+  const f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
+  return `${ano}-${String(Math.floor(f / 31)).padStart(2, '0')}-${String((f % 31) + 1).padStart(2, '0')}`;
+}
+
+function eFeriado(dia) {
+  const domingoDePascoa = pascoa(Number(dia.slice(0, 4)));
+  return FERIADOS_FIXOS.includes(dia.slice(5))
+    || FERIADOS_MOVEIS.some((distancia) => somarDias(domingoDePascoa, distancia) === dia);
+}
+
+/* Fins de semana e feriados: o Cartório está sempre encerrado */
+const eDiaDeDescanso = (dia) => [0, 6].includes(diaDaSemana(dia)) || eFeriado(dia);
 
 /* ---------- Horários ---------- */
 
@@ -63,10 +102,13 @@ const minutos = (hora) => {
   return h * 60 + m;
 };
 
-/* «09h30» e «9H30» passam a «9h30»; o que não for uma hora dá null */
-function lerHora(texto) {
-  const [, h, m] = limpo(texto).match(/^(\d{1,2})h(\d{2})$/i) ?? [];
-  return h === undefined || Number(h) > 23 || Number(m) > 59 ? null : `${Number(h)}h${m}`;
+/* Aceita «10h00», «10:00», «10h», «09:30», «9h» e normaliza para «10h00» / «9h30»; inválido dá null */
+export function lerHora(texto) {
+  const match = limpo(texto).match(/^(\d{1,2})(?:h(\d{2})?|:(\d{2}))$/i);
+  if (!match) return null;
+  const [, h, mh, mc] = match;
+  const m = mh ?? mc ?? '00';
+  return Number(h) > 23 || Number(m) > 59 ? null : `${Number(h)}h${m}`;
 }
 
 function lerHoras(texto) {
@@ -88,6 +130,22 @@ function lerPeriodos(texto) {
     throw erro(dica, { cartorio: dica });
   }
   return periodos.map((p) => p.join('–')).join(' e ');
+}
+
+function analisarPeriodos(texto) {
+  const valor = limpo(texto);
+  if (!valor || valor === 'Fechado') return [];
+  return valor
+    .split(/\s*[,;]\s*|\s+e\s+/)
+    .map((p) => p.split(/\s*[–-]\s*/).map(lerHora))
+    .filter(([inicio, fim, resto]) => inicio && fim && resto === undefined && minutos(inicio) < minutos(fim))
+    .map(([inicio, fim]) => ({
+      inicio,
+      fim,
+      inicioMin: minutos(inicio),
+      fimMin: minutos(fim),
+      texto: `${inicio}–${fim}`
+    }));
 }
 
 const especialDe = (estado, dia) => estado.especiais.find((e) => e.data === dia);
@@ -116,12 +174,86 @@ export function missasDisponiveis(estado, dia, agora) {
 
 export function horarioDoDia(estado, dia) {
   const especial = especialDe(estado, dia);
-  const fechado = eFimDeSemana(dia) || Boolean(especial?.cartorioFechado);
+  const fechado = eDiaDeDescanso(dia) || Boolean(especial?.cartorioFechado);
   return {
     especial: especial?.nome ?? '',
     missas: missasDoDia(estado, dia),
     lausperene: especial ? especial.lausperene : estado.semanal.lausperene[diaDaSemana(dia)],
     cartorio: fechado ? 'Fechado' : estado.semanal.cartorio
+  };
+}
+
+/* Próxima Missa da Igreja Paroquial (até 14 dias à frente; Capela do Livramento é mostrada à parte) */
+export function proximaMissa(estado, agora) {
+  const hoje = hojeEmLisboa(agora);
+  for (let offset = 0; offset <= 14; offset += 1) {
+    const data = somarDias(hoje, offset);
+    const candidatas = (offset === 0 ? missasDisponiveis(estado, data, agora) : missasDoDia(estado, data))
+      .filter((m) => m.local === IGREJA);
+    if (candidatas.length) {
+      const primeira = candidatas[0];
+      return {
+        data,
+        hora: primeira.hora,
+        local: primeira.local,
+        hoje: offset === 0,
+        amanha: offset === 1,
+        especial: especialDe(estado, data)?.nome ?? ''
+      };
+    }
+  }
+  return null;
+}
+
+/* Estado atual do Cartório em Europe/Lisbon e próxima abertura quando fechado */
+export function estadoCartorio(estado, agora) {
+  const hoje = hojeEmLisboa(agora);
+  const agoraMin = minutos(formatoHora.format(agora).replace(':', 'h'));
+  const infoHoje = horarioDoDia(estado, hoje);
+  const periodosHoje = analisarPeriodos(infoHoje.cartorio);
+  const aberto = periodosHoje.some((p) => agoraMin >= p.inicioMin && agoraMin < p.fimMin);
+
+  if (aberto) {
+    return {
+      aberto: true,
+      horarioHoje: infoHoje.cartorio,
+      especial: infoHoje.especial,
+      proximoDia: null,
+      proximoHorario: ''
+    };
+  }
+
+  const seguinteHoje = periodosHoje.find((p) => p.inicioMin > agoraMin);
+  if (seguinteHoje) {
+    return {
+      aberto: false,
+      horarioHoje: infoHoje.cartorio,
+      especial: infoHoje.especial,
+      proximoDia: hoje,
+      proximoHorario: seguinteHoje.texto
+    };
+  }
+
+  for (let offset = 1; offset <= 14; offset += 1) {
+    const dia = somarDias(hoje, offset);
+    const periodos = analisarPeriodos(horarioDoDia(estado, dia).cartorio);
+    if (periodos.length) {
+      return {
+        aberto: false,
+        horarioHoje: infoHoje.cartorio,
+        especial: infoHoje.especial,
+        proximoDia: dia,
+        proximoHorario: periodos[0].texto
+      };
+    }
+  }
+
+  return {
+    aberto: false,
+    horarioHoje: infoHoje.cartorio,
+    especial: infoHoje.especial,
+    proximoDia: null,
+    proximoHorario: ''
   };
 }
 
@@ -187,9 +319,11 @@ export function estaSemResposta(estado, pedido, hoje) {
   return esperaResposta(pedido) && diasUteisDesde(estado, criado, hoje) > DIAS_SEM_RESPOSTA;
 }
 
-export const eUrgente = (pedido) => pedido.tipo === 'funeral' && pedido.estado !== 'concluido';
+export const eUrgente = (pedido) =>
+  (pedido.tipo === 'funeral' || (pedido.tipo === 'uncao' && Boolean(pedido.urgente)))
+  && pedido.estado !== 'concluido';
 
-/* Funerais primeiro, depois quem espera resposta; em cada grupo, do mais antigo para o mais recente */
+/* Funerais e Unções urgentes primeiro, depois quem espera resposta; em cada grupo, do mais antigo para o mais recente */
 export function ordenarPedidos(pedidos) {
   const grupo = (p) => {
     if (eUrgente(p)) return 0;
@@ -234,9 +368,18 @@ export function registarPedido(estado, dados, papel, agora) {
   const hoje = hojeEmLisboa(agora);
   const campos = {};
   if (!Object.hasOwn(TIPOS, dados.tipo)) campos.tipo = 'Escolha o tipo de pedido';
+  else if (dados.tipo === 'uncao' && dados.origem === 'site') {
+    campos.tipo = 'A Unção dos Doentes não tem formulário no site; contacte o Cartório por telefone';
+  }
   if (!Object.hasOwn(ORIGENS, dados.origem)) campos.origem = 'Escolha como chegou o pedido';
   if (!limpo(dados.nome)) campos.nome = 'Escreva o nome de quem pede';
   if (!limpo(dados.contacto)) campos.contacto = 'Escreva um telefone ou email';
+  if (limpo(dados.emailContacto) && !eEmail(dados.emailContacto)) {
+    campos.emailContacto = 'Escreva um endereço de email válido';
+  }
+  if (dados.origem === 'site' && dados.consentimentoRgpd !== true) {
+    campos.consentimentoRgpd = 'É necessário confirmar o consentimento de proteção de dados (RGPD)';
+  }
   if (dados.tipo === 'missa') Object.assign(campos, validarIntencao(dados), validarMissa(estado, dados, agora));
   if (Object.keys(campos).length) throw erro('Falta preencher alguns campos', campos);
 
@@ -252,11 +395,16 @@ export function registarPedido(estado, dados, papel, agora) {
     criadoEm: agora.toISOString(),
     historico: [{
       em: agora.toISOString(),
-      autor: dados.origem === 'site' ? 'Site' : PAPEIS[papel].assinatura,
+      autor: dados.origem === 'site' ? 'Site' : (PAPEIS[papel]?.assinatura ?? PAPEIS.secretariado.assinatura),
       tipo: 'registo',
       texto: `Pedido recebido (${ORIGENS[dados.origem]})`
     }]
   };
+  if (limpo(dados.emailContacto)) pedido.emailContacto = limpo(dados.emailContacto);
+  if (limpo(dados.subtipo)) pedido.subtipo = limpo(dados.subtipo);
+  if (limpo(dados.movimentoId)) pedido.movimentoId = limpo(dados.movimentoId);
+  if (dados.tipo === 'uncao' || dados.urgente !== undefined) pedido.urgente = Boolean(dados.urgente);
+  if (dados.origem === 'site') pedido.consentimentoRgpd = true;
   if (dados.tipo === 'missa') {
     Object.assign(pedido, {
       tipoIntencao: dados.tipoIntencao, intencao: limpo(dados.intencao),
@@ -340,14 +488,130 @@ export function proximaMissaComIntencoes(estado, hoje) {
   return primeiro ? { data: primeiro.data, hora: primeiro.hora, local: primeiro.local } : null;
 }
 
-/* ---------- Aviso ao Cartório ---------- */
+/* ---------- Permissões, Aviso e Reencaminhamento para Email ---------- */
+
+function soParoco(papel) {
+  if (papel !== 'paroco') throw erro('Só o pároco pode fazer isto');
+}
 
 /* O email só diz que chegou um pedido: nomes, contactos e intenções ficam no painel */
 export function emailDeAviso(pedido) {
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
   return {
     para: EMAIL_CARTORIO,
     assunto: `Novo pedido ${pedido.id}`,
-    texto: `Chegou um novo pedido: ${TIPOS[pedido.tipo]}. Abra o Painel do Cartório para o ver e responder.`
+    texto: `Chegou um novo pedido: ${nomeTipo}. Abra o Painel do Cartório para o ver e responder.`
+  };
+}
+
+export function mudarModoEmail(estado, modo, papel) {
+  soParoco(papel);
+  if (!Object.hasOwn(MODOS_EMAIL, modo)) {
+    throw erro('Escolha um modo de email válido', { modoEmail: 'Escolha um modo de email válido' });
+  }
+  return alterar(estado, (e) => {
+    e.reencaminhamento = { ...(e.reencaminhamento ?? {}), modoEmail: modo };
+  });
+}
+
+function resolverDestino(estado, pedido) {
+  const rota = Object.hasOwn(ROTAS_REENCAMINHAMENTO, pedido.tipo)
+    ? ROTAS_REENCAMINHAMENTO[pedido.tipo]
+    : {
+      para: EMAIL_GERAL,
+      cc: '',
+      prioridade: 'normal',
+      rotaLabel: 'Contacto Geral'
+    };
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
+
+  if (pedido.tipo === 'movimento') {
+    const listaMovs = Array.isArray(estado?.movimentos) ? estado.movimentos : MOVIMENTOS;
+    const movEstado = pedido.movimentoId ? listaMovs.find((x) => x.id === pedido.movimentoId) : null;
+    const movOficial = pedido.movimentoId ? MOVIMENTOS.find((x) => x.id === pedido.movimentoId) : null;
+    const mov = movEstado ?? movOficial;
+    const emailMov = movEstado && typeof movEstado.email === 'string' ? movEstado.email : movOficial?.email;
+    const temProprio = Boolean(mov && eEmail(emailMov));
+    const destinoPadrao = rota.para ?? EMAIL_CARTORIO;
+    const para = temProprio ? limpo(emailMov) : destinoPadrao;
+    const ccPadrao = rota.ccQuandoProprio ?? EMAIL_CARTORIO;
+    const cc = temProprio && para.toLowerCase() !== ccPadrao.toLowerCase() ? ccPadrao : '';
+    const assunto = mov ? `[Movimento: ${mov.nome}] ${pedido.id}` : `[Movimento] ${pedido.id}`;
+    const rotaLabel = mov ? (temProprio ? mov.nome : `${mov.nome} (via Cartório)`) : rota.rotaLabel;
+    return { para, cc, prioridade: rota.prioridade, assunto, rotaLabel, mov };
+  }
+
+  const urgente = pedido.tipo === 'funeral' || (pedido.tipo === 'uncao' && Boolean(pedido.urgente));
+  const para = rota.para;
+  const cc = pedido.tipo === 'uncao'
+    ? (urgente ? (rota.ccUrgente ?? EMAIL_GERAL) : '')
+    : (rota.cc ?? '');
+  const prioridade = urgente ? 'alta' : (rota.prioridade ?? 'normal');
+  const assunto = urgente ? `[URGENTE · ${nomeTipo}] ${pedido.id}` : `[${nomeTipo}] ${pedido.id}`;
+  return { para, cc, prioridade, assunto, rotaLabel: rota.rotaLabel, mov: null };
+}
+
+export function reencaminharPedido(estado, pedido) {
+  const modo = Object.hasOwn(MODOS_EMAIL, estado?.reencaminhamento?.modoEmail)
+    ? estado.reencaminhamento.modoEmail
+    : 'resumo_estruturado';
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
+  const origemTexto = Object.hasOwn(ORIGENS, pedido.origem) ? ORIGENS[pedido.origem] : pedido.origem;
+  const { para, cc, prioridade, assunto, rotaLabel, mov } = resolverDestino(estado, pedido);
+
+  if (modo === 'aviso_minimo') {
+    const avisoRgpd = 'RGPD Art. 9.º (Modo Aviso Mínimo): esta notificação não contém dados pessoais, contactos nem detalhes do pedido. Consulte os dados completos exclusivamente no Painel do Cartório autenticado.';
+    const corpo = [
+      'Novo pedido recebido na Paróquia de S. Pedro e S. João do Estoril.',
+      `Código: ${pedido.id}`,
+      `Tipo: ${nomeTipo}`,
+      `Origem: ${origemTexto}`,
+      `Prioridade: ${prioridade === 'alta' ? 'Alta (Urgente)' : 'Normal'}`,
+      '',
+      'Por proteção de dados (RGPD Art. 9.º), os dados pessoais e detalhes não seguem neste email.',
+      `Abra o Painel do Cartório para consultar e responder: #pedido=${pedido.id}`
+    ].join('\n');
+    return { para, cc, assunto, responderA: '', prioridade, modo, corpo, avisoRgpd, rotaLabel };
+  }
+
+  const responderA = eEmail(pedido.emailContacto)
+    ? limpo(pedido.emailContacto)
+    : (eEmail(pedido.contacto) ? limpo(pedido.contacto) : '');
+  const avisoRgpd = 'RGPD Art. 9.º (Modo Resumo Estruturado): mensagem confidencial destinada apenas ao tratamento pastoral e administrativo deste pedido. Não reencaminhar indevidamente e eliminar após conclusão segundo a política da paróquia.'
+    + (pedido.tipo === 'uncao' ? ' Não registar nem retransmitir diagnósticos ou dados clínicos.' : '');
+
+  const linhas = [
+    'Paróquia de S. Pedro e S. João do Estoril — Novo pedido',
+    `Código: ${pedido.id}`,
+    `Tipo: ${nomeTipo}${pedido.subtipo ? ` (${pedido.subtipo})` : ''}`,
+    `Origem: ${origemTexto}`,
+    `Prioridade: ${prioridade === 'alta' ? 'Alta (Urgente)' : 'Normal'}`,
+    `Destino: ${rotaLabel}`
+  ];
+  if (mov) linhas.push(`Movimento: ${mov.nome}`);
+  linhas.push('', `Quem pede: ${pedido.nome}`, `Contacto: ${pedido.contacto}`);
+  if (pedido.emailContacto) linhas.push(`Email de resposta: ${pedido.emailContacto}`);
+  if (pedido.tipo === 'missa') {
+    const dataPt = pedido.data ? pedido.data.split('-').reverse().join('/') : '';
+    linhas.push(
+      `Missa: ${dataPt}${pedido.hora ? `, ${pedido.hora}` : ''}${pedido.local ? ` — ${pedido.local}` : ''}`,
+      `Tipo de intenção: ${pedido.tipoIntencao ?? ''}`,
+      `Intenção: ${pedido.intencao ?? ''}`
+    );
+  }
+  if (pedido.pormenores) linhas.push(`Resumo / pormenores: ${pedido.pormenores}`);
+  linhas.push('', `Abrir no Painel do Cartório: #pedido=${pedido.id}`, '---', avisoRgpd);
+
+  return {
+    para,
+    cc,
+    assunto,
+    responderA,
+    prioridade,
+    modo,
+    corpo: linhas.join('\n'),
+    avisoRgpd,
+    rotaLabel
   };
 }
 
@@ -356,7 +620,8 @@ export const PEDIDO_DO_SITE = {
   origem: 'site',
   nome: 'Sofia (Exemplo)',
   contacto: '000 000 008',
-  pormenores: 'Gostava de batizar o meu filho em maio. Como devo começar?'
+  pormenores: 'Gostava de batizar o meu filho em maio. Como devo começar?',
+  consentimentoRgpd: true
 };
 
 /* ---------- Aviso e movimentos do site ---------- */
@@ -369,20 +634,37 @@ export function guardarAviso(estado, { ativo, texto }) {
 export function guardarMovimento(estado, dados) {
   const nome = limpo(dados.nome);
   const resumo = limpo(dados.resumo);
-  const campos = { ...(!nome && { nome: 'Escreva o nome' }), ...(!resumo && { resumo: 'Escreva o resumo' }) };
+  const email = limpo(dados.email);
+  const campos = {
+    ...(!nome && { nome: 'Escreva o nome' }),
+    ...(!resumo && { resumo: 'Escreva o resumo' }),
+    ...(email && !eEmail(email) && { email: 'Escreva um endereço de email válido' })
+  };
   if (Object.keys(campos).length) throw erro('Falta preencher alguns campos', campos);
   return alterar(estado, (e) => {
     const existente = e.movimentos.find((x) => x.id === dados.id);
-    if (existente) Object.assign(existente, { nome, resumo });
-    else e.movimentos.push({ id: `movimento-${e.movimentos.length + 1}`, nome, resumo });
+    if (existente) {
+      Object.assign(existente, { nome, resumo });
+      if (CATEGORIAS_MOVIMENTOS.includes(dados.categoria)) existente.categoria = dados.categoria;
+      if (dados.email !== undefined) existente.email = email;
+      if (dados.exemplo !== undefined) existente.exemplo = Boolean(dados.exemplo);
+    } else {
+      const categoria = CATEGORIAS_MOVIMENTOS.includes(dados.categoria)
+        ? dados.categoria
+        : CATEGORIAS_MOVIMENTOS[3];
+      e.movimentos.push({
+        id: `movimento-${e.movimentos.length + 1}`,
+        nome,
+        resumo,
+        categoria,
+        exemplo: Boolean(dados.exemplo),
+        email
+      });
+    }
   });
 }
 
 /* ---------- Boletim ---------- */
-
-const soParoco = (papel) => {
-  if (papel !== 'paroco') throw erro('Só o pároco pode fazer isto');
-};
 
 export function podePublicar(estado, papel, hoje) {
   return papel === 'paroco' || Boolean(estado.boletim.delegadoAte && hoje <= estado.boletim.delegadoAte);
@@ -421,7 +703,7 @@ function diaUtilAnterior(hoje, n) {
   let dia = hoje;
   for (let faltam = n; faltam > 0;) {
     dia = somarDias(dia, -1);
-    if (!eFimDeSemana(dia)) faltam -= 1;
+    if (!eDiaDeDescanso(dia)) faltam -= 1;
   }
   return dia;
 }
@@ -435,16 +717,16 @@ export function estadoInicial(agora) {
   const domingo = proximoDia(hoje, 0);
   const missa = { data: domingo, hora: '11h30', local: IGREJA };
   const exemplos = [
-    { diasUteis: 8, tipo: 'batizado', origem: 'site', estado: 'analise', responsavel: 'Ana (Exemplo)', nome: 'Marta e Tiago (Exemplo)', contacto: '000 000 001', pormenores: 'Gostávamos de batizar a nossa filha na primavera. Que documentos são precisos?', resposta: 'Bom dia. Enviámos a lista de documentos e propomos uma conversa no Cartório.' },
-    { diasUteis: 7, tipo: 'catequese', origem: 'site', estado: 'concluido', responsavel: 'Rui (Exemplo)', nome: 'Encarregada de educação (Exemplo)', contacto: '000 000 002', pormenores: 'Inscrição no 3.º ano. Prefere o sábado de manhã.', resposta: 'Inscrição feita. Até sábado!' },
+    { diasUteis: 8, tipo: 'batizado', origem: 'site', consentimentoRgpd: true, estado: 'analise', responsavel: 'Ana (Exemplo)', nome: 'Marta e Tiago (Exemplo)', contacto: '000 000 001', pormenores: 'Gostávamos de batizar a nossa filha na primavera. Que documentos são precisos?', resposta: 'Bom dia. Enviámos a lista de documentos e propomos uma conversa no Cartório.' },
+    { diasUteis: 7, tipo: 'catequese', origem: 'site', consentimentoRgpd: true, estado: 'concluido', responsavel: 'Rui (Exemplo)', nome: 'Encarregada de educação (Exemplo)', contacto: '000 000 002', pormenores: 'Inscrição no 3.º ano. Prefere o sábado de manhã.', resposta: 'Inscrição feita. Até sábado!' },
     { diasUteis: 6, tipo: 'missa', origem: 'telefone', estado: 'confirmado', responsavel: 'Ana (Exemplo)', nome: 'Helena (Exemplo)', contacto: '000 000 003', pormenores: '', tipoIntencao: 'Sufrágio', intencao: 'Por António e Maria (Exemplo)', ...missa, resposta: 'A sua intenção está confirmada.' },
-    { diasUteis: 5, tipo: 'certidao', origem: 'site', estado: 'novo', responsavel: '', nome: 'Pedro (Exemplo)', contacto: '000 000 004', pormenores: 'Certidão de Batismo, para casamento. Batizado por volta de 1994.' },
+    { diasUteis: 5, tipo: 'certidao', origem: 'site', consentimentoRgpd: true, estado: 'novo', responsavel: '', nome: 'Pedro (Exemplo)', contacto: '000 000 004', pormenores: 'Certidão de Batismo, para casamento. Batizado por volta de 1994.' },
     { diasUteis: 2, tipo: 'casamento', origem: 'balcao', estado: 'analise', responsavel: 'Pároco', nome: 'Inês e Duarte (Exemplo)', contacto: '000 000 005', pormenores: 'Querem casar no próximo verão e perguntam pela preparação.' },
-    { diasUteis: 1, tipo: 'missa', origem: 'site', estado: 'novo', responsavel: '', nome: 'Família (Exemplo)', contacto: '000 000 006', pormenores: '', tipoIntencao: 'Ação de graças', intencao: 'Pelos 25 anos de casamento de Rosa e Luís (Exemplo)', ...missa },
+    { diasUteis: 1, tipo: 'missa', origem: 'site', consentimentoRgpd: true, estado: 'novo', responsavel: '', nome: 'Família (Exemplo)', contacto: '000 000 006', pormenores: '', tipoIntencao: 'Ação de graças', intencao: 'Pelos 25 anos de casamento de Rosa e Luís (Exemplo)', ...missa },
     { diasUteis: 1, tipo: 'funeral', origem: 'telefone', estado: 'novo', responsavel: '', nome: 'Filha do falecido (Exemplo)', contacto: '000 000 007', pormenores: 'A família pede para falar com o pároco e combinar a celebração.' }
   ];
   return {
-    versao: 1,
+    versao: 2,
     pedidos: exemplos.map(({ diasUteis, resposta, ...dados }, i) => {
       const dia = diaUtilAnterior(hoje, diasUteis);
       const criadoEm = `${dia}T10:${String(10 + i)}:00.000Z`;
@@ -461,20 +743,63 @@ export function estadoInicial(agora) {
       delegadoAte: '',
       rascunho: { titulo: 'Boletim da semana (Exemplo)', texto: 'Texto de exemplo para experimentar a publicação.' },
       publicado: null
-    }
+    },
+    reencaminhamento: { modoEmail: 'resumo_estruturado' },
+    emailsSimulados: []
   };
 }
 
-/* ---------- Armazenamento ---------- */
+/* ---------- Armazenamento e Migração ---------- */
 
-function eEstadoValido(e) {
-  return Boolean(e) && e.versao === 1
+function eEstruturaBaseValida(e) {
+  return Boolean(e) && typeof e === 'object'
     && Array.isArray(e.pedidos) && e.pedidos.every((p) => p && typeof p.id === 'string' && Array.isArray(p.historico))
     && [e.especiais, e.capelaSem, e.movimentos, e.semanal?.missas].every(Array.isArray)
+    && e.semanal.missas.length === 7
+    && e.movimentos.every((mov) => mov && typeof mov.id === 'string')
     && Boolean(e.aviso) && Boolean(e.boletim?.rascunho);
 }
 
-/* Guarda no navegador; se este bloquear, continua a funcionar em memória */
+function eEstadoValidoV1(e) {
+  return eEstruturaBaseValida(e) && e.versao === 1;
+}
+
+function eEstadoValidoV2(e) {
+  return eEstruturaBaseValida(e) && e.versao === 2
+    && Boolean(e.reencaminhamento) && Object.hasOwn(MODOS_EMAIL, e.reencaminhamento.modoEmail)
+    && Array.isArray(e.emailsSimulados);
+}
+
+const MOVIMENTOS_POR_ID = new Map(MOVIMENTOS.map((mov) => [mov.id, mov]));
+
+/* Migra de forma pura um estado versao: 1 válido para versao: 2 */
+export function migrarEstado(estado) {
+  if (eEstadoValidoV2(estado)) return structuredClone(estado);
+  if (!eEstadoValidoV1(estado)) return null;
+  const migrado = structuredClone(estado);
+  migrado.versao = 2;
+  const modoAtual = Object.hasOwn(MODOS_EMAIL, migrado.reencaminhamento?.modoEmail)
+    ? migrado.reencaminhamento.modoEmail
+    : 'resumo_estruturado';
+  migrado.reencaminhamento = { modoEmail: modoAtual };
+  migrado.emailsSimulados = Array.isArray(migrado.emailsSimulados) ? migrado.emailsSimulados : [];
+  migrado.movimentos = migrado.movimentos.map((mov) => {
+    const ref = MOVIMENTOS_POR_ID.get(mov.id);
+    const categoria = CATEGORIAS_MOVIMENTOS.includes(mov.categoria)
+      ? mov.categoria
+      : (ref?.categoria ?? CATEGORIAS_MOVIMENTOS[3]);
+    return {
+      ...mov,
+      categoria,
+      exemplo: typeof mov.exemplo === 'boolean' ? mov.exemplo : Boolean(ref?.exemplo),
+      email: mov.email !== undefined ? limpo(mov.email) : (ref?.email ?? '')
+    };
+  });
+  return migrado;
+}
+
+/* Guarda no navegador; se este bloquear, continua a funcionar em memória.
+   guardar() devolve true só quando ficou mesmo no navegador, à vista das outras páginas. */
 export function criarArmazem(armazenamento, agora) {
   let memoria = null;
   const guardar = (estado) => {
@@ -482,13 +807,17 @@ export function criarArmazem(armazenamento, agora) {
     try {
       armazenamento.setItem(CHAVE, JSON.stringify(estado));
       memoria = null;
-    } catch { /* fica em memória */ }
+      return true;
+    } catch {
+      return false; /* fica em memória */
+    }
   };
   const ler = () => {
     if (memoria) return memoria;
     try {
       const guardado = JSON.parse(armazenamento.getItem(CHAVE));
-      if (eEstadoValido(guardado)) return guardado;
+      if (eEstadoValidoV2(guardado)) return guardado;
+      if (eEstadoValidoV1(guardado)) return migrarEstado(guardado);
     } catch { /* dados ilegíveis ou bloqueados: recomeça com os exemplos */ }
     return estadoInicial(agora());
   };

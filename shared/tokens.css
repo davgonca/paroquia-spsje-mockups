@@ -1,19 +1,27 @@
-/* Cores e letras da paróquia, comuns às maquetes */
+/* Cores, tipografia e ritmo oficiais da paróquia, comuns a todas as páginas e maquetes */
 :root {
   --azul-paroquial: #1D4362;
+  --azul-escuro: #112A42;
+  --azul-noite: #0E2236;
   --azul-liturgico: #262E5E;
+  --azul-azulejo: #1E4D7B;
   --azul-nevoa: #EAF1F7;
   --ouro-vidrado: #B88735;
-  --ouro-suave: #F7EFE0;
+  --ouro-claro: #E8C680;
   --ouro-tinta: #6B490E;
+  --ouro-suave: #F7EFE0;
   --esmalte: #FAF8F4;
+  --papel: #FCFBF8;
+  --fundo-modular: #F4F7FA;
   --superficie: #FFFFFF;
   --madeira-altar: #4B2E1E;
   --tinta-principal: #142230;
   --tinta-secundaria: #3B4E60;
   --junta-azulejo: rgba(29, 67, 98, 0.16);
+  --junta-forte: rgba(29, 67, 98, 0.28);
   --contorno: #6F8496;
 
   --letra-titulo: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --letra-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
