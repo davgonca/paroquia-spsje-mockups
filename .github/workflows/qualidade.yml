@@ -1,0 +1,35 @@
+name: Qualidade
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualidade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Regras, HTML e percursos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: HTML válido
+        run: npm run lint:html
+      - name: Regras do painel e regras do projeto
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Percursos, acessibilidade e telemóvel
+        if: ${{ !cancelled() }}
+        run: npm run test:ui

@@ -17,7 +17,7 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
   - `img/azulejo-*.webp` — Ativos visuais originais inspirados nos murais contemporâneos de azulejos interiores da igreja (sem pessoas nem rostos identificáveis, variantes 1200 px e 640 px).
   - `cartorio/` — **Painel do Cartório (demonstração)**: pedidos, folha de intenções por Missa e conteúdos do site. Os dados são inventados e ficam só no navegador de quem experimenta.
   - `shared/` — base comum às maquetes: `motor-paroquia.js` (regras), `paroquia-data.js` (dados oficiais), `tokens.css` (cores e letras) e `conforto.js` (texto maior e movimento).
-  - `tests/` — testes das regras.
+  - `tests/` — testes das regras do painel e do projeto; em `tests/ui/`, percursos completos no navegador. Correm sozinhos no GitHub em cada pedido de integração (`.github/workflows/qualidade.yml`).
   - `robots.txt` e `.nojekyll` — Preparado para GitHub Pages com bloqueio de indexação (`noindex, nofollow`).
 - **Próximo passo sugerido no Claude Code:**
   1. Rever com o David o documento de desenho (`docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md`) e o esboço visual (`index.html`).
@@ -36,5 +36,10 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
 python3 -m http.server 8080
 # abrir http://localhost:8080 (o painel está em /cartorio/)
 
-npm test   # testes das regras do painel (não instala nada)
+npm test   # regras do painel e regras do projeto (não instala nada)
+
+# tudo: HTML, regras, percursos completos, acessibilidade e telemóvel
+npm install
+npx playwright install chromium
+npm run test:tudo
 ```

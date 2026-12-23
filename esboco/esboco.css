@@ -190,7 +190,7 @@ button {
 
 .vp-btn,
 .ctrl-btn {
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding: 0.4rem 0.75rem;
   border-radius: 7px;
   border: 1px solid transparent;
@@ -435,7 +435,7 @@ a.btn-open-proposal {
   border: 0;
   background: transparent;
   padding: 0.35rem 0.25rem;
-  min-block-size: 36px;
+  min-block-size: 44px;
   color: var(--azul-paroquial);
   font-weight: 600;
   text-decoration: underline;
@@ -1356,7 +1356,7 @@ a.btn-open-proposal {
 }
 
 .filter-btn {
-  min-block-size: 38px;
+  min-block-size: 44px;
   padding: 0.35rem 0.8rem;
   border: 0;
   border-radius: 999px;
