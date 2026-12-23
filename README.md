@@ -2,12 +2,16 @@
 
 Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselho Pastoral** e a **Equipa da Visita Pastoral do Bispo** (representantes de todos os movimentos da paróquia) validarem e escolherem uma direção visual e funcional para o futuro site permanente da **Paróquia de São Pedro e São João do Estoril** (Patriarcado de Lisboa · Vigararia de Cascais).
 
-## Estado Atual (Passagem para o Claude Code)
+## Ponto de Partida (Humanos · Antigravity · Claude Code)
 
-- **Fase concluída:** *Brainstorming*, recolha de dados reais (cartaz oficial de horários, logótipo oficial `@spedrosjoao`, referência estética dos murais de azulejos interiores), revisão técnica independente (*builder check*), documento de desenho e esboço visual interativo das 4 capas.
-- **Abordagem escolhida pelo David:** **Abordagem A** — 4 maquetes completas com arquiteturas visuais distintas ligadas ao mesmo motor interativo (pedidos, Painel do Cartório e edição sem código em modo demonstração).
+> **Lê primeiro [`CONTEXTO.md`](CONTEXTO.md)** — documento único com toda a história, dados oficiais da paróquia, feedback real do Cartório, contratos técnicos partilhados e o **Diário de Passagem** entre Antigravity e Claude Code.
+
+- **Fase concluída:** *Brainstorming*, recolha de dados reais (cartaz oficial de horários, logótipo oficial `@spedrosjoao`, referência estética dos murais de azulejos interiores), revisão técnica independente (*builder check*), documento de desenho, esboço visual das 4 capas, Painel do Cartório (demo) e plano completo do piloto end-to-end.
+- **Abordagem escolhida pelo David:** **Abordagem A** — 4 maquetes completas com arquiteturas visuais distintas ligadas ao mesmo motor interativo (Sacramentos, pedidos, reencaminhamento para email, Painel do Cartório e edição sem código).
 - **O que já existe neste repositório:**
-  - `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` — Documento de desenho completo (pronto para revisão final no Claude Code).
+  - `CONTEXTO.md` — Fonte única de contexto e passagem de testemunho entre humanos, Antigravity e Claude Code.
+  - `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` — Documento de desenho completo.
+  - `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` — Plano detalhado (8 tarefas) do piloto end-to-end com Sacramentos e reencaminhamento inteligente para email.
   - `index.html`, `esboco/esboco.css`, `esboco/esboco.js` — Esboço visual interativo sem dependências externas das 4 direções (**1. Luz e Presença**, **2. Casa Comum**, **3. Caminho e Comunidade**, **4. Traço Paroquial**), com alternância Computador/Telemóvel, **Texto maior (A+)**, **Pausar movimento** e filtro de movimentos.
   - `img/logo-paroquia.svg` e `img/logo-paroquia-traco.svg` — Logótipo oficial vetorizado a partir do cartaz (`#1D4362`).
   - `img/azulejo-*.webp` — Ativos visuais originais inspirados nos murais contemporâneos de azulejos interiores da igreja (sem pessoas nem rostos identificáveis, variantes 1200 px e 640 px).

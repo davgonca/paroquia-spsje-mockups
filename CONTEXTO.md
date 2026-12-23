@@ -1,0 +1,135 @@
+# CONTEXTO.md — Fonte Única de Contexto (Humanos · Antigravity · Claude Code)
+
+> **Para que serve este ficheiro:** qualquer pessoa ou agente (Antigravity, Claude Code ou um futuro voluntário) deve conseguir abrir **este único documento** e perceber imediatamente o projeto inteiro, o que já está construído, o que foi decidido, o feedback real recebido, as regras técnicas obrigatórias e exatamente qual é o próximo passo.
+>
+> **Regra de ouro entre agentes:** ler este ficheiro antes de começar qualquer tarefa e atualizar a secção **«9. Diário de Passagem (Antigravity ↔ Claude Code)»** antes de fazer `git push`.
+
+---
+
+## 1. Visão Geral e Objetivo
+
+- **Entidade:** Paróquia de São Pedro e São João do Estoril (Patriarcado de Lisboa · Vigararia de Cascais).
+- **Pároco:** Padre Paulo Jorge Ferregatão Neves Figueira.
+- **Problema atual:** a paróquia não tem website próprio ativo (tem Facebook `@spedrosjoao`, domínio `paroquiaspedroesjoao.pt` ativo para emails e o Centro Social Paroquial tem site independente em `cspspsje.pt`).
+- **Quem vai validar:** **Conselho Pastoral** + **Equipa da Visita Pastoral do Bispo** (elementos de todos os movimentos da paróquia, de faixas etárias muito diversas) e **equipa do Cartório**.
+- **Objetivo do projeto:** construir um **piloto/MVP completo ponta a ponta em GitHub Pages** (`https://davgonca.github.io/paroquia-spsje-mockups/`) com **4 propostas visuais distintas** ligadas ao mesmo motor interativo real (Sacramentos, Missas, Certidões, Reencaminhamento para email, Painel do Cartório, Folha de Intenções e edição sem código), para escolherem com confiança uma direção visual e funcional para o site permanente da paróquia.
+- **Abordagem aprovada pelo David:** **Abordagem A** — 4 propostas completas com arquiteturas visuais genuinamente diferentes sobre um único motor partilhado em `shared/`.
+
+---
+
+## 2. Dados Reais Verificados da Paróquia
+
+Extraídos do cartaz oficial da paróquia, do Patriarcado/Anuário Católico e da confirmação direta com o David:
+
+- **Morada Igreja Paroquial:** Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril.
+- **Capela:** Capela de Nossa Senhora do Livramento, Largo do Livramento, 2765-382 Estoril.
+- **Comunidades servidas:** São Pedro do Estoril, São João do Estoril, Areias, Atibá, Livramento e Galiza.
+- **Telefone:** `+351 21 466 1819`.
+- **Emails:** `geral@paroquiaspedroesjoao.pt` · `cartorio@paroquiaspedroesjoao.pt`.
+- **Donativos (público no cartaz):** MBWAY `91 742 70 53`.
+- **Centro Social Paroquial (CSPSPSJE):** `https://cspspsje.pt/inicio/` *(não duplicar — apresentar ligação clara)*.
+- **Horário oficial de Missas (Igreja Paroquial):**
+  - 2.ª, 3.ª e 5.ª feira: `19h00`
+  - 4.ª e 6.ª feira: `10h00` e `19h00`
+  - 1.º Sábado do mês: `10h00` · Todos os sábados: `19h00` *(vespertina)*
+  - Domingo: `10h00`, `11h30` e `19h00`
+  - **Capela de N.ª Sr.ª do Livramento:** Domingo `10h30` *(de 15 em 15 dias — controlável por domingo no Painel)*.
+- **Lausperene (Adoração ao Santíssimo):**
+  - 2.ª feira: `10h00–13h00` e `17h00–18h45`
+  - 3.ª, 4.ª e 5.ª feira: `10h40–18h45`
+  - 6.ª feira, Sábado e Domingo: `17h00–18h45`
+- **Cartório Paroquial:** 2.ª a 6.ª feira, `10h00–12h00` e `16h00–18h00`.
+- **Movimentos reais confirmados (8):** Agrupamento 1246 (Escuteiros CNE), FNA (Fraternidade de Nuno Álvares), Catequese Paroquial, Mar Solidário, Conferência Vicentina, Ministros da Palavra, Acólitos e Areias *(descrição a completar pelo núcleo)*. Mais 4 exemplos típicos marcados *«Exemplo a confirmar»* (Coro Paroquial, Grupo de Jovens, Ministros Extraordinários da Comunhão, Pastoral Familiar).
+
+---
+
+## 3. Identidade Visual e Regras de Privacidade (RGPD)
+
+- **Logótipo oficial:** vetorizado a partir do cartaz (`img/logo-paroquia.svg` sobre `#1D4362` e `img/logo-paroquia-traco.svg` monocromático).
+- **ADN visual (azulejos interiores reais):** a igreja é revestida interiormente por murais contemporâneos de azulejos em azul-cobalto, ouro/mel e esmalte branco, com madeira escura de nogueira no altar.
+  - Paleta oficial em `shared/tokens.css`: `--azul-paroquial: #1D4362`, `--azul-liturgico: #262E5E`, `--ouro-vidrado: #B88735` (tinta acessível `--ouro-tinta: #6B490E`), `--esmalte: #FAF8F4`, `--madeira-altar: #4B2E1E`.
+- **Regras RGPD inegociáveis (repositório público):**
+  1. **Zero fotografias com rostos identificáveis** (as 2 fotos reais do interior enviadas pelo David serviram apenas de inspiração estética e **não** estão no repositório).
+  2. **Zero fachadas sintéticas inventadas** da igreja ou da Capela do Livramento; as imagens em `img/azulejo-*.webp` são sempre marcadas como *«Imagem ilustrativa»*.
+  3. **Zero dados pessoais reais:** todos os pedidos e nomes de demonstração são fictícios e marcados `(Exemplo)`.
+  4. **Bloqueio de indexação:** `<meta name="robots" content="noindex, nofollow">` em todas as páginas HTML + `robots.txt` (`Disallow: /`) + `.nojekyll`.
+  5. **RGPD Art. 9.º (fase final e formulários):** sacramentos e intenções de Missa revelam convicções religiosas, e Unção dos Doentes toca dados de saúde. Formulários exigem consentimento informativo, minimizam campos (sem anexos de CC, sem diagnósticos clínicos) e permitem testar **dois modos de email** (*Resumo estruturado seguro* vs. *Aviso mínimo sem dados no email*).
+
+---
+
+## 4. Feedback Real Recebido (Cartório — 2026-12-23)
+
+Opinião em bruto enviada pela equipa do Cartório após ver a primeira versão:
+> *"Talvez colocar as informações dos sacramentos... e forms para os mesmos... Mas de resto acho que está bacano! Os forms a irem diretos para os emails."*
+
+**Decisão do David (2026-12-23):** avançar para um **piloto/MVP completo end-to-end**, mais próximo do projeto final, combinando:
+1. **Guia completo + formulários de todos os Sacramentos** (Batismo, 1.ª Comunhão/Catequese, Crisma jovens e adultos, Reconciliação/Confissões, Unção dos Doentes com destaque telefónico urgente, Matrimónio + nota vocacional sobre a Ordem, além de Missas, Certidões e Funerais/Acolhimento).
+2. **Motor de reencaminhamento inteligente para email** (por tipo de pedido e por movimento, com pré-visualização real do email estruturado, alternável entre *Resumo estruturado* e *Aviso mínimo RGPD*, e adaptador `shared/transporte.js` pronto a ligar a um endpoint serverless/Apps Script em produção).
+3. **Sincronização ao vivo** com o Painel do Cartório (`localStorage` partilhado + abertura direta `#pedido=ID` + Folha de Intenções + edição sem código refletida nas 4 propostas).
+
+---
+
+## 5. Estado Atual do Repositório (Snapshot `73c8ac2`)
+
+| Área | Ficheiros | Estado | Notas |
+|---|---|---|---|
+| **Especificação** | `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` | Aprovada (a ampliar na Tarefa 1) | Falta incorporar os 6 Sacramentos e o reencaminhamento para email |
+| **Plano End-to-End** | `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` | Pronto para revisão/OK do David | 8 tarefas com TDD, E2E Playwright + `axe-core` e CI |
+| **Motor Puro + Testes** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `tests/motor-paroquia.test.js` | **32/32 testes a passar (`npm test`)** | Falta `proximaMissa`, `estadoCartorio`, `lerHora` com `:`, Sacramentos completos e `reencaminharPedido` |
+| **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Funcional (demo)** | Lista «livro de assentos», funerais no topo, Folha de Intenções, notas reservadas, delegação de Boletim e horários especiais. Falta `#pedido=ID`, novos tipos e bloco de Reencaminhamento |
+| **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Publicado em GitHub Pages** | Tem 4 capas, «Precisa de nós?», urgências e «Dar opinião» (5 perguntas). **Atenção:** ainda não usa `shared/conforto.js` nem `shared/motor-paroquia.js` (previsto na Tarefa 5) |
+| **4 Maquetes Completas** | `propostas/<slug>/` | Por construir (Tarefas 6 e 7) | Luz e Presença · Casa Comum · Caminho e Comunidade · Traço Paroquial |
+| **Qualidade & CI** | `html-validate`, Playwright + `axe-core`, `.github/workflows/` | Por configurar (Tarefa 8) | Seguir o padrão de qualidade do `agr1246-site-mockups` |
+
+---
+
+## 6. Contratos Técnicos Partilhados (Não Divergir!)
+
+Qualquer agente ou pessoa que escreva código neste repositório deve respeitar estes contratos exatos:
+
+1. **Chaves `localStorage`:**
+   - Estado da demonstração: `paroquia_spsje_demo_v1` (migração transparente `versao: 1 → 2` dentro de `shared/motor-paroquia.js`).
+   - Preferências de conforto: `paroquia_spsje_conforto` (gerido exclusivamente por `shared/conforto.js`).
+2. **Atributos de acessibilidade em `<html>`:**
+   - `data-texto-maior` (escala ~118.75%, sem overflow horizontal em `390px`).
+   - `data-sem-movimento` (WCAG 2.2.2 — botão com rótulo «Pausar movimento» / «Retomar movimento», **sem** `aria-pressed`).
+3. **Tokens visuais:** única fonte em `shared/tokens.css` (nunca duplicar cores em ficheiros soltos).
+4. **CSP e segurança:** zero scripts inline, zero `style="..."` inline no HTML, zero `innerHTML` (construir DOM só com `createElement` / `textContent`).
+5. **Fuso horário:** `Europe/Lisbon` sempre (nunca depender do fuso local da máquina).
+6. **Comandos de verificação:**
+   - Atual: `npm test` (`node --test`).
+   - Após Tarefa 8: `npm run lint:html && npm test && npm run test:ui`.
+
+---
+
+## 7. Como Trabalhar em Sinergia (David · Antigravity · Claude Code)
+
+- **Protocolo de trabalho:**
+  1. **Plano primeiro, sempre:** não alterar arquitetura nem iniciar uma grande tarefa sem OK do David.
+  2. **Branches e PRs pequenos por tarefa:** uma tarefa do plano = 1 PR pequeno e verificável, facilitando revisão cruzada pelo outro agente.
+  3. **Regra de entrada de novos requisitos:** atualizar primeiro `docs/superpowers/specs/...` + `shared/` + `tests/`, e só depois atualizar a interface.
+- **Divisão natural de pontos fortes:**
+  - **Claude Code (local no PC do David):** iteração rápida lado a lado, refinamento de regras puras/copy pastoral e cruzamento privado com notas do `david-workspace` (que nunca entram neste repo público).
+  - **Antigravity:** revisão cruzada independente aos PRs, criação/otimização de ativos visuais e SVG, aplicação de *Modern Web Guidance*, construção de fluxos E2E Playwright + auditorias `axe-core` WCAG 2.1 AA em desktop e telemóvel.
+
+---
+
+## 8. Questões em Aberto (Por Confirmar com o Pároco e o Cartório)
+
+*(O piloto avança com textos de exemplo assinalados; o site final de produção depende destas confirmações — detalhe na secção 10 da spec.)*
+- [ ] Contacto para urgências pastorais fora do horário do Cartório e quem atende.
+- [ ] Horário das Confissões (não consta do cartaz).
+- [ ] Horários especiais reais (Natal, Tríduo Pascal, Páscoa).
+- [ ] Quem acolhe contactos de *«Estou de luto»*, *«Preciso de ajuda»* e *«Quero aproximar-me da Igreja»*.
+- [ ] Quem pode publicar o Boletim na ausência do pároco e política de conservação/acesso de dados (RGPD Art. 9.º).
+- [ ] Validação do modo de email preferido (*Resumo estruturado* vs. *Aviso mínimo*), prazos de resposta e dados da Folha de Intenções.
+
+---
+
+## 9. Diário de Passagem (Antigravity ↔ Claude Code)
+
+| Data (UTC) | Agente | Commit / PR | O que ficou feito | Próximo passo combinado |
+|---|---|---|---|---|
+| 2026-12-22 18:31 | **Antigravity** | `8da281e` | Criação do repo `paroquia-spsje-mockups`, spec inicial após *builder check*, logótipo SVG, ativos WebP de azulejos sem pessoas, esboço inicial das 4 direções e ativação do GitHub Pages. | Revisão inicial no Claude Code. |
+| 2026-12-22 18:40–23:36 | **Claude Code** | PRs `#1`–`#6` (`73c8ac2`) | Afinação editorial/acessibilidade do esboço, «Dar opinião» (5 perguntas), rodapé/acolhimento/urgências comuns, spec com Secção 10 + RGPD Art. 9.º, motor puro `shared/motor-paroquia.js` (32 testes) e Painel do Cartório (`cartorio/`). | Revisão cruzada + integrar feedback do Cartório. |
+| 2026-12-23 09:22 | **Antigravity** | *(este commit)* | Revisão técnica completa (32/32 testes verificados), identificação das arestas de integração (`conforto.js`, duplicação de horários em `esboco.js`, `lerHora`, imagens órfãs), incorporação do feedback real do Cartório (Sacramentos + forms para email), criação do plano completo end-to-end em `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md` e criação deste `CONTEXTO.md`. | **Aguardar OK do David no plano de 8 tarefas** e escolha de execução (Antigravity, Claude Code ou ambos por PR) antes de iniciar a Tarefa 1. |
