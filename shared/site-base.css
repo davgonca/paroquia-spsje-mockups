@@ -27,7 +27,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 1rem;
 }
 
 /* Todos os tamanhos usam rem: ampliar a raiz amplia todo o texto de forma proporcional */
@@ -212,13 +212,23 @@ body {
 
 /* ---------- Barra superior discreta de pré-visualização (.barra-estudo) ---------- */
 .barra-estudo {
-  position: sticky;
-  top: 0;
-  z-index: 90;
   background: var(--azul-noite);
   color: var(--superficie);
   border-bottom: 2px solid var(--ouro-vidrado);
   font-size: 0.875rem;
+}
+
+/* Só acompanha a página onde cabe numa linha: em ecrãs menores tapava títulos e campos (WCAG 2.4.11) */
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  .barra-estudo {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
 }
 
 .barra-estudo :focus-visible {

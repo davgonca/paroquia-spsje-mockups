@@ -28,6 +28,11 @@ export const SEMANAL = {
   cartorio: '10h00–12h00 e 16h00–18h00'
 };
 
+/* Feriados nacionais obrigatórios (Código do Trabalho, art. 234.º), em que o Cartório está encerrado.
+   Os fixos são mês-dia; os móveis contam-se em dias a partir da Páscoa: Sexta-feira Santa, Páscoa e Corpo de Deus. */
+export const FERIADOS_FIXOS = ['01-01', '04-25', '05-01', '06-10', '08-15', '10-05', '11-01', '12-01', '12-08', '12-25'];
+export const FERIADOS_MOVEIS = [-2, 0, 60];
+
 export const EMAIL_CARTORIO = 'cartorio@paroquiaspedroesjoao.pt';
 export const EMAIL_GERAL = 'geral@paroquiaspedroesjoao.pt';
 
@@ -147,7 +152,7 @@ export const SACRAMENTOS = [
     nome: 'Unção dos Doentes',
     tipoPedido: null,
     resumo: 'Sacramento de conforto, força e paz para quem enfrenta doença grave, idade avançada ou preparação para uma intervenção cirúrgica.',
-    antecedencia: 'Não existe formulário online para a Unção dos Doentes. Contacte diretamente o Cartório por telefone (+351 21 466 1819, de 2.ª a 6.ª feira, 10h00–12h00 e 16h00–18h00).',
+    antecedencia: 'Não existe formulário online para a Unção dos Doentes. Contacte diretamente o Cartório por telefone (+351 21 466 1819), no horário de atendimento.',
     passos: [
       'Telefonar diretamente para o Cartório Paroquial (+351 21 466 1819) — não esperar por resposta escrita.',
       'Indicar apenas o nome de contacto, o telefone e o local da visita (casa, lar ou hospital), para o pároco combinar o momento da celebração.',

@@ -15,6 +15,18 @@ import {
   ROTAS_REENCAMINHAMENTO,
   SACRAMENTOS
 } from './paroquia-data.js';
+import {
+  dataCurta,
+  diaSemanaCurto,
+  diaSemanaIndice,
+  diaTitulo,
+  estadoCapelaDomingo,
+  formatarProximaMissa,
+  linhasCapela,
+  linhasLausperene,
+  linhasMissas,
+  listar
+} from './horarios-texto.js';
 import { criarTransporte } from './transporte.js';
 
 const DIAS_SEMANA = [
@@ -26,8 +38,6 @@ const DIAS_SEMANA = [
   'Sexta-feira',
   'Sábado'
 ];
-const DIAS_CURTOS = ['dom.', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', 'sáb.'];
-const DIAS_ETIQUETAS = ['Domingo', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', 'Sábado'];
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
 const MAPA_GOOGLE_URL = 'https://www.google.com/maps/search/?api=1&query=Praceta%20Padre%20Jo%C3%A3o%20Soares%20Cabe%C3%A7adas%2060%2C%202765-486%20Estoril';
 
@@ -132,6 +142,9 @@ const ATRIBUTOS_DIRETOS = new Set([
   'list'
 ]);
 
+/* Deixa de fora as partes opcionais que não se aplicam (condição && h(…)) */
+const comConteudo = (filhos) => filhos.flat().filter((f) => f !== null && f !== undefined && f !== false);
+
 function h(tag, props = {}, ...filhos) {
   const el = document.createElement(tag);
   Object.entries(props).forEach(([nome, valor]) => {
@@ -146,8 +159,13 @@ function h(tag, props = {}, ...filhos) {
       el.setAttribute(nome, valor === true ? '' : String(valor));
     }
   });
-  el.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false));
+  el.append(...comConteudo(filhos));
   return el;
+}
+
+/* Troca o conteúdo de um elemento. O replaceChildren nativo escreveria «false» na página. */
+function preencher(el, ...filhos) {
+  el.replaceChildren(...comConteudo(filhos));
 }
 
 function opcoes(pares, escolhida) {
@@ -173,36 +191,14 @@ const formato = (opcoesFmt, timeZone) => {
   return (data) => fmt.format(data);
 };
 
-const diaPorExtenso = formato({ weekday: 'long', day: 'numeric', month: 'long' }, 'UTC');
 const dataLongaFmt = formato({ day: 'numeric', month: 'long', year: 'numeric' }, 'UTC');
 const momentoFmt = formato({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }, 'Europe/Lisbon');
-const listFormat = new Intl.ListFormat('pt-PT');
-
-const listar = (partes) => (partes.length ? listFormat.format(partes) : '');
-const diaSemanaIndice = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay();
-const diaSemanaCurto = (iso) => DIAS_CURTOS[diaSemanaIndice(iso)];
-const dia = (iso) => diaPorExtenso(new Date(`${iso}T00:00:00Z`));
-const diaTitulo = (iso) => dia(iso).replace(/^./, (letra) => letra.toUpperCase());
 const dataLonga = (iso) => dataLongaFmt(new Date(`${iso}T00:00:00Z`));
-const dataCurta = (iso) => {
-  const [, mes, diaMes] = iso.split('-');
-  return `${diaMes}/${mes}`;
-};
-const domingoAtual = (hoje) => motor.proximoDia(motor.somarDias(hoje, -1), 0);
 
 function formatarMissasFrase(horas) {
   if (!horas.length) return 'Sem Missa';
   if (horas.length === 1) return `Missa às ${horas[0]}`;
   return `Missas às ${listar(horas)}`;
-}
-
-function formatarProximaMissa(prox) {
-  if (!prox) return 'Sem Missa prevista nos próximos dias';
-  const prefixo = prox.hoje
-    ? 'Hoje'
-    : (prox.amanha ? 'Amanhã' : `${diaSemanaCurto(prox.data)} ${dataCurta(prox.data)}`);
-  const sufixo = prox.especial ? ` (${prox.especial})` : '';
-  return `${prefixo} às ${prox.hora}${sufixo}`;
 }
 
 function formatarCartorioResumo(cart, hoje) {
@@ -211,87 +207,6 @@ function formatarCartorioResumo(cart, hoje) {
   if (cart.proximoDia === motor.somarDias(hoje, 1)) return `Fechado · abre amanhã (${cart.proximoHorario})`;
   if (cart.proximoDia) return `Fechado · abre ${diaSemanaCurto(cart.proximoDia)} (${cart.proximoHorario})`;
   return 'Fechado';
-}
-
-function estadoCapelaDomingo(estado, hoje) {
-  const domingo = domingoAtual(hoje);
-  const especial = estado.especiais.find((e) => e.data === domingo);
-  const missasDom = motor.missasDoDia(estado, domingo);
-  const missaCapela = missasDom.find((m) => m.local === CAPELA);
-  const eHoje = domingo === hoje;
-  const rotuloDia = eHoje ? 'Hoje (domingo)' : diaTitulo(domingo);
-
-  if (missaCapela) {
-    return {
-      temMissa: true,
-      domingo,
-      hora: missaCapela.hora,
-      rotuloDia,
-      resumoCurto: eHoje
-        ? `Hoje às ${missaCapela.hora} (quinzenal)`
-        : `Dom. ${dataCurta(domingo)} às ${missaCapela.hora} (quinzenal)`,
-      estadoTexto: `Com Missa às ${missaCapela.hora}`,
-      detalhe: `${rotuloDia} — celebração dominical de 15 em 15 dias.`
-    };
-  }
-
-  if (especial) {
-    return {
-      temMissa: false,
-      domingo,
-      hora: '',
-      rotuloDia,
-      resumoCurto: `Horário especial em ${dataCurta(domingo)} (${especial.nome})`,
-      estadoTexto: 'Sem Missa habitual neste domingo',
-      detalhe: `${rotuloDia}: vigora o horário especial «${especial.nome}».`
-    };
-  }
-
-  return {
-    temMissa: false,
-    domingo,
-    hora: '',
-    rotuloDia,
-    resumoCurto: eHoje
-      ? 'Sem Missa hoje (quinzenal)'
-      : `Sem Missa em dom. ${dataCurta(domingo)} (quinzenal)`,
-    estadoTexto: 'Sem Missa neste domingo',
-    detalhe: `${rotuloDia} — celebração de 15 em 15 dias (confirmar próximo domingo no Cartório).`
-  };
-}
-
-function agruparDiasUteis(obterTexto) {
-  const grupos = [];
-  [1, 2, 3, 4, 5].forEach((indice) => {
-    const valor = obterTexto(indice);
-    const existente = grupos.find((g) => g.valor === valor);
-    if (existente) existente.dias.push(DIAS_ETIQUETAS[indice]);
-    else grupos.push({ dias: [DIAS_ETIQUETAS[indice]], valor });
-  });
-  return grupos.map((g) => ({
-    etiqueta: g.dias.length === 1 ? g.dias[0] : listar(g.dias),
-    valor: g.valor
-  }));
-}
-
-function agruparLausperene(semanalLausperene) {
-  const grupos = [];
-  ORDEM_SEMANA.forEach((indice) => {
-    const valor = semanalLausperene[indice] || 'Não há';
-    const anterior = grupos.at(-1);
-    if (anterior && anterior.valor === valor) {
-      anterior.indices.push(indice);
-    } else {
-      grupos.push({ indices: [indice], valor });
-    }
-  });
-  return grupos.map((g) => {
-    const nomes = g.indices.map((i) => DIAS_ETIQUETAS[i]);
-    const etiqueta = nomes.length >= 3 && g.indices.every((val, idx) => idx === 0 || val === g.indices[idx - 1] + 1)
-      ? `${nomes[0]} a ${nomes.at(-1)}`
-      : listar(nomes);
-    return { etiqueta, valor: g.valor };
-  });
 }
 
 const missaValor = (m) => `${m.hora}|${m.local}`;
@@ -353,7 +268,8 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
   };
   const boletimEstado = {
     selecionado: estado.boletim.publicado ? 'publicado' : BOLETINS_ARQUIVO[0].id,
-    assinaturaPublicado: ''
+    assinaturaPublicado: '',
+    assinaturaArquivo: ''
   };
 
   let assinaturaAviso = null;
@@ -362,6 +278,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
   let assinaturaHorarios = '';
   let assinaturaMovimentos = '';
   let assinaturaOpcoesMissa = '';
+  let dataOpcoesMissa = '';
   let assinaturaOpcoesMovimentos = '';
   let assinaturaRodape = '';
 
@@ -374,6 +291,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     tituloAtivo: null,
     metaRota: null,
     contexto: null,
+    tipoContexto: '',
     inputTipo: null,
     inputData: null,
     selectHora: null,
@@ -475,6 +393,14 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     return false;
   }
 
+  /* Imprime só o bloco pedido (ver shared/print-publico.css); o menu do navegador imprime a página toda */
+  function imprimirBloco(nome) {
+    const raiz = document.documentElement;
+    raiz.setAttribute('data-imprimir', nome);
+    window.addEventListener('afterprint', () => raiz.removeAttribute('data-imprimir'), { once: true });
+    window.print();
+  }
+
   /* ---------- Blocos ao vivo: inline [data-vivo], aviso, especiais, hoje, horarios ---------- */
 
   function atualizarTextosVivos() {
@@ -521,7 +447,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         return;
       }
       bloco.hidden = false;
-      bloco.replaceChildren(
+      preencher(bloco,
         h('div', { className: 'aviso-paroquial-faixa', role: 'note', 'aria-label': 'Aviso da paróquia' },
           h('div', { className: 'largura aviso-paroquial-conteudo' },
             h('span', { className: 'aviso-paroquial-etiqueta' }, 'Aviso da paróquia'),
@@ -549,7 +475,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         ? 'Horário especial nos próximos 15 dias'
         : 'Horários especiais nos próximos 15 dias';
 
-      bloco.replaceChildren(
+      preencher(bloco,
         h('div', { className: 'especiais-caixa', role: 'note', 'aria-label': titulo },
           h('p', { className: 'especiais-etiqueta' }, titulo),
           h('ul', { className: 'especiais-lista', role: 'list' },
@@ -595,7 +521,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     blocos.forEach((bloco) => {
       const mostrarTitulo = !temCabecalhoExterno(bloco);
-      bloco.replaceChildren(
+      preencher(bloco,
         mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
           h('div', {},
             h('h2', { className: 'bloco-titulo' }, 'Agora na Paróquia'),
@@ -669,7 +595,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     blocos.forEach((bloco) => {
       const mostrarTitulo = !temCabecalhoExterno(bloco);
-      bloco.replaceChildren(
+      preencher(bloco,
         mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
           h('div', {},
             h('h2', { className: 'bloco-titulo' }, 'Horários da Paróquia'),
@@ -764,7 +690,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               h('button', {
                 type: 'button',
                 className: 'botao',
-                onclick: () => window.print()
+                onclick: () => imprimirBloco('horarios')
               }, 'Imprimir horários'))))
       );
     });
@@ -868,7 +794,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               : `Contactar Cartório: ${CONTACTOS.telefone}`)));
       });
 
-      bloco.replaceChildren(
+      preencher(bloco,
         mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
           h('div', {},
             h('h2', { className: 'bloco-titulo' }, 'Guia dos Sacramentos'),
@@ -996,31 +922,39 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (assinatura === assinaturaOpcoesMissa && selectHora.options.length > 0) return;
     assinaturaOpcoesMissa = assinatura;
 
+    /* Com a mesma data, só o Cartório (ou a hora que passa) tira Missas da lista: nunca escolher outra pela pessoa */
+    const mesmaData = dataEscolhida === dataOpcoesMissa;
+    dataOpcoesMissa = dataEscolhida;
+    const existeAinda = lista.some((m) => missaValor(m) === valorAntes);
+    const avisoMudanca = mesmaData && valorAntes && !existeAinda
+      ? `A Missa que escolheu (${deMissaValor(valorAntes).hora}) já não está disponível neste dia. Escolha outra, por favor.`
+      : '';
+
     if (!dataEscolhida) {
-      selectHora.replaceChildren(...opcoes([['', 'Escolha primeiro a data']], ''));
+      preencher(selectHora, ...opcoes([['', 'Escolha primeiro a data']], ''));
     } else if (!lista.length) {
-      selectHora.replaceChildren(...opcoes([['', 'Não há Missas disponíveis neste dia']], ''));
+      preencher(selectHora, ...opcoes([['', 'Não há Missas disponíveis neste dia']], ''));
     } else {
       const pares = lista.map((m) => [
         missaValor(m),
         missaTexto(m) + (m.local === CAPELA ? ' (quinzenal)' : '')
       ]);
-      const mantida = pares.some(([v]) => v === valorAntes) ? valorAntes : pares[0][0];
-      selectHora.replaceChildren(...opcoes(pares, mantida));
+      const mantida = existeAinda ? valorAntes : (mesmaData ? '' : pares[0][0]);
+      if (!mantida) pares.unshift(['', 'Escolha a Missa']);
+      preencher(selectHora, ...opcoes(pares, mantida));
     }
 
     if (dicaMissaEspecial) {
-      if (especial) {
-        dicaMissaEspecial.textContent = `Horário especial em vigor (${especial.nome}): ${formatarMissasFrase(especial.missas)}.`;
-        dicaMissaEspecial.hidden = false;
-      } else if (dataEscolhida && !lista.length) {
-        dicaMissaEspecial.textContent = 'Não existem horários disponíveis para marcação nesta data (ou as Missas de hoje já começaram). Escolha outro dia.';
-        dicaMissaEspecial.hidden = false;
-      } else {
-        dicaMissaEspecial.textContent = '';
-        dicaMissaEspecial.hidden = true;
-      }
+      const partes = [
+        avisoMudanca,
+        especial && `Horário especial em vigor (${especial.nome}): ${formatarMissasFrase(especial.missas)}.`,
+        !especial && dataEscolhida && !lista.length
+          && 'Não existem horários disponíveis para marcação nesta data (ou as Missas de hoje já começaram). Escolha outro dia.'
+      ].filter(Boolean);
+      dicaMissaEspecial.textContent = partes.join(' ');
+      dicaMissaEspecial.hidden = !partes.length;
     }
+    if (avisoMudanca) anunciar(avisoMudanca);
   }
 
   function atualizarOpcoesMovimentosNoForm(movimentoPreselecionado) {
@@ -1042,7 +976,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         ])
       ];
       const valida = pares.some(([v]) => v === atual) ? atual : '';
-      selectMovimento.replaceChildren(...opcoes(pares, valida));
+      preencher(selectMovimento, ...opcoes(pares, valida));
     }
     const textoRota = descreverRotaAtiva('movimento', selectMovimento.value);
     if (dicaMovimentoRota && dicaMovimentoRota.textContent !== textoRota) {
@@ -1054,6 +988,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
   }
 
   function construirCamposContextuais(tipo, { subtipo = '', movimentoId = '' } = {}) {
+    refsForm.tipoContexto = tipo;
     refsForm.inputData = null;
     refsForm.selectHora = null;
     refsForm.dicaMissaEspecial = null;
@@ -1061,6 +996,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     refsForm.selectMovimento = null;
     refsForm.dicaMovimentoRota = null;
     assinaturaOpcoesMissa = '';
+    dataOpcoesMissa = '';
     assinaturaOpcoesMovimentos = '';
 
     const nos = [];
@@ -1198,7 +1134,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     return nos;
   }
 
-  function aplicarTipoNoFormulario(tipo, { subtipo = '', movimentoId = '', anunciarMudanca = false, usarTransicao = true } = {}) {
+  function aplicarTipoNoFormulario(tipo, { subtipo = '', movimentoId = '', anunciarMudanca = false, usarTransicao = true, recomecar = false } = {}) {
     if (!Object.hasOwn(ROTULO_TIPO, tipo)) return;
     formEstado.tipo = tipo;
 
@@ -1210,12 +1146,19 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       if (refsForm.tituloAtivo) {
         refsForm.tituloAtivo.textContent = `Pedido: ${ROTULO_TIPO[tipo]}`;
       }
-      if (refsForm.metaRota) {
-        refsForm.metaRota.textContent = descreverRotaAtiva(tipo, movimentoId);
+      if (recomecar || refsForm.tipoContexto !== tipo) {
+        if (refsForm.form) limparErrosForm(refsForm.form);
+        if (refsForm.contexto) {
+          preencher(refsForm.contexto, construirCamposContextuais(tipo, { subtipo, movimentoId }));
+        }
+      } else {
+        /* O mesmo tipo outra vez: guardar o que já foi escrito e aplicar só o que o botão pede */
+        const { selectSubtipo, selectMovimento } = refsForm;
+        if (subtipo && [...(selectSubtipo?.options ?? [])].some((o) => o.value === subtipo)) selectSubtipo.value = subtipo;
+        if (movimentoId && selectMovimento) atualizarOpcoesMovimentosNoForm(movimentoId);
       }
-      if (refsForm.form) limparErrosForm(refsForm.form);
-      if (refsForm.contexto) {
-        refsForm.contexto.replaceChildren(...construirCamposContextuais(tipo, { subtipo, movimentoId }));
+      if (refsForm.metaRota) {
+        refsForm.metaRota.textContent = descreverRotaAtiva(tipo, refsForm.selectMovimento?.value ?? '');
       }
       if (refsForm.dicaPormenores) {
         refsForm.dicaPormenores.textContent = 'Escreva uma nota breve (ex.: mês pretendido ou horário preferencial). Não inclua números de Cartão de Cidadão nem dados reais.';
@@ -1230,9 +1173,10 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     }
   }
 
+  /* Devolve true se havia uma confirmação à vista: o formulário foi limpo e recomeça do zero */
   function sairDaConfirmacao() {
     const { confirmacao, formEnvolta, form } = refsForm;
-    if (!confirmacao || confirmacao.hidden) return;
+    if (!confirmacao || confirmacao.hidden) return false;
     confirmacao.hidden = true;
     confirmacao.replaceChildren();
     if (formEnvolta) formEnvolta.hidden = false;
@@ -1240,6 +1184,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       form.reset();
       limparErrosForm(form);
     }
+    return true;
   }
 
   function desenharConfirmacao(resultado) {
@@ -1248,7 +1193,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     const reiniciarParaNovoPedido = () => {
       sairDaConfirmacao();
-      aplicarTipoNoFormulario(formEstado.tipo, { usarTransicao: false });
+      aplicarTipoNoFormulario(formEstado.tipo, { usarTransicao: false, recomecar: true });
       refsForm.tituloAtivo?.focus();
       anunciar('Formulário pronto para um novo pedido.');
     };
@@ -1256,7 +1201,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (resultado.bloqueado) {
       formEnvolta.hidden = true;
       confirmacao.hidden = false;
-      confirmacao.replaceChildren(
+      preencher(confirmacao,
         h('article', { className: 'confirmacao-cartao' },
           h('h3', { id: 'confirmacao-titulo', className: 'confirmacao-titulo', tabIndex: -1 }, 'Contacto recebido'),
           h('p', {}, 'Obrigado pelo seu contacto. Para assuntos urgentes, ligue para o Cartório Paroquial.'),
@@ -1268,7 +1213,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       return;
     }
 
-    const { pedido, email } = resultado;
+    const { pedido, email, guardado } = resultado;
     const linhasMeta = [
       ['Código de referência', pedido.id],
       ['Para', `${email.para}${email.rotaLabel ? ` (${email.rotaLabel})` : ''}`],
@@ -1284,12 +1229,14 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const mostrar = () => {
       formEnvolta.hidden = true;
       confirmacao.hidden = false;
-      confirmacao.replaceChildren(
+      preencher(confirmacao,
         h('article', { className: 'confirmacao-cartao', 'data-pedido-id': pedido.id },
           h('div', { className: 'confirmacao-topo' },
             h('h3', { id: 'confirmacao-titulo', className: 'confirmacao-titulo', tabIndex: -1 }, 'Pedido registado em demonstração'),
             h('span', { className: 'confirmacao-codigo' }, pedido.id)),
-          h('p', {}, 'Nenhum email real foi enviado. O pedido ficou guardado apenas neste navegador e já aparece no Painel do Cartório.'),
+          h('p', {}, guardado
+            ? 'Nenhum email real foi enviado. O pedido ficou guardado apenas neste navegador e já aparece no Painel do Cartório.'
+            : 'Nenhum email real foi enviado. Este navegador não deixa guardar dados, por isso o pedido existe só nesta página e não aparece no Painel do Cartório.'),
           h('div', { className: 'email-preview' },
             h('h4', { className: 'email-preview-titulo' }, 'Pré-visualização do email reencaminhado'),
             h('dl', { className: 'email-meta' },
@@ -1300,7 +1247,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('p', { className: 'email-aviso-rgpd' }, email.avisoRgpd),
             h('pre', { className: 'email-corpo' }, email.corpo)),
           h('div', { className: 'acoes' },
-            h('a', {
+            guardado && h('a', {
               href: urlCartorio(propostaId, pedido.id),
               className: 'botao botao--forte',
               'data-ver-no-cartorio': pedido.id
@@ -1349,8 +1296,8 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         'data-tipo-pedido': id,
         'aria-pressed': String(id === formEstado.tipo),
         onclick: () => {
-          sairDaConfirmacao();
-          aplicarTipoNoFormulario(id, { anunciarMudanca: true, usarTransicao: true });
+          const recomecar = sairDaConfirmacao();
+          aplicarTipoNoFormulario(id, { anunciarMudanca: true, usarTransicao: true, recomecar });
         }
       }, rotulo);
       refsForm.pills.set(id, btn);
@@ -1536,7 +1483,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       confirmacao
     });
 
-    bloco.replaceChildren(
+    preencher(bloco,
       mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
         h('div', {},
           h('h2', { className: 'bloco-titulo' }, 'Centro de Pedidos e Reencaminhamento'),
@@ -1565,14 +1512,15 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
   function irParaPedido({ tipo = 'missa', subtipo = '', movimentoId = '' } = {}) {
     if (!refsForm.bloco) return;
-    sairDaConfirmacao();
+    const recomecar = sairDaConfirmacao();
 
     const tipoValido = Object.hasOwn(ROTULO_TIPO, tipo) ? tipo : 'acolhimento';
     aplicarTipoNoFormulario(tipoValido, {
       subtipo,
       movimentoId,
       anunciarMudanca: false,
-      usarTransicao: true
+      usarTransicao: true,
+      recomecar
     });
 
     deslocarPara(refsForm.bloco);
@@ -1636,7 +1584,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
       vazio.hidden = true;
       lista.hidden = false;
-      lista.replaceChildren(
+      preencher(lista,
         ...filtrados.map((m) => h('li', {},
           h('article', { className: 'movimento-cartao', 'data-movimento-id': m.id },
             h('div', { className: 'movimento-etiquetas' },
@@ -1756,7 +1704,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       vazio
     });
 
-    bloco.replaceChildren(
+    preencher(bloco,
       mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
         h('div', {},
           h('h2', { className: 'bloco-titulo' }, 'Movimentos e Pastorais'),
@@ -1788,7 +1736,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     const desenharLeitor = () => {
       if (boletimEstado.selecionado === 'publicado' && pub) {
-        leitura.replaceChildren(
+        preencher(leitura,
           h('div', { className: 'boletim-meta' },
             h('span', { className: 'etiqueta etiqueta--aberto' }, 'Publicado ao vivo no Cartório'),
             h('span', {}, `Publicado por ${pub.por}, ${momentoFmt(new Date(pub.em))}`)),
@@ -1798,7 +1746,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('button', {
               type: 'button',
               className: 'botao botao--forte',
-              onclick: () => window.print()
+              onclick: () => imprimirBloco('boletim')
             }, 'Imprimir / Guardar PDF'),
             h('a', {
               href: urlCartorio(propostaId),
@@ -1807,7 +1755,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         );
       } else {
         const edicao = BOLETINS_ARQUIVO.find((b) => b.id === boletimEstado.selecionado) ?? BOLETINS_ARQUIVO[0];
-        leitura.replaceChildren(
+        preencher(leitura,
           h('div', { className: 'boletim-meta' },
             h('span', { className: 'etiqueta etiqueta--ouro' }, edicao.edicao),
             h('span', {}, dataLonga(edicao.data))),
@@ -1825,7 +1773,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('button', {
               type: 'button',
               className: 'botao botao--forte',
-              onclick: () => window.print()
+              onclick: () => imprimirBloco('boletim')
             }, 'Imprimir / Guardar PDF'),
             h('a', {
               href: urlCartorio(propostaId),
@@ -1847,13 +1795,18 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
         }))
       ];
 
-      arquivoLista.replaceChildren(
-        ...itensArquivo.map((item) => h('li', {},
+      /* Com as mesmas edições, muda só o botão escolhido: refazer a lista tirava o foco a quem usa o teclado */
+      const assinatura = JSON.stringify(itensArquivo);
+      if (assinatura !== boletimEstado.assinaturaArquivo) {
+        boletimEstado.assinaturaArquivo = assinatura;
+        const idComFoco = arquivoLista.contains(document.activeElement)
+          ? document.activeElement.getAttribute('data-boletim-id')
+          : null;
+        preencher(arquivoLista, itensArquivo.map((item) => h('li', {},
           h('button', {
             type: 'button',
             className: 'boletim-edicao-btn',
             'data-boletim-id': item.id,
-            'aria-pressed': String(boletimEstado.selecionado === item.id),
             onclick: () => {
               if (boletimEstado.selecionado === item.id) return;
               boletimEstado.selecionado = item.id;
@@ -1862,8 +1815,12 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             }
           },
           h('strong', {}, item.titulo),
-          h('span', { className: 'boletim-edicao-sub' }, item.subtitulo))))
-      );
+          h('span', { className: 'boletim-edicao-sub' }, item.subtitulo)))));
+        if (idComFoco) arquivoLista.querySelector(`[data-boletim-id="${idComFoco}"]`)?.focus();
+      }
+      arquivoLista.querySelectorAll('[data-boletim-id]').forEach((botao) => {
+        botao.setAttribute('aria-pressed', String(botao.getAttribute('data-boletim-id') === boletimEstado.selecionado));
+      });
     };
 
     if (usarTransicao) comTransicaoVista(desenharLeitor);
@@ -1910,7 +1867,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     Object.assign(refsBoletim, { leitura, arquivoLista });
 
-    bloco.replaceChildren(
+    preencher(bloco,
       mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
         h('div', {},
           h('h2', { className: 'bloco-titulo' }, 'Boletim Pastoral e Áreas Pastorais'),
@@ -1967,7 +1924,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
     blocos.forEach((bloco) => {
       const mostrarTitulo = !temCabecalhoExterno(bloco);
-      bloco.replaceChildren(
+      preencher(bloco,
         mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
           h('div', {},
             h('h2', { className: 'bloco-titulo' }, 'Precisa de nós?'),
@@ -2020,43 +1977,24 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (assinatura === assinaturaRodape) return;
     assinaturaRodape = assinatura;
 
-    const gruposUteis = agruparDiasUteis((i) => {
-      const lista = estado.semanal.missas[i] ?? [];
-      return lista.length ? listar(lista) : 'Sem Missa habitual';
-    });
-    const sabadoHoras = estado.semanal.missas[6] ?? [];
-    const primeiroSabado = estado.semanal.primeiroSabado ?? [];
-    const domingoHoras = estado.semanal.missas[0] ?? [];
-    const gruposLaus = agruparLausperene(estado.semanal.lausperene);
-
     blocos.forEach((bloco) => {
       const mostrarTitulo = !temCabecalhoExterno(bloco);
       const mbwayLimpo = CONTACTOS.mbway.replace(/\s+/g, '');
 
-      bloco.replaceChildren(
+      preencher(bloco,
         h('div', { className: 'rodape-oficial' },
           mostrarTitulo && h('h2', { className: 'bloco-titulo' }, 'Horários, contactos e donativos'),
           h('div', { className: 'rodape-grelha' },
             /* Coluna 1: Missas */
             h('div', { className: 'rodape-coluna' },
               h('h3', { className: 'rodape-coluna-titulo' }, 'Missas'),
-              ...gruposUteis.map((g) => h('p', {}, h('strong', {}, `${g.etiqueta}: `), g.valor)),
-              h('p', {},
-                h('strong', {}, 'Sábado: '),
-                sabadoHoras.length ? listar(sabadoHoras) : 'Sem Missa habitual',
-                primeiroSabado.length ? ` (no 1.º sábado do mês, também ${listar(primeiroSabado)})` : ''),
-              h('p', {},
-                h('strong', {}, 'Domingo: '),
-                domingoHoras.length ? listar(domingoHoras) : 'Sem Missa habitual'),
-              h('p', {},
-                h('strong', {}, `${CAPELA}: `),
-                `domingo às ${estado.semanal.capela?.[0] ?? '10h30'} (de 15 em 15 dias)`)),
+              [...linhasMissas(estado.semanal), ...linhasCapela(estado.semanal)].map((l) => h('p', {}, h('strong', {}, `${l.etiqueta}: `), l.valor))),
 
             /* Coluna 2: Lausperene */
             h('div', { className: 'rodape-coluna' },
               h('h3', { className: 'rodape-coluna-titulo' }, 'Lausperene'),
               h('p', { className: 'dica' }, 'Adoração ao Santíssimo na Igreja Paroquial'),
-              ...gruposLaus.map((g) => h('p', {}, h('strong', {}, `${g.etiqueta}: `), g.valor))),
+              linhasLausperene(estado.semanal).map((l) => h('p', {}, h('strong', {}, `${l.etiqueta}: `), l.valor))),
 
             /* Coluna 3: Cartório */
             h('div', { className: 'rodape-coluna' },

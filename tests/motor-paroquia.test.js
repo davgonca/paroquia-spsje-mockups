@@ -1120,3 +1120,62 @@ test('transporte em modo producao envia POST JSON sem segredos, valida localment
   assert.throws(() => criarTransporte({ modo: 'smtp-direto', armazem }), /modo de transporte/i);
 });
 
+
+/* ---------- Correções da revisão do PR #11 ---------- */
+
+test('Cartório fecha nos feriados nacionais, fixos e móveis, sem ser preciso criar um horário especial', () => {
+  const base = { ...novo(), especiais: [] };
+  const cartorio = (d) => m.horarioDoDia(base, d).cartorio;
+  for (const feriado of ['2026-12-25', '2027-01-01', '2027-03-26', '2027-05-27', '2027-06-10', '2028-04-14', '2028-04-25', '2028-06-15']) {
+    assert.equal(cartorio(feriado), 'Fechado', feriado);
+  }
+  for (const util of ['2026-12-24', '2027-03-25', '2027-05-26', '2028-04-17']) {
+    assert.notEqual(cartorio(util), 'Fechado', util);
+  }
+
+  /* Sexta-feira de Natal às 11h00: fechado, e só reabre na segunda */
+  const natal = m.estadoCartorio(base, new Date('2026-12-25T11:00:00Z'));
+  assert.equal(natal.aberto, false);
+  assert.equal(natal.proximoDia, '2026-12-28');
+
+  /* Criar o horário especial de Natal sem assinalar «Cartório fechado» não o reabre */
+  const comMissas = m.guardarEspecial(base, { data: '2026-12-25', nome: 'Natal', missas: '12h00', cartorioFechado: false });
+  assert.equal(m.horarioDoDia(comMissas, '2026-12-25').cartorio, 'Fechado');
+});
+
+test('dias úteis não contam feriados', () => {
+  assert.equal(m.diasUteisDesde({ ...novo(), especiais: [] }, '2026-12-24', '2026-12-28'), 1);
+});
+
+test('nenhum guia de Sacramento tem horas escritas à mão', () => {
+  const comHoras = dados.SACRAMENTOS.filter((s) => /\d{1,2}h\d{2}/.test(JSON.stringify(s))).map((s) => s.id);
+  assert.deepEqual(comHoras, []);
+});
+
+test('o armazém e o transporte dizem se o pedido ficou mesmo guardado', async () => {
+  const mapa = new Map();
+  const normal = m.criarArmazem({ getItem: (k) => mapa.get(k) ?? null, setItem: (k, v) => mapa.set(k, v) }, () => AGORA);
+  const bloqueado = m.criarArmazem({ getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } }, () => AGORA);
+  assert.equal(normal.guardar(normal.ler()), true);
+  assert.equal(bloqueado.guardar(bloqueado.ler()), false);
+
+  const pedido = { tipo: 'certidao', origem: 'site', nome: 'A (Exemplo)', contacto: '000', consentimentoRgpd: true };
+  for (const [armazem, guardado] of [[normal, true], [bloqueado, false]]) {
+    const resultado = await criarTransporte({ armazem, agora: () => AGORA }).submeterPedido(pedido);
+    assert.equal(resultado.guardado, guardado);
+  }
+});
+
+test('produção recusa enviar dados pessoais por http:// e não chega a contactar o servidor', async () => {
+  const chamadas = [];
+  const enviar = (endpoint) => criarTransporte({
+    modo: 'producao',
+    endpoint,
+    agora: () => AGORA,
+    fetchFn: async (url) => { chamadas.push(url); return { ok: true, status: 202 }; }
+  }).submeterPedido({ tipo: 'certidao', origem: 'site', nome: 'A (Exemplo)', contacto: '000', consentimentoRgpd: true });
+  await assert.rejects(() => enviar('http://exemplo.invalid/api'), /https:\/\//);
+  assert.deepEqual(chamadas, []);
+  await enviar('https://exemplo.invalid/api');
+  assert.deepEqual(chamadas, ['https://exemplo.invalid/api']);
+});

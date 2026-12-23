@@ -5,6 +5,8 @@ import {
   CATEGORIAS_MOVIMENTOS,
   EMAIL_CARTORIO,
   EMAIL_GERAL,
+  FERIADOS_FIXOS,
+  FERIADOS_MOVEIS,
   IGREJA,
   MOVIMENTOS,
   ROTAS_REENCAMINHAMENTO,
@@ -72,7 +74,26 @@ export function somarDias(dia, n) {
 
 const diaDaSemana = (dia) => new Date(dia + 'T00:00:00Z').getUTCDay();
 const formatoHora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const eFimDeSemana = (dia) => [0, 6].includes(diaDaSemana(dia));
+
+/* Domingo de Páscoa no calendário gregoriano (algoritmo de Meeus, Jones e Butcher) */
+function pascoa(ano) {
+  const a = ano % 19;
+  const b = Math.floor(ano / 100);
+  const c = ano % 100;
+  const d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
+  const f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
+  return `${ano}-${String(Math.floor(f / 31)).padStart(2, '0')}-${String((f % 31) + 1).padStart(2, '0')}`;
+}
+
+function eFeriado(dia) {
+  const domingoDePascoa = pascoa(Number(dia.slice(0, 4)));
+  return FERIADOS_FIXOS.includes(dia.slice(5))
+    || FERIADOS_MOVEIS.some((distancia) => somarDias(domingoDePascoa, distancia) === dia);
+}
+
+/* Fins de semana e feriados: o Cartório está sempre encerrado */
+const eDiaDeDescanso = (dia) => [0, 6].includes(diaDaSemana(dia)) || eFeriado(dia);
 
 /* ---------- Horários ---------- */
 
@@ -153,7 +174,7 @@ export function missasDisponiveis(estado, dia, agora) {
 
 export function horarioDoDia(estado, dia) {
   const especial = especialDe(estado, dia);
-  const fechado = eFimDeSemana(dia) || Boolean(especial?.cartorioFechado);
+  const fechado = eDiaDeDescanso(dia) || Boolean(especial?.cartorioFechado);
   return {
     especial: especial?.nome ?? '',
     missas: missasDoDia(estado, dia),
@@ -682,7 +703,7 @@ function diaUtilAnterior(hoje, n) {
   let dia = hoje;
   for (let faltam = n; faltam > 0;) {
     dia = somarDias(dia, -1);
-    if (!eFimDeSemana(dia)) faltam -= 1;
+    if (!eDiaDeDescanso(dia)) faltam -= 1;
   }
   return dia;
 }
@@ -777,7 +798,8 @@ export function migrarEstado(estado) {
   return migrado;
 }
 
-/* Guarda no navegador; se este bloquear, continua a funcionar em memória */
+/* Guarda no navegador; se este bloquear, continua a funcionar em memória.
+   guardar() devolve true só quando ficou mesmo no navegador, à vista das outras páginas. */
 export function criarArmazem(armazenamento, agora) {
   let memoria = null;
   const guardar = (estado) => {
@@ -785,7 +807,10 @@ export function criarArmazem(armazenamento, agora) {
     try {
       armazenamento.setItem(CHAVE, JSON.stringify(estado));
       memoria = null;
-    } catch { /* fica em memória */ }
+      return true;
+    } catch {
+      return false; /* fica em memória */
+    }
   };
   const ler = () => {
     if (memoria) return memoria;

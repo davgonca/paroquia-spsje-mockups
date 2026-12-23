@@ -28,10 +28,26 @@ button {
   display: none !important;
 }
 
+/* «Imprimir horários» e «Imprimir / Guardar PDF»: só o bloco pedido, com o nome da paróquia.
+   O Boletim leva também o rodapé, com horários e contactos; os horários já os têm. */
+html[data-imprimir="horarios"] main > :not(:has([data-bloco="horarios"])),
+html[data-imprimir="horarios"] body > footer,
+html[data-imprimir="boletim"] main > :not(:has([data-bloco="boletim"])),
+html[data-imprimir="boletim"] .areas-pastorais {
+  display: none !important;
+}
+
+/* Letra preta em papel branco em todas as propostas, também nas secções que no ecrã são escuras */
+*,
+*::before,
+*::after {
+  background: transparent !important;
+  color: #000000 !important;
+}
+
 html,
 body {
   background: #ffffff !important;
-  color: #000000 !important;
   font-size: 11pt;
   line-height: 1.45;
 }
@@ -73,8 +89,6 @@ footer,
 .especiais-caixa,
 .aviso-paroquial-faixa,
 .rodape-mbway {
-  background: #ffffff !important;
-  color: #000000 !important;
   border-color: #444444 !important;
 }
 
@@ -85,12 +99,10 @@ h1, h2, h3, h4,
 .boletim-titulo,
 .rodape-coluna-titulo,
 .hoje-cartao-valor {
-  color: #000000 !important;
   break-after: avoid;
 }
 
 a {
-  color: #000000 !important;
   text-decoration: underline;
 }
 

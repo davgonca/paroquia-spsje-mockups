@@ -144,6 +144,7 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
      - Sexta-feira, Sábado e Domingo: `17h00–18h45`
    - **Cartório Paroquial:**
      - Segunda a Sexta-feira: `10h00–12h00` e `16h00–18h00` (o motor calcula se está *Aberto agora* ou qual a próxima abertura, respeitando alterações feitas no editor sem código).
+     - Encerrado aos fins de semana e nos 13 feriados nacionais, calculados todos os anos *(a confirmar com o Cartório, tal como o feriado municipal)*. As Missas dos feriados seguem o horário habitual até se criar um horário especial.
    - **Horários especiais (Natal, Tríduo Pascal, Páscoa, feriados e dias santos):**
      - Cada data especial tem o seu próprio horário e **substitui** o horário semanal nesse dia: Missas, Lausperene e Cartório.
      - Aparecem em destaque no topo do site desde 15 dias antes *(proposta a confirmar)* e saem sozinhos depois da data.

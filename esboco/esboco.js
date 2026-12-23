@@ -8,7 +8,16 @@ import {
   especiaisEmDestaque,
   somarDias
 } from '../shared/motor-paroquia.js';
-import { CAPELA } from '../shared/paroquia-data.js';
+import {
+  dataCurta,
+  diaSemanaCurto,
+  estadoCapelaDomingo,
+  formatarProximaMissa,
+  linhasCapela,
+  linhasLausperene,
+  linhasMissas,
+  listar
+} from '../shared/horarios-texto.js';
 
 const root = document.documentElement;
 const announcer = document.getElementById('live-announcer');
@@ -25,7 +34,6 @@ const avisoTextoEl = document.getElementById('aviso-paroquial-texto');
 const especiaisEl = document.getElementById('especiais-destaque');
 const especiaisListaEl = document.getElementById('especiais-lista');
 
-const DIAS_CURTOS = ['dom.', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', 'sáb.'];
 const agora = () => new Date();
 
 const armazem = criarArmazem({
@@ -45,24 +53,6 @@ function isMotionReduced() {
   return root.hasAttribute('data-sem-movimento');
 }
 
-function diaSemanaCurto(iso) {
-  return DIAS_CURTOS[new Date(iso + 'T00:00:00Z').getUTCDay()];
-}
-
-function dataCurta(iso) {
-  const [, mes, dia] = iso.split('-');
-  return `${dia}/${mes}`;
-}
-
-function formatarProximaMissa(prox) {
-  if (!prox) return 'Sem Missa prevista nos próximos dias';
-  const prefixo = prox.hoje
-    ? 'Hoje'
-    : (prox.amanha ? 'Amanhã' : `${diaSemanaCurto(prox.data)} ${dataCurta(prox.data)}`);
-  const sufixo = prox.especial ? ` (${prox.especial})` : '';
-  return `${prefixo} às ${prox.hora}${sufixo}`;
-}
-
 function formatarLausperene(infoHoje) {
   return infoHoje.lausperene || 'Sem Lausperene hoje';
 }
@@ -75,12 +65,24 @@ function formatarCartorio(cart, hoje) {
   return 'Fechado';
 }
 
-function formatarCapela(estado, infoHoje, hoje) {
-  const missaCapela = infoHoje.missas.find((m) => m.local === CAPELA);
-  if (missaCapela) return `Hoje às ${missaCapela.hora} (quinzenal)`;
-  if (new Date(hoje + 'T00:00:00Z').getUTCDay() === 0) return 'Sem Missa hoje (quinzenal)';
-  const horaPadrao = estado.semanal.capela?.[0] ?? '10h30';
-  return `Dom ${horaPadrao} (15 em 15 dias)`;
+/* Horário da semana nas listas [data-horario]: os períodos «10h00–12h00» nunca se partem em duas linhas */
+function atualizarHorarios({ semanal }) {
+  const linhas = { missas: linhasMissas(semanal), capela: linhasCapela(semanal), lausperene: linhasLausperene(semanal) };
+  document.querySelectorAll('[data-horario]').forEach((lista) => {
+    lista.replaceChildren(...linhas[lista.getAttribute('data-horario')].map(({ etiqueta, valor }) => {
+      const linha = document.createElement(lista.tagName === 'UL' ? 'li' : 'p');
+      const dias = document.createElement('strong');
+      dias.textContent = `${etiqueta}:`;
+      linha.append(dias, ' ', ...valor.split(/(\S+–\S+)/).map((parte, i) => {
+        if (i % 2 === 0) return parte;
+        const periodo = document.createElement('span');
+        periodo.className = 'hora';
+        periodo.textContent = parte;
+        return periodo;
+      }));
+      return linha;
+    }));
+  });
 }
 
 function atualizarAviso(estado) {
@@ -146,8 +148,9 @@ function atualizarEstadoVivo() {
     missa: formatarProximaMissa(prox),
     lausperene: formatarLausperene(infoHoje),
     cartorio: formatarCartorio(cart, hoje),
-    capela: formatarCapela(estado, infoHoje, hoje),
-    'cartorio-horario': estado.semanal.cartorio
+    capela: estadoCapelaDomingo(estado, hoje).resumoCurto,
+    'cartorio-horario': estado.semanal.cartorio,
+    'missas-domingo': listar(estado.semanal.missas[0]) || 'sem Missa habitual'
   };
 
   document.querySelectorAll('[data-hoje]').forEach((el) => {
@@ -157,6 +160,7 @@ function atualizarEstadoVivo() {
     }
   });
 
+  atualizarHorarios(estado);
   atualizarAviso(estado);
   atualizarEspeciais(estado, hoje);
 }

@@ -11,8 +11,9 @@ function validarEndpoint(endpoint) {
     throw new Error('Endereço de envio em produção não configurado.');
   }
   const eRelativo = destino.startsWith('/') && !destino.startsWith('//');
-  const eHttp = /^https?:\/\/[^\s]+$/i.test(destino);
-  if (!eRelativo && !eHttp) {
+  /* Os pedidos levam nomes e dados religiosos (RGPD art. 9.º): nunca sem cifra */
+  const eHttps = /^https:\/\/[^\s]+$/i.test(destino);
+  if (!eRelativo && !eHttps) {
     throw new Error('Endereço de envio em produção inválido. Utilize um caminho relativo (/api/pedidos) ou um endereço https://.');
   }
   return destino;
@@ -73,11 +74,12 @@ export function criarTransporte({
         ...proximoEstado,
         emailsSimulados: [registo, ...anteriores].slice(0, MAX_EMAILS_SIMULADOS)
       };
-      armazemEfetivo.guardar(estadoComEmail);
+      const guardado = armazemEfetivo.guardar(estadoComEmail);
       return {
         bloqueado: false,
         pedido: structuredClone(pedido),
         email: structuredClone(email),
+        guardado,
         entregueVia: 'demo'
       };
     }

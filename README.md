@@ -21,6 +21,7 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
   - `paroquia-data.js` (dados oficiais verificados, 6 Sacramentos + Ordem, 8 movimentos confirmados + 4 exemplos, áreas pastorais, arquivo de boletins e tabela de rotas);
   - `motor-paroquia.js` (regras puras imutáveis, `proximaMissa`, `estadoCartorio`, `reencaminharPedido`, validação RGPD, migração `v1 → v2`);
   - `transporte.js` (adaptador `demo` em `localStorage` + contrato HTTP `producao` com honeypot silencioso);
+  - `horarios-texto.js` (textos dos horários, iguais no índice e nas 4 propostas);
   - `site-publico.js`, `site-base.css`, `print-publico.css` (controlador e estilos base das 4 propostas);
   - `tokens.css` (paleta e tipografia oficiais) e `conforto.js` («Texto maior (A+)» e «Pausar movimento» sincronizados entre todas as páginas).
 - [`img/`](img/) — Logótipo oficial vetorizado (`logo-paroquia.svg` e `logo-paroquia-traco.svg`) e ativos ilustrativos de azulejos sem pessoas (`azulejo-*.webp`).

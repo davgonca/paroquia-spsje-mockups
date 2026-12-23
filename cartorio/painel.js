@@ -703,7 +703,7 @@ function desenharPrevia() {
       h('h3', {}, `Horário especial: ${e.nome}`),
       h('p', {}, `${diaTitulo(e.data)}. Missas: ${horasDe(e.missas)}. Lausperene: ${e.lausperene || 'não há'}.${e.cartorioFechado ? ' Cartório fechado.' : ''}`))),
     h('h3', {}, 'Próximos 7 dias'),
-    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados, como o Natal, é preciso criar um horário especial.'),
+    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado; para mudar as Missas, como no Natal, é preciso criar um horário especial.'),
     h('ul', { className: 'previa-semana' }, semana.map((d) => {
       const horario = motor.horarioDoDia(estado, d);
       const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela)' : ''));

@@ -63,16 +63,24 @@ export async function verificarVista(pagina, onde) {
     const visivel = (e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 1;
     const nome = (e) => `${e.tagName.toLowerCase()} «${(e.textContent.trim() || e.id).slice(0, 40)}»`;
     const desliza = (e) => { for (let p = e; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return true; return false; };
+    /* Valores do código que foram parar à página, como «false» no lugar de um título */
+    const textosSemSentido = () => {
+      const achados = [];
+      const nos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (nos.nextNode()) if (/^\s*(?:true|false|null)\s*$|\bundefined\b|\bNaN\b|\[object /.test(nos.currentNode.data)) achados.push(nos.currentNode.data.trim());
+      return achados;
+    };
     const comTexto = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     return {
       transborda: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       cortados: [...document.querySelectorAll('body *')].filter((e) => visivel(e) && comTexto(e) && e.getBoundingClientRect().right > innerWidth + 1 && !desliza(e)).map(nome),
       pequenos: [...document.querySelectorAll('button, summary, select, textarea, input:not([type="checkbox"], [type="radio"]), a')]
         .filter((e) => visivel(e) && e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().height < 43.5).map((e) => `${nome(e)} ${Math.round(e.getBoundingClientRect().height)}px`),
-      titulos: [...document.querySelectorAll('h1')].filter(visivel).length
+      titulos: [...document.querySelectorAll('h1')].filter(visivel).length,
+      semSentido: textosSemSentido()
     };
   });
   assert.deepEqual({
     acessibilidade: violations.map((v) => `${v.id}: ${v.nodes[0].target}`), ...medidas
-  }, { acessibilidade: [], transborda: 0, cortados: [], pequenos: [], titulos: 1 }, onde);
+  }, { acessibilidade: [], transborda: 0, cortados: [], pequenos: [], titulos: 1, semSentido: [] }, onde);
 }
