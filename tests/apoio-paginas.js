@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const RAIZ = fileURLToPath(new URL('..', import.meta.url));
-const FORA = new Set(['node_modules', 'tests', 'docs', 'test-results', 'playwright-report']);
+const FORA = new Set(['node_modules', 'tests', 'test-results', 'playwright-report']);
 
 export function ficheiros(...extensoes) {
   const percorrer = (pasta) => readdirSync(RAIZ + pasta, { withFileTypes: true }).flatMap((f) => {

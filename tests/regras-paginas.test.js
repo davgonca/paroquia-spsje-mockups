@@ -40,7 +40,8 @@ test('o código nunca escreve HTML a partir de texto', () => {
 
 test('só há telefones e emails confirmados como públicos', () => {
   const explicacao = 'Contacto novo: confirmar com o David que pode ser público e só depois acrescentar à lista deste teste';
-  semFalhas(ficheiros('.html', '.js', '.mjs'), (texto) => {
+  /* Os documentos também ficam à vista: o GitHub Pages publica o repositório inteiro */
+  semFalhas(ficheiros('.html', '.js', '.mjs', '.md'), (texto) => {
     const numeros = texto.replace(/&nbsp;/g, ' ').replace(/(?<=\d)[\s\u00a0.]+(?=\d)/g, '').match(/(?<!\d)(?:351)?[29]\d{8}(?!\d)/g) ?? [];
     const emails = texto.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [];
     return [
