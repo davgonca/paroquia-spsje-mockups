@@ -1,8 +1,8 @@
-/* Comportamento comum às 4 propostas e ao índice: horários vivos, formulário, Boletim, impressão e telemóvel */
+/* Comportamento comum às 5 propostas e ao índice: horários vivos, formulário, Boletim, impressão e telemóvel */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGINAS } from '../apoio-paginas.js';
-import { BASE, comPagina, verificarVista } from './apoio.mjs';
+import { abrirSalaDe, BASE, comPagina, verificarVista } from './apoio.mjs';
 
 const PROPOSTAS = PAGINAS.filter((p) => p.startsWith('propostas/'));
 const CASA = 'propostas/casa-comum/index.html';
@@ -99,6 +99,7 @@ describe('horários vivos', { concurrency: 4 }, () => {
         assert.match(texto, /de 15 em 15 dias/i);
         assert.doesNotMatch(texto, /27\/12|27 de|Com Missa/);
       }
+      await abrirSalaDe(p, '#pedido-data');
       await p.fill('#pedido-data', '2026-12-27');
       assert.match(await p.locator('#pedido-hora').textContent(), /Livramento \(quinzenal, a confirmar\)/);
     }));
@@ -184,6 +185,7 @@ describe('formulário de pedidos', { concurrency: 4 }, () => {
 describe('propostas', { concurrency: 4 }, () => {
   for (const caminho of PROPOSTAS) {
     test(`${caminho}: escolher uma edição do Boletim mantém o foco no botão`, () => comPagina({ caminho }, async (p) => {
+      await abrirSalaDe(p, '[data-boletim-id]');
       const edicao = p.locator('[data-boletim-id]').nth(1);
       const id = await edicao.getAttribute('data-boletim-id');
       await edicao.focus();
@@ -199,6 +201,7 @@ describe('propostas', { concurrency: 4 }, () => {
         await painel.locator('summary', { hasText: 'Boletim da semana' }).click();
         await painel.click('#b-publicar');
       });
+      await abrirSalaDe(p, '[data-boletim-id]');
       await p.locator('[data-boletim-id="publicado"]').waitFor();
       await p.locator('[data-boletim-id]').nth(1).click();
       await verificarVista(p, 'edição antiga do Boletim');
@@ -208,6 +211,7 @@ describe('propostas', { concurrency: 4 }, () => {
       test(`${caminho}: «${botao}» imprime só essa parte`, () => comPagina({
         caminho, reducedMotion: 'reduce', preparar: () => { window.print = () => { window.impressoes = (window.impressoes ?? 0) + 1; }; }
       }, async (p) => {
+        await abrirSalaDe(p, `[data-bloco="${bloco}"]`);
         await p.getByRole('button', { name: botao }).click();
         assert.equal(await p.evaluate(() => window.impressoes), 1);
         await p.emulateMedia({ media: 'print' });
@@ -231,6 +235,7 @@ describe('propostas', { concurrency: 4 }, () => {
       for (const maior of [false, true]) {
         test(`${caminho} a ${largura}px, letra ${maior ? 'maior' : 'normal'}: a barra não tapa títulos nem campos`, () => comPagina({ caminho, largura, altura, reducedMotion: 'reduce' }, async (p) => {
           if (maior) await p.click('#btn-texto');
+          await abrirSalaDe(p, '#pedido-submeter');
           const barra = () => p.evaluate(() => document.querySelector('.barra-estudo').getBoundingClientRect().bottom);
           const tapados = [];
           for (const ligacao of await p.locator('.nav-principal a').all()) {

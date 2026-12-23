@@ -12,8 +12,8 @@
 - **Pároco:** Padre Paulo Jorge Ferregatão Neves Figueira.
 - **Problema atual:** a paróquia não tem website próprio ativo (tem Facebook `@spedrosjoao`, domínio `paroquiaspedroesjoao.pt` ativo para emails e o Centro Social Paroquial tem site independente em `cspspsje.pt`).
 - **Quem vai validar:** **Conselho Pastoral** + **Equipa da Visita Pastoral do Bispo** (elementos de todos os movimentos da paróquia, de faixas etárias muito diversas) e **equipa do Cartório**.
-- **Objetivo do projeto:** construir um **piloto/MVP completo ponta a ponta em GitHub Pages** (`https://davgonca.github.io/paroquia-spsje-mockups/`) com **4 propostas visuais distintas** ligadas ao mesmo motor interativo real (Sacramentos, Missas, Certidões, Reencaminhamento para email, Painel do Cartório, Folha de Intenções e edição sem código), para escolherem com confiança uma direção visual e funcional para o site permanente da paróquia.
-- **Abordagem aprovada pelo David:** **Abordagem A** — 4 propostas completas com arquiteturas visuais genuinamente diferentes sobre um único motor partilhado em `shared/`.
+- **Objetivo do projeto:** construir um **piloto/MVP completo ponta a ponta em GitHub Pages** (`https://davgonca.github.io/paroquia-spsje-mockups/`) com **5 propostas visuais distintas** ligadas ao mesmo motor interativo real (Sacramentos, Missas, Certidões, Reencaminhamento para email, Painel do Cartório, Folha de Intenções e edição sem código), para escolherem com confiança uma direção visual e funcional para o site permanente da paróquia.
+- **Abordagem aprovada pelo David:** **Abordagem A** — 4 propostas completas com arquiteturas visuais genuinamente diferentes sobre um único motor partilhado em `shared/`. A 2026-12-23 o David pediu mais uma, «muito diferente, mesmo inovadora»: a **5. Painel de Azulejos**.
 
 ---
 
@@ -64,7 +64,7 @@ Resumo da opinião do Cartório depois de ver a primeira versão: gostou do resu
 **Decisão do David (2026-12-23):** avançar para um **piloto/MVP completo end-to-end**, mais próximo do projeto final, combinando:
 1. **Guia completo + formulários de todos os Sacramentos** (Batismo, 1.ª Comunhão/Catequese, Crisma jovens e adultos, Reconciliação/Confissões, Unção dos Doentes só com informação e telefone, sem formulário, Matrimónio + nota vocacional sobre a Ordem, além de Missas, Certidões e Funerais/Acolhimento).
 2. **Motor de reencaminhamento inteligente para email** (por tipo de pedido e por movimento, com pré-visualização real do email estruturado, alternável entre *Resumo estruturado* e *Aviso mínimo RGPD*, e adaptador `shared/transporte.js` pronto a ligar a um endpoint serverless/Apps Script em produção).
-3. **Sincronização ao vivo** com o Painel do Cartório (`localStorage` partilhado + abertura direta `#pedido=ID` + Folha de Intenções + edição sem código refletida nas 4 propostas).
+3. **Sincronização ao vivo** com o Painel do Cartório (`localStorage` partilhado + abertura direta `#pedido=ID` + Folha de Intenções + edição sem código refletida nas 5 propostas).
 
 ---
 
@@ -76,9 +76,10 @@ Resumo da opinião do Cartório depois de ver a primeira versão: gostou do resu
 | **Plano + Blueprint** | `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md`, `docs/arquitetura-producao-reencaminhamento.md` | **Concluídos (8/8 tarefas)** | Inclui contrato `POST /api/pedidos`, 3 opções de alojamento sem código e checklist RGPD Art. 9.º |
 | **Motor Puro + Transporte** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `shared/horarios-texto.js`, `shared/transporte.js`, `tests/motor-paroquia.test.js` | **Testes unitários a passar** | `lerHora` flexível, `proximaMissa`, `estadoCartorio`, `reencaminharPedido`, migração `v1 → v2`, honeypot e contrato HTTP |
 | **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Completo (demo end-to-end)** | Deep-link `#pedido=ID`, `?de=<slug>`, novos tipos (incl. Unção registada por telefone/balcão), Folha de Intenções e Reencaminhamento de emails (`resumo_estruturado` vs. `aviso_minimo`) |
-| **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Unificado com `shared/`** | Horários ao vivo do motor, `shared/conforto.js`, ligações diretas às 4 propostas, separador **Alojamento e Email** e **Dar opinião** |
+| **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Unificado com `shared/`** | Horários ao vivo do motor, `shared/conforto.js`, ligações diretas às 5 propostas, separador **Alojamento e Email** e **Dar opinião** |
 | **4 Maquetes Completas** | `propostas/{luz-e-presenca,casa-comum,caminho-e-comunidade,traco-paroquial}/`, `propostas/arranque.js`, `shared/site-publico.js`, `shared/site-base.css`, `shared/print-publico.css` | **Completas e verificadas** | 4 arquiteturas visuais distintas ligadas ao motor ao vivo, Sacramentos, pedidos com pré-visualização de email e impressão limpa |
-| **Qualidade & CI** | `.htmlvalidate.json`, `tests/regras-paginas.test.js`, `tests/ui/{apoio,cartorio,indice,paginas,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 6 páginas HTML válidas, 57 testes unitários/regras + 149 testes Playwright & `axe-core` (320px/390px/1440px, letra normal e maior + 4 percursos E2E) |
+| **5. Painel de Azulejos** | `propostas/painel-de-azulejos/`, `shared/{calendario-liturgico,santos,leituras,vida-paroquial}.js`, `img/painel/`, `ferramentas/` | **Completa e verificada** | Parede de azulejos que muda com o ano litúrgico; virar → mergulhar; leituras, santos, calendário, vela, notícias e ajuda. Resumos, frases dos santos, encontros e notícias são de exemplo, a rever com o pároco |
+| **Qualidade & CI** | `.htmlvalidate.json`, `tests/regras-paginas.test.js`, `tests/ui/{apoio,cartorio,indice,paginas,painel,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 7 páginas HTML válidas, 115 testes unitários/regras + 202 testes Playwright & `axe-core` (320px/390px/1440px, letra normal e maior + 4 percursos E2E) |
 
 ---
 
@@ -89,6 +90,7 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 1. **Chaves `localStorage`:**
    - Estado da demonstração: `paroquia_spsje_demo_v1` (migração transparente `versao: 1 → 2` dentro de `shared/motor-paroquia.js`).
    - Preferências de conforto: `paroquia_spsje_conforto` (gerido exclusivamente por `shared/conforto.js`).
+   - Vela da proposta 5: `paroquia_spsje_vela` (só a data em que foi acesa; nunca a intenção escolhida, que é dado de consciência).
 2. **Atributos de acessibilidade em `<html>`:**
    - `data-texto-maior` (escala ~118.75%, sem overflow horizontal em `320px`/`390px`).
    - `data-sem-movimento` (WCAG 2.2.2 — botão com rótulo «Pausar movimento» / «Retomar movimento», **sem** `aria-pressed`).
@@ -123,6 +125,7 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 - [ ] Cartório encerrado em todos os feriados nacionais (assim está no piloto) e também no feriado municipal?
 - [ ] Quem acolhe contactos de *«Estou de luto»*, *«Preciso de ajuda»* e *«Quero aproximar-me da Igreja»*.
 - [ ] Quem pode publicar o Boletim na ausência do pároco e política de conservação/acesso de dados (RGPD Art. 9.º).
+- [ ] Proposta 5: rever os resumos das leituras, as frases dos santos e as perguntas; confirmar o calendário próprio do Patriarcado e quem escreve as notícias e a agenda.
 - [ ] Validação do modo de email preferido (*Resumo estruturado* vs. *Aviso mínimo*), prazos de resposta e dados da Folha de Intenções.
 
 ---
@@ -141,3 +144,4 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 | 2026-12-23 15:28 | **Antigravity** | ramo `feat/piloto-end-to-end` | **Piloto End-to-End completo (Tarefas 1–8):** alinhamento total com PRs #7–#10 (Unção só por telefone no site, movimentos encaminhados via Cartório, 0 contactos não aprovados), motor v2 + transporte + blueprint de produção, Painel do Cartório com `#pedido=ID` e Reencaminhamento de emails, índice unificado, controlador público `shared/site-publico.js`, as 4 propostas completas em `propostas/` e os 4 percursos E2E (`tests/ui/piloto.ui.mjs`), com `npm run test:tudo` verde a 100%. | **Aguardar decisão do David** (integrar em `main` para publicar no GitHub Pages ou abrir PR para revisão cruzada pelo Claude Code). |
 | 2026-12-23 | **Claude Code** | ramo `feat/piloto-end-to-end` (PR 11) | **Correções da revisão do PR 11**, a pedido do David, cada uma com um teste que falhava antes: palavra «false» nas propostas; Cartório fechado nos feriados nacionais; formulário que guarda o que já foi escrito e avisa quando a Missa escolhida desaparece; índice com horários e Capela sempre iguais ao Painel (novo `shared/horarios-texto.js`); Unção com um só horário; foco no Boletim; impressão só da parte pedida e com letra escura; barra que já não tapa títulos em telemóvel e tablet; confirmação verdadeira quando o navegador não guarda dados; envio em produção só por `https://`. | **Para o Antigravity:** fazer `git pull` antes de continuar neste ramo. Em `site-publico.js`, usar `preencher(el, …)` em vez de `el.replaceChildren(…)` quando houver partes opcionais. **David:** decidir a integração do PR 11 no `main`. |
 | 2026-12-23 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Capela do Livramento sem datas por confirmar**, a pedido do David: o índice, as 4 propostas e o Painel deixam de prometer Missa num domingo concreto (o site anunciava 27/12 sem confirmação). Só aparece uma data quando o Cartório desliga esse domingo. | Quando o Cartório der o calendário, guardar a data de início em `shared/paroquia-data.js` e voltar a anunciar o próximo domingo com Missa. **Para o Antigravity:** o PR 11 já está no `main`; começar ramos novos a partir daí. |
+| 2026-12-23 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **5.ª proposta, «Painel de Azulejos»**, a pedido do David (algo muito diferente, para o telemóvel, com azulejos que se viram, leituras, santos, ano litúrgico, calendário e velas; autorizou construir e publicar sem plano prévio). Calendário litúrgico calculado e testado em `shared/`, pinturas originais em `img/painel/`, índice, barras, Cartório e folha de opinião passam a 5 propostas. | **David/pároco:** rever os textos de exemplo (secção 8). **Para o Antigravity:** blocos partilhados podem estar dentro de uma sala fechada; nos testes, usar `abrirSalaDe(p, seletor)` antes de lhes tocar. |

@@ -176,7 +176,7 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
 ## 6. Motor Funcional Partilhado (`shared/motor-paroquia.js` e `shared/transporte.js`)
 
 ### 6.1 Guia Completo dos 6 Sacramentos (+ Nota Vocacional sobre a Ordem)
-Em resposta ao feedback real da equipa do Cartório (2026-12-23), todas as 4 propostas incluem uma secção dedicada de **Sacramentos** com informação clara em linguagem simples (poupando chamadas e emails repetitivos) ligada diretamente aos respetivos formulários:
+Em resposta ao feedback real da equipa do Cartório (2026-12-23), todas as propostas incluem uma secção dedicada de **Sacramentos** com informação clara em linguagem simples (poupando chamadas e emails repetitivos) ligada diretamente aos respetivos formulários:
 
 | Sacramento | Tipo no motor | Informação apresentada no guia | Ação principal / Regras RGPD |
 |---|---|---|---|
@@ -281,7 +281,7 @@ A equipa pastoral pode experimentar e comparar os dois modos diretamente no Pain
 ### 7.0 Página-Índice de Validação (`index.html`)
 Pensada para abrir diretamente na reunião do Conselho Pastoral e da Equipa da Visita Pastoral:
 1. Boas-vindas com logótipo oficial e objetivo da sessão.
-2. **4 cartões comparativos das maquetes** ligados ao motor real (exibindo ao vivo Próxima Missa, horários do dia e estado do Cartório, personalidade, ponto forte, pré-visualização rápida e botão principal **«Abrir maquete completa (end-to-end) →»**).
+2. **5 cartões comparativos das maquetes** ligados ao motor real (exibindo ao vivo Próxima Missa, horários do dia e estado do Cartório, personalidade, ponto forte, pré-visualização rápida e botão principal **«Abrir maquete completa (end-to-end) →»**).
 3. **Roteiro de teste em 3 minutos** (explorar Sacramentos e horários → enviar um pedido fictício com pré-visualização de email reencaminhado → abrir o Cartório diretamente nesse pedido e testar a edição sem código).
 4. **Quadro Comparativo de Alojamento, Reencaminhamento de Email e Manutenção sem Código (para a fase seguinte):**
    - *Opção 1 — Site moderno estático + Painel de edição visual gratuito (ex.: Cloudflare/Netlify + Pages CMS/Decap) + Endpoint leve de reencaminhamento/Folha do Cartório:* ~0 €/ano além do domínio já existente; preserva 100% do modo cinemático, velocidade e acessibilidade.
@@ -289,8 +289,8 @@ Pensada para abrir diretamente na reunião do Conselho Pastoral e da Equipa da V
    - *Opção 3 — WordPress gerido:* boa autonomia editorial, mas implica custo recorrente de alojamento e manutenção contínua de segurança/plugins.
 5. **5 perguntas simples de apoio à decisão** para facilitar a votação final do grupo.
 
-### 7.1 As 4 Maquetes Completas (`propostas/...`)
-Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Índice · Saltar entre Propostas 1–4 · Abrir Painel do Cartório · Pausar movimento · Texto maior*) ligada a `shared/conforto.js` e `shared/site-publico.js`.
+### 7.1 As 5 Maquetes Completas (`propostas/...`)
+Todas incluem uma barra superior discreta de pré-visualização (*Voltar ao Índice · Saltar entre Propostas 1–5 · Abrir Painel do Cartório · Pausar movimento · Texto maior*) ligada a `shared/conforto.js` e `shared/site-publico.js`.
 
 Todas mostram também a mesma informação essencial e o mesmo motor interativo, para a comparação ser justa:
 - rodapé comum com Missas, Lausperene, Cartório, contactos e donativos MBWAY;
@@ -306,15 +306,23 @@ Todas mostram também a mesma informação essencial e o mesmo motor interativo,
    - Layout modular minimalista estilo *bento* organizado por 4 portas de intenção logo no ecrã inicial (*Ir à Missa e Adoração*, *Sacramentos e Pedidos*, *Descobrir Movimentos*, *Ler o Boletim*), dando máximo destaque visual e interativo ao diretório de movimentos e ao assistente guiado de pedidos.
 4. **Maquete 4 — «Traço Paroquial» (`propostas/traco-paroquial/index.html`)** — *Arquitetónica & Minimalista de Revista*
    - Inspirada diretamente na geometria do logótipo da igreja e nas grelhas retangulares dos azulejos: linhas estruturais finas (`1px` cor junta de azulejo), contraste editorial entre títulos serif modernos e corpo sans-serif limpo, composições assimétricas com muito respiro branco, linha temporal elegante de horários (com destaque à Capela do Livramento) e foco no Boletim Pastoral.
+5. **Maquete 5 — «Painel de Azulejos» (`propostas/painel-de-azulejos/index.html`)** — *Interativa & Telemóvel em 1.º Lugar* (pedida pelo David a 2026-12-23)
+   - **Ideia:** o site é a parede. Uma figura grande, pintada em nove azulejos, muda com o tempo litúrgico (coroa do Advento com as velas já acesas, presépio, barca, cruz, ramos, círio, pomba) e leva uma fita de missal com a cor do dia. À volta, um azulejo por tema: Missas, Leituras, Santos, Vela, Calendário, Notícias, Ajudar, Pedidos, Grupos e «Precisa de nós?».
+   - **Dois níveis:** *virar* (o verso, em barro, responde ao essencial) e *mergulhar* (a sala do tema, com os blocos partilhados). O endereço guarda onde a pessoa está, por isso o botão «voltar» do telemóvel fecha o verso ou a sala em vez de sair.
+   - **Centro na vida litúrgica, não nos movimentos:** leituras, santo, calendário e oração em primeiro plano; os movimentos aparecem pelos encontros na agenda e no azulejo «Grupos».
+   - **Roda do ano:** 52 ou 53 semanas em anel, a girar com o dedo, com barra e botões equivalentes para teclado; «Ver o painel neste dia» mostra a parede noutra data.
+   - **Vela:** fica acesa até à meia-noite só naquele telemóvel; nada é enviado e a intenção escolhida não é guardada.
+   - **Leituras:** referências, resumo por palavras próprias e uma pergunta; os textos completos abrem na página oficial (direitos de autor). Dias sem leituras carregadas dizem-no e dão a ligação.
+   - **Sem promessas falsas:** no Tríduo Pascal não se mostra o horário da semana; notícias, encontros e formas de ajudar levam `(Exemplo)` ou nota equivalente.
 
 ---
 
 ## 8. Verificação e Qualidade Automatizada
 
-- **Validação HTML:** `html-validate` nas 6 páginas (`index.html`, `cartorio/index.html` e as 4 propostas em `propostas/*/index.html`).
+- **Validação HTML:** `html-validate` nas 7 páginas (`index.html`, `cartorio/index.html` e as 5 propostas em `propostas/*/index.html`).
 - **Testes unitários (`node --test`):** formatos flexíveis de hora em `lerHora` (`10:00`, `10h`, `09:30`), cálculo da Próxima Missa (incluindo 1.º sábado do mês e salto de dias especiais sem Missa), estado do Cartório (incluindo dias especiais com `cartorioFechado`), horários disponíveis por dia/local na Marcação de Missas, criação/transição de pedidos (incluindo Sacramentos, validação obrigatória de consentimento RGPD no site, bloqueio *honeypot* e Unção urgente no topo junto aos funerais), reencaminhamento de emails (`resumo_estruturado` vs. `aviso_minimo` sem dados pessoais no corpo), transporte (`demo` e contrato HTTP `producao`), migração automática `versao: 1 → 2`, permissões dos papéis do Cartório e edição estruturada + reposição no CMS demo. Incluem ainda: pedidos sem resposta fora do prazo, lista de intenções só com pedidos confirmados e sem contactos, notas reservadas e fim automático da delegação.
 - **Testes automatizados de interface e acessibilidade (Playwright + `@axe-core/playwright`):**
-  - Desktop (`1440×900`) e telemóvel (`390×844`) nas 6 páginas (`index.html`, `cartorio/index.html` e as 4 propostas), incluindo verificação com **«Texto maior (A+)»** ativo.
+  - Desktop (`1440×900`) e telemóvel (`390×844`) nas 7 páginas (`index.html`, `cartorio/index.html` e as 5 propostas), incluindo verificação com **«Texto maior (A+)»** ativo.
   - Zero violações WCAG 2.1 AA, zero erros de consola/HTTP, zero overflow horizontal, verificação real de «Pausar movimento» (`#btn-movimento`) e «Texto maior» (`#btn-texto`) sincronizados entre páginas.
   - **Fluxos E2E ponta a ponta:** (1) guia do Batismo → validação RGPD → submissão e pré-visualização do email para `cartorio@paroquiaspedroesjoao.pt` → abertura direta `#pedido=ID` no Cartório; (2) alternar para `aviso_minimo` como Pároco → confirmar ausência de nome/contacto no email gerado; (3) marcar Missa → confirmar e imprimir Folha de Intenções sem contactos → criar Horário Especial que apaga essa Missa e validar alerta; (4) editar aviso, Boletim, movimento e conforto no Cartório e confirmar sincronização imediata nas propostas.
 - **GitHub Actions:** validação automática (`html-validate`, `node --test` e Playwright + `axe-core`) em cada push/PR + publicação automática em GitHub Pages.

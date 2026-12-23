@@ -1,0 +1,247 @@
+/* Proposta 5, «Painel de Azulejos»: virar, mergulhar, voltar atrás, rodar o ano e acender a vela */
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { comPagina, verificarVista } from './apoio.mjs';
+
+const caminho = 'propostas/painel-de-azulejos/index.html';
+const TELEMOVEL = { caminho, largura: 390, altura: 664, reducedMotion: 'reduce' };
+const AZULEJOS = ['ano', 'missas', 'leituras', 'santo', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'movimentos', 'acolher'];
+const SALAS = ['ano', 'missas', 'leituras', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'sacramentos', 'movimentos', 'acolher'];
+
+const azulejo = (p, id) => p.locator(`[data-azulejo="${id}"]`);
+const comFoco = (p) => p.evaluate(() => document.activeElement.dataset.azulejo ?? document.activeElement.id);
+const verso = (p) => p.locator('#verso[open]');
+const emVarias = (lista, usar) => Promise.all(lista.map(usar));
+
+describe('painel de azulejos', { concurrency: 4 }, () => {
+  test('tocar num azulejo vira-o; Escape devolve-o à parede e o foco também', () => comPagina(TELEMOVEL, async (p) => {
+    await azulejo(p, 'leituras').click();
+    await verso(p).getByRole('heading', { name: 'Evangelho do dia' }).waitFor();
+    assert.equal(await comFoco(p), 'verso-titulo');
+    await p.keyboard.press('Escape');
+    await verso(p).waitFor({ state: 'detached' });
+    assert.equal(await comFoco(p), 'leituras');
+  }));
+
+  test('o botão «voltar» do telemóvel fecha o verso e a sala, sem sair da página', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => window.scrollTo(0, 420));
+    await azulejo(p, 'calendario').click();
+    await verso(p).waitFor();
+    await p.goBack();
+    await verso(p).waitFor({ state: 'detached' });
+
+    const altura = await p.evaluate(() => window.scrollY);
+    await azulejo(p, 'calendario').click();
+    await verso(p).getByRole('link', { name: 'Abrir o calendário' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Calendário da paróquia' }).waitFor();
+    assert.equal(await p.evaluate(() => window.scrollY), 0);
+    assert.equal(await azulejo(p, 'calendario').isVisible(), false);
+    await p.goBack();
+    await azulejo(p, 'calendario').waitFor();
+    assert.equal(await p.evaluate(() => window.scrollY), altura);
+    assert.equal(await comFoco(p), 'calendario');
+  }));
+
+  test('«Voltar ao painel» regressa à parede, mesmo depois de passar por várias salas', () => comPagina(TELEMOVEL, async (p) => {
+    await azulejo(p, 'calendario').click();
+    await verso(p).getByRole('link', { name: 'Abrir o calendário' }).click();
+    await p.getByRole('button', { name: 'Leituras deste dia' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Leituras do dia' }).waitFor();
+    await p.locator('#sala-leituras [data-voltar]').click();
+    await azulejo(p, 'missas').waitFor();
+    assert.equal(new URL(p.url()).hash, '');
+  }));
+
+  test('uma ligação direta abre a sala, e «Voltar ao painel» não sai do site', () => comPagina(TELEMOVEL, async (p) => {
+    await p.goto(`${p.url()}#sala-leituras`);
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.locator('#sala-leituras [data-voltar]').click();
+    await azulejo(p, 'leituras').waitFor();
+    assert.match(p.url(), /painel-de-azulejos/);
+  }));
+
+  test('«Saltar para o conteúdo» dentro de uma sala não a fecha', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-leituras'; });
+    await p.locator('#sala-leituras h1').waitFor();
+    await p.focus('.saltar');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.location.hash === '#conteudo');
+    assert.equal(await p.locator('#sala-leituras h1').isVisible(), true);
+    await p.locator('#sala-leituras [data-voltar]').click();
+    await azulejo(p, 'leituras').waitFor();
+  }));
+
+  test('do guia dos Sacramentos passa-se ao formulário, e «Ver movimentos» do Boletim abre os grupos', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-sacramentos'; });
+    await p.locator('#sala-sacramentos summary').first().click();
+    await p.locator('#sala-sacramentos [data-iniciar-pedido]').first().click();
+    await p.locator('#pedido-nome').waitFor();
+    await p.evaluate(() => { window.location.hash = 'sala-noticias'; });
+    await p.locator('.areas-pastorais button').first().click();
+    await p.getByRole('heading', { level: 1, name: 'Grupos e encontros' }).waitFor();
+  }));
+
+  test('com movimento, o azulejo vira-se mesmo e «Pausar movimento» deixa-o quieto', () => comPagina({ ...TELEMOVEL, reducedMotion: 'no-preference' }, async (p) => {
+    const aVirar = () => p.evaluate(() => document.getElementById('carta').getAnimations().length);
+    await azulejo(p, 'missas').click();
+    assert.equal(await aVirar(), 1);
+    await p.keyboard.press('Escape');
+    await verso(p).waitFor({ state: 'detached' });
+    await p.click('#btn-movimento');
+    await azulejo(p, 'missas').click();
+    await verso(p).waitFor();
+    assert.equal(await aVirar(), 0);
+  }));
+
+  test('a figura, as velas e a cor da fita seguem o ano litúrgico', async () => {
+    const dias = [
+      ['2026-12-01', 'advento', 1, 'roxo'], ['2026-12-13', 'advento', 3, 'rosa'], ['2026-12-25', 'natal', 0, 'branco'],
+      ['2027-02-10', 'quaresma', 0, 'roxo'], ['2027-03-28', 'pascoa', 1, 'branco'], ['2027-05-16', 'pentecostes', 0, 'vermelho'],
+      ['2027-07-14', 'comum', 0, 'verde']
+    ];
+    await emVarias(dias, ([dia, tempo, velas, cor]) => comPagina({ ...TELEMOVEL, agora: `${dia}T10:00:00Z` }, async (p) => {
+      assert.match(await p.locator('#figura .pintura').getAttribute('src'), new RegExp(`${tempo}\\.webp$`), dia);
+      assert.equal(await p.locator('#figura .chama').count(), velas, dia);
+      assert.equal(await p.locator('#fita').getAttribute('data-cor'), cor, dia);
+      assert.equal(await p.locator('#viagem').isVisible(), false);
+    }));
+  });
+
+  test('rodar o ano e ver o painel noutro dia; «Voltar a hoje» desfaz', () => comPagina(TELEMOVEL, async (p) => {
+    await azulejo(p, 'ano').click();
+    await verso(p).getByRole('link', { name: 'Rodar o ano' }).click();
+    await p.getByRole('button', { name: 'Páscoa', exact: true }).click();
+    await p.getByRole('button', { name: 'Ver o painel neste dia' }).first().click();
+    assert.equal(await p.locator('#dia-titulo').textContent(), '28 de março');
+    assert.match(await p.locator('#figura .pintura').getAttribute('src'), /pascoa/);
+    await p.click('#viagem-hoje');
+    assert.equal(await p.locator('#dia-titulo').textContent(), '22 de dezembro');
+  }));
+
+  test('a roda gira com o dedo e com o teclado', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-ano'; });
+    const nome = p.locator('.roda-nome');
+    const antes = await nome.textContent();
+    await p.focus('#roda-dia');
+    await p.keyboard.press('ArrowRight');
+    assert.notEqual(await nome.textContent(), antes);
+
+    await p.locator('#roda-anel').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const r = await p.locator('#roda-anel').boundingBox();
+    await p.mouse.move(r.x + r.width / 2 + 4, r.y + r.height * 0.07);
+    await p.mouse.down();
+    await p.mouse.move(r.x + r.width * 0.93, r.y + r.height / 2 + 4);
+    assert.match(await nome.textContent(), /Quaresma/);
+    await p.mouse.up();
+  }));
+
+  test('a vela fica acesa ao recarregar, aparece na parede e apaga-se à meia-noite', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-vela'; });
+    await p.getByRole('radio', { name: 'Por quem já partiu' }).check();
+    await p.click('#vela-botao');
+    assert.equal(await p.getAttribute('#vela-botao', 'aria-pressed'), 'true');
+    assert.match(await p.locator('#vela-oracao').textContent(), /descanso/i);
+    await p.reload({ waitUntil: 'networkidle' });
+    assert.equal(await p.getAttribute('#vela-botao', 'aria-pressed'), 'true');
+    await p.locator('#sala-vela [data-voltar]').click();
+    assert.equal(await p.locator('#chama-pequena').isVisible(), true);
+    assert.deepEqual(await p.evaluate(() => [localStorage.getItem('paroquia_spsje_vela'), document.cookie]), ['2026-12-22', '']);
+
+    await p.clock.setFixedTime(new Date('2026-12-23T00:05:00Z'));
+    await p.reload({ waitUntil: 'networkidle' });
+    assert.equal(await p.locator('#chama-pequena').isVisible(), false);
+  }));
+
+  test('o calendário mostra a festa, o encontro e leva às leituras desse dia', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
+    await p.getByRole('button', { name: /^Sexta-feira, 25 de dezembro\. Natal do Senhor/ }).click();
+    assert.match(await p.locator('#dia-detalhe').textContent(), /Natal do Senhor/);
+    assert.equal(await p.evaluate(() => document.activeElement.dataset.dia), '2026-12-25');
+    await p.click('#mes-depois');
+    assert.match(await p.locator('#mes-titulo').textContent(), /janeiro de 2027/i);
+    assert.ok(await p.locator('.casa[data-encontros]').count() > 0);
+    await p.getByRole('button', { name: /22 de janeiro/ }).click();
+    assert.match(await p.locator('#dia-detalhe').textContent(), /São Vicente/);
+    await p.getByRole('button', { name: 'Leituras deste dia' }).click();
+    assert.match(await p.locator('#leituras-corpo h2').first().textContent(), /22 de janeiro/);
+    const ligacao = await p.getByRole('link', { name: /liturgia\.pt/ }).getAttribute('href');
+    assert.match(ligacao, /^https:\/\/www\.liturgia\.pt\/.*2027-1-22$/);
+  }));
+
+  test('no Tríduo Pascal o painel não promete o horário da semana', () => comPagina({ ...TELEMOVEL, agora: '2027-03-26T09:00:00Z' }, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
+    assert.match(await p.locator('#dia-detalhe').textContent(), /a indicar pela paróquia/);
+  }));
+
+  test('pedir uma intenção no verso das Missas abre o formulário já no tipo certo', () => comPagina(TELEMOVEL, async (p) => {
+    await azulejo(p, 'missas').click();
+    await verso(p).getByRole('button', { name: 'Pedir uma intenção' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Fazer um pedido' }).waitFor();
+    await p.locator('#pedido-intencao').waitFor();
+    assert.equal(await p.locator('[data-tipo-pedido="missa"]').getAttribute('aria-pressed'), 'true');
+  }));
+
+  test('oferecer ajuda leva o movimento escolhido para o formulário', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-ajudar'; });
+    await p.getByRole('button', { name: 'Falar com a Conferência Vicentina' }).click();
+    await p.locator('#pedido-movimento').waitFor();
+    assert.equal(await p.inputValue('#pedido-movimento'), 'conferencia-vicentina');
+  }));
+
+  test('uma alteração de horário no Cartório chega ao azulejo das Missas', () => comPagina(TELEMOVEL, async (p, ctx) => {
+    const painel = await ctx.newPage();
+    await painel.goto(p.url());
+    await painel.evaluate(async () => {
+      const { estadoInicial } = await import('../../shared/motor-paroquia.js');
+      const estado = estadoInicial(new Date('2026-12-22T15:00:00Z'));
+      estado.especiais = [];
+      estado.semanal.missas = Array(7).fill(['20h15']);
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(estado));
+    });
+    await p.locator('[data-mostra="missas"]', { hasText: '20h15' }).waitFor();
+  }));
+
+  test('o painel inteiro cabe no ecrã de um computador comum', () => comPagina({ caminho, largura: 1280, altura: 844 }, async (p) => {
+    const fundo = await p.locator('.parede').evaluate((e) => e.getBoundingClientRect().bottom);
+    assert.ok(fundo <= 844, `a parede acaba a ${fundo}px`);
+  }));
+
+  test('nas peças, a legenda nunca sai do azulejo, mesmo com nomes compridos', async () => {
+    await emVarias([[320, false], [320, true], [360, false], [390, true], [768, false], [768, true], [1024, false], [1024, true], [1280, true]], ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora: '2027-05-13T10:00:00Z' }, async (p) => {
+      if (maior) await p.click('#btn-texto');
+      const saem = await p.locator('.azulejo .legenda').evaluateAll((todas) => todas.filter((l) => {
+        const [dentro, fora] = [l.getBoundingClientRect(), l.parentElement.getBoundingClientRect()];
+        const figura = l.parentElement.querySelector('.quadro')?.getBoundingClientRect();
+        return dentro.top < fora.top || dentro.bottom > fora.bottom + 1 || l.scrollWidth > l.clientWidth + 1 || l.scrollHeight > l.clientHeight + 1 || (figura && figura.height < 30);
+      }).map((l) => l.textContent));
+      assert.deepEqual(saem, [], `${largura}px, letra ${maior ? 'maior' : 'normal'}`);
+    }));
+  });
+
+  for (const largura of [320, 390, 1280]) {
+    for (const maior of [false, true]) {
+      const vista = { ...TELEMOVEL, largura, altura: 760 };
+      const preparar = async (p) => { if (maior) await p.click('#btn-texto'); };
+      test(`todos os versos a ${largura}px, letra ${maior ? 'maior' : 'normal'}`, () => comPagina(vista, async (p) => {
+        await preparar(p);
+        for (const id of AZULEJOS) {
+          await azulejo(p, id).click();
+          await verso(p).waitFor();
+          await verificarVista(p, `verso ${id}`);
+          await p.keyboard.press('Escape');
+          await verso(p).waitFor({ state: 'detached' });
+        }
+      }));
+
+      test(`todas as salas a ${largura}px, letra ${maior ? 'maior' : 'normal'}`, () => comPagina(vista, async (p) => {
+        await preparar(p);
+        for (const id of SALAS) {
+          await p.evaluate((sala) => { window.location.hash = `sala-${sala}`; }, id);
+          await p.locator(`#sala-${id} h1`).waitFor();
+          if (id === 'vela') await p.click('#vela-botao');
+          await verificarVista(p, `sala ${id}`);
+        }
+      }));
+    }
+  }
+});

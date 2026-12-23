@@ -21,6 +21,16 @@
   --junta-forte: rgba(29, 67, 98, 0.28);
   --contorno: #6F8496;
 
+  /* Painel de azulejos: a argamassa entre as peças e o barro do verso */
+  --reboco: #CFC4AF;
+  --barro: #C9A273;
+  --barro-sulco: #B98F5E;
+  /* Cores litúrgicas, só para assinalar o tempo; as cores da casa continuam a ser as dos azulejos */
+  --lit-roxo: #5E3B7A;
+  --lit-rosa: #C2708C;
+  --lit-branco: #FFFDF6;
+  --lit-verde: #3F7350;
+  --lit-vermelho: #A5312C;
   --letra-titulo: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --letra-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

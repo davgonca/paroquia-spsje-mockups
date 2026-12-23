@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0E2236">
+  <meta name="description" content="Maquete 5: um painel de azulejos vivo, que muda com o ano litúrgico. Cada azulejo vira-se e abre um tema da vida da paróquia.">
+  <title>Painel de Azulejos — Paróquia de S. Pedro e S. João (Maquete 5)</title>
+  <link rel="icon" href="../../img/logo-paroquia.svg" type="image/svg+xml">
+  <link rel="preload" href="letras/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/site-base.css">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="../../shared/print-publico.css" media="print">
+  <script type="module" src="../../shared/conforto.js"></script>
+  <script type="module" src="../arranque.js"></script>
+  <script type="module" src="painel.js"></script>
+</head>
+<body data-proposta-id="painel-de-azulejos" data-proposta-nome="Painel de Azulejos">
+  <a href="#conteudo" class="saltar">Saltar para o conteúdo</a>
+
+  <div class="barra-estudo">
+    <div class="largura barra-estudo-linha">
+      <div class="barra-estudo-conforto">
+        <button type="button" id="btn-texto" aria-pressed="false">Texto maior (A+)</button>
+        <button type="button" id="btn-movimento">Pausar movimento</button>
+      </div>
+      <nav class="barra-estudo-navegacao" aria-label="Propostas em estudo">
+        <a href="../../index.html">← 5 propostas</a>
+        <ul class="barra-estudo-propostas">
+          <li><a href="../luz-e-presenca/index.html">1. Luz</a></li>
+          <li><a href="../casa-comum/index.html">2. Casa</a></li>
+          <li><a href="../caminho-e-comunidade/index.html">3. Caminho</a></li>
+          <li><a href="../traco-paroquial/index.html">4. Traço</a></li>
+          <li><a href="../painel-de-azulejos/index.html" aria-current="page">5. Painel</a></li>
+        </ul>
+        <a href="../../cartorio/index.html?de=painel-de-azulejos" class="barra-estudo-cartorio">Painel do Cartório</a>
+      </nav>
+    </div>
+  </div>
+
+  <div data-bloco="aviso" hidden></div>
+
+  <main id="conteudo" tabindex="-1">
+
+    <div id="painel" class="painel">
+      <header class="friso">
+        <p class="friso-casa">
+          <img src="../../img/logo-paroquia.svg" alt="" width="48" height="48">
+          <span>Paróquia de S. Pedro e S. João do Estoril</span>
+        </p>
+        <div class="friso-dia">
+          <h1 id="dia-titulo" tabindex="-1">Hoje</h1>
+          <p id="dia-nome" class="friso-nome"></p>
+        </div>
+        <p class="friso-convite">Toque num azulejo para o virar.</p>
+      </header>
+
+      <div id="viagem" class="viagem" hidden>
+        <p id="viagem-texto"></p>
+        <button type="button" id="viagem-hoje" class="botao">Voltar a hoje</button>
+      </div>
+
+      <ul class="parede" aria-label="Painel de azulejos">
+        <li class="peca peca--figura">
+          <button type="button" class="azulejo" data-azulejo="ano" aria-haspopup="dialog">
+            <span id="figura" class="figura"></span>
+            <span class="so-leitor">Tempo litúrgico</span>
+            <span id="fita" class="fita" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li class="peca peca--larga">
+          <button type="button" class="azulejo" data-azulejo="missas" aria-haspopup="dialog">
+            <img class="pintura" src="../../img/painel/calice.webp" alt="" width="640" height="320">
+            <span class="legenda"><span class="legenda-nome">Missas</span> <span class="legenda-vivo" data-mostra="missas"></span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="leituras" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/livro.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Leituras</span> <span class="legenda-vivo" data-mostra="leituras"></span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="santo" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/santo.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Santos</span> <span class="legenda-vivo" data-mostra="santo"></span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="vela" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/vela.webp" alt="" width="320" height="256"><img id="chama-pequena" class="chama chama--pequena" src="../../img/painel/chama.webp" alt="" width="90" height="150" hidden></span>
+            <span class="legenda"><span class="legenda-nome">Vela</span> <span class="legenda-vivo" data-mostra="vela"></span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="calendario" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/roda.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Calendário</span> <span class="legenda-vivo" data-mostra="calendario"></span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="noticias" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/sino.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Notícias</span> <span class="legenda-vivo">e Boletim</span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="ajudar" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/coracao.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Ajudar</span> <span class="legenda-vivo">a paróquia</span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="pedidos" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/concha.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Pedidos</span> <span class="legenda-vivo">Sacramentos</span></span>
+          </button>
+        </li>
+        <li class="peca">
+          <button type="button" class="azulejo" data-azulejo="movimentos" aria-haspopup="dialog">
+            <span class="quadro"><img class="pintura" src="../../img/painel/peixes.webp" alt="" width="320" height="256"></span>
+            <span class="legenda"><span class="legenda-nome">Grupos</span> <span class="legenda-vivo">e encontros</span></span>
+          </button>
+        </li>
+        <li class="peca peca--larga">
+          <button type="button" class="azulejo" data-azulejo="acolher" aria-haspopup="dialog">
+            <img class="pintura" src="../../img/painel/farol.webp" alt="" width="640" height="320">
+            <span class="legenda"><span class="legenda-nome">Precisa de nós?</span> <span class="legenda-vivo">Estamos aqui</span></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <section id="sala-ano" class="sala" aria-labelledby="titulo-ano">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-ano" tabindex="-1">A roda do ano</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <p class="sala-intro">Cada peça desta roda é uma semana. Rode-a com o dedo e veja como o ano da Igreja nos leva pela vida de Jesus.</p>
+        <div class="roda-zona">
+          <div class="roda">
+            <div id="roda-anel" class="roda-anel"></div>
+            <div id="roda-centro" class="roda-centro"></div>
+          </div>
+          <div class="roda-lado">
+            <label for="roda-dia" class="roda-rotulo">Rodar o ano</label>
+            <input type="range" id="roda-dia" min="0" max="363" value="0">
+            <div id="roda-festas" class="roda-festas" role="group" aria-label="Ir para uma festa"></div>
+            <div id="roda-detalhe" class="roda-detalhe"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sala-missas" class="sala" aria-labelledby="titulo-missas">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-missas" tabindex="-1">Missas e horários</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div data-bloco="especiais" hidden></div>
+        <div data-bloco="hoje"></div>
+        <div data-bloco="horarios"></div>
+      </div>
+    </section>
+
+    <section id="sala-leituras" class="sala" aria-labelledby="titulo-leituras">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-leituras" tabindex="-1">Leituras do dia</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div class="passo-dia">
+          <button type="button" class="botao" id="leituras-antes">Dia anterior</button>
+          <button type="button" class="botao" id="leituras-depois">Dia seguinte</button>
+        </div>
+        <article id="leituras-corpo" class="leituras"></article>
+      </div>
+    </section>
+
+    <section id="sala-vela" class="sala sala--noite" aria-labelledby="titulo-vela">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-vela" tabindex="-1">Acender uma vela</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo capela-vela">
+        <fieldset class="intencoes">
+          <legend>Por quem, ou por quê?</legend>
+          <div id="vela-intencoes" class="intencoes-lista"></div>
+        </fieldset>
+        <button type="button" id="vela-botao" class="vela-grande" aria-pressed="false">
+          <span class="vela-palco">
+            <img src="../../img/painel/vela-noite.webp" alt="" width="420" height="560">
+            <img class="chama chama--grande" src="../../img/painel/chama.webp" alt="" width="90" height="150">
+          </span>
+          <span id="vela-rotulo" class="vela-rotulo">Toque para acender</span>
+        </button>
+        <div id="vela-oracao" class="vela-oracao" aria-live="polite"></div>
+        <p class="vela-nota">Só este telemóvel sabe que a vela está acesa: nada é enviado à paróquia. Apaga-se à meia-noite.</p>
+        <p><button type="button" class="botao" data-iniciar-pedido="missa">Pedir uma intenção de Missa</button></p>
+      </div>
+    </section>
+
+    <section id="sala-calendario" class="sala" aria-labelledby="titulo-calendario">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-calendario" tabindex="-1">Calendário da paróquia</h1>
+        </div>
+      </div>
+      <div class="sala-corpo calendario">
+        <div class="calendario-mes">
+          <div class="calendario-topo">
+            <button type="button" class="botao" id="mes-antes">Mês anterior</button>
+            <h2 id="mes-titulo" aria-live="polite">Este mês</h2>
+            <button type="button" class="botao" id="mes-depois">Mês seguinte</button>
+          </div>
+          <div id="mes-grelha"></div>
+          <p class="calendario-legenda">A cor de cada dia é a cor litúrgica. O ponto dourado assinala encontros da paróquia.</p>
+        </div>
+        <div id="dia-detalhe" class="dia-detalhe" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="sala-noticias" class="sala" aria-labelledby="titulo-noticias">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-noticias" tabindex="-1">Notícias da paróquia</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <ul id="noticias-lista" class="noticias"></ul>
+        <div data-bloco="boletim"></div>
+      </div>
+    </section>
+
+    <section id="sala-ajudar" class="sala" aria-labelledby="titulo-ajudar">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-ajudar" tabindex="-1">Ajudar a paróquia</h1>
+        </div>
+      </div>
+      <div id="ajudar-corpo" class="largura sala-corpo"></div>
+    </section>
+
+    <section id="sala-pedidos" class="sala" aria-labelledby="titulo-pedidos">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-pedidos" tabindex="-1">Fazer um pedido</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div data-bloco="pedidos"></div>
+      </div>
+    </section>
+
+    <section id="sala-sacramentos" class="sala" aria-labelledby="titulo-sacramentos">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-sacramentos" tabindex="-1">Sacramentos</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div data-bloco="sacramentos"></div>
+      </div>
+    </section>
+
+    <section id="sala-movimentos" class="sala" aria-labelledby="titulo-movimentos">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-movimentos" tabindex="-1">Grupos e encontros</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div id="encontros"></div>
+        <div data-bloco="movimentos"></div>
+      </div>
+    </section>
+
+    <section id="sala-acolher" class="sala" aria-labelledby="titulo-acolher">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-acolher" tabindex="-1">Estamos aqui</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <div data-bloco="acolher"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape-painel">
+    <div class="largura">
+      <div data-bloco="rodape"></div>
+      <p class="rodape-painel-nota">Pinturas digitais originais, inspiradas no gesto do painel de azulejos da nossa igreja. Calendário, resumos, notícias e encontros são de exemplo, a rever com o pároco.</p>
+    </div>
+  </footer>
+
+  <dialog id="verso" class="verso" aria-labelledby="verso-titulo">
+    <div id="carta" class="carta">
+      <div id="carta-frente" class="carta-frente" aria-hidden="true"><img src="../../img/painel/livro.webp" alt="" width="320" height="256"></div>
+      <div class="carta-verso">
+        <div class="tardoz">
+          <button type="button" id="verso-fechar" class="verso-fechar" aria-label="Fechar">×</button>
+          <h2 id="verso-titulo" tabindex="-1">Verso do azulejo</h2>
+          <div id="verso-corpo" class="verso-corpo"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <p id="anuncio" class="anuncio" role="status" aria-live="polite"></p>
+</body>
+</html>

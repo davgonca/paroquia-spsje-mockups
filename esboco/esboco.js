@@ -8,9 +8,11 @@ import {
   especiaisEmDestaque,
   somarDias
 } from '../shared/motor-paroquia.js';
+import { diaLiturgico } from '../shared/calendario-liturgico.js';
 import {
   dataCurta,
   diaSemanaCurto,
+  diaTitulo,
   estadoCapelaDomingo,
   formatarProximaMissa,
   linhasCapela,
@@ -126,7 +128,7 @@ document.querySelectorAll('img[data-fallback-img]').forEach((img) => {
   });
 });
 
-/* O mesmo conteúdo nas 4 propostas: rodapé, acolhimento e urgências */
+/* O mesmo conteúdo nas 5 propostas: rodapé, acolhimento e urgências */
 [['rodape-comum', '[data-rodape]'], ['acolher-comum', '[data-acolher]']].forEach(([modelo, destino]) => {
   const template = document.getElementById(modelo);
   if (!template) return;
@@ -145,6 +147,7 @@ function atualizarEstadoVivo() {
   const cart = estadoCartorio(estado, instante);
 
   const textos = {
+    dia: diaTitulo(hoje),
     missa: formatarProximaMissa(prox),
     lausperene: formatarLausperene(infoHoje),
     cartorio: formatarCartorio(cart, hoje),
@@ -158,6 +161,9 @@ function atualizarEstadoVivo() {
     if (Object.hasOwn(textos, chave)) {
       el.textContent = textos[chave];
     }
+  });
+  document.querySelectorAll('[data-figura-do-tempo]').forEach((img) => {
+    img.src = `img/painel/${diaLiturgico(hoje).tempo}.webp`;
   });
 
   atualizarHorarios(estado);
