@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Maquete 4 (Traço Paroquial) — proposta arquitetónica e editorial de revista inspirada no logótipo e nos azulejos da Paróquia de São Pedro e São João do Estoril.">
+  <title>Traço Paroquial — Paróquia S. Pedro e S. João (Maquete 4)</title>
+  <link rel="icon" href="../../img/logo-paroquia-traco.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/site-base.css">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="../../shared/print-publico.css" media="print">
+  <script type="module" src="../../shared/conforto.js"></script>
+  <script type="module" src="../arranque.js"></script>
+</head>
+<body data-proposta-id="traco-paroquial" data-proposta-nome="Traço Paroquial">
+  <a href="#conteudo" class="saltar">Saltar para o conteúdo</a>
+
+  <div class="barra-estudo">
+    <div class="largura barra-estudo-linha">
+      <nav class="barra-estudo-navegacao" aria-label="Navegação entre propostas">
+        <a href="../../index.html">← 4 propostas</a>
+        <ul class="barra-estudo-propostas">
+          <li><a href="../luz-e-presenca/index.html">1. Luz</a></li>
+          <li><a href="../casa-comum/index.html">2. Casa</a></li>
+          <li><a href="../caminho-e-comunidade/index.html">3. Caminho</a></li>
+          <li><a href="../traco-paroquial/index.html" aria-current="page">4. Traço</a></li>
+        </ul>
+        <a href="../../cartorio/index.html?de=traco-paroquial" class="barra-estudo-cartorio">Painel do Cartório</a>
+      </nav>
+      <div class="barra-estudo-conforto">
+        <button type="button" id="btn-texto" aria-pressed="false">Texto maior (A+)</button>
+        <button type="button" id="btn-movimento">Pausar movimento</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-bloco="aviso" hidden></div>
+
+  <header class="topo-traco">
+    <div class="largura topo-traco-linha">
+      <a href="#conteudo" class="marca-traco">
+        <img src="../../img/logo-paroquia-traco.svg" alt="" width="44" height="44">
+        <span>
+          <strong>Traço Paroquial</strong>
+          <small>S. Pedro e S. João do Estoril · Patriarcado de Lisboa</small>
+        </span>
+      </a>
+      <nav class="nav-principal" aria-label="Secções da página">
+        <a href="#sec-boletim">Boletim</a>
+        <a href="#sec-horarios">Índice Litúrgico</a>
+        <a href="#sec-sacramentos">Sacramentos</a>
+        <a href="#sec-pedidos">Pedidos</a>
+        <a href="#sec-movimentos">Movimentos</a>
+        <a href="#sec-acolher">Acolhimento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="masthead" aria-labelledby="hero-titulo">
+      <div class="largura masthead-grelha">
+        <div class="masthead-principal">
+          <p class="traco-kicker">Maquete 4 · Arquitetónica &amp; Editorial de Revista</p>
+          <h1 id="hero-titulo">Paróquia de São Pedro e São João do Estoril</h1>
+          <p class="masthead-lead">
+            Linhas sóbrias inspiradas no traço do logótipo e na grelha dos azulejos interiores: espaço em branco generoso, índice litúrgico tabular e destaque editorial ao Boletim Pastoral e à Capela do Livramento.
+          </p>
+          <div class="hero-acoes">
+            <a href="#sec-boletim" class="botao botao--forte">Ler Boletim da Semana</a>
+            <button type="button" class="botao" data-iniciar-pedido="missa">Marcar intenção de Missa</button>
+            <a href="#sec-horarios" class="botao">Índice Litúrgico</a>
+          </div>
+          <figure class="masthead-figura">
+            <img
+              src="../../img/azulejo-detalhe-claro.webp"
+              srcset="../../img/azulejo-detalhe-claro-640.webp 640w, ../../img/azulejo-detalhe-claro.webp 1280w"
+              sizes="(max-width: 58rem) 100vw, 55vw"
+              alt="Pormenor luminoso de azulejos em azul e dourado"
+              width="1280"
+              height="720"
+              data-fallback-img
+              data-ilustrativa
+            >
+            <figcaption>Imagem ilustrativa inspirada no revestimento interior em azulejo da igreja.</figcaption>
+          </figure>
+        </div>
+
+        <div class="indice-liturgico">
+          <p class="traco-kicker">Índice Litúrgico · Ao Vivo</p>
+          <h2 id="indice-titulo">Hoje e este Domingo</h2>
+          <dl class="indice-tabela">
+            <div>
+              <dt>Próxima Missa · Igreja</dt>
+              <dd data-vivo="missa">A carregar…</dd>
+            </div>
+            <div>
+              <dt>Capela do Livramento</dt>
+              <dd data-vivo="capela">A carregar…</dd>
+            </div>
+            <div>
+              <dt>Lausperene hoje</dt>
+              <dd data-vivo="lausperene">A carregar…</dd>
+            </div>
+            <div>
+              <dt>Cartório Paroquial</dt>
+              <dd data-vivo="cartorio">A carregar…</dd>
+            </div>
+            <div>
+              <dt>Pároco</dt>
+              <dd>Padre Paulo Figueira</dd>
+            </div>
+            <div>
+              <dt>Comunidades</dt>
+              <dd>São Pedro, São João, Areias, Atibá, Livramento e Galiza</dd>
+            </div>
+          </dl>
+          <a href="tel:+351214661819" class="link-tactil indice-tel">Cartório:&nbsp;+351&nbsp;21&nbsp;466&nbsp;1819</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="faixa-traco-especiais">
+      <div class="largura" data-bloco="especiais" hidden></div>
+    </div>
+
+    <section id="sec-boletim" class="folha-seccao" aria-labelledby="titulo-boletim">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">01</span>
+          <div>
+            <p class="traco-kicker">Edição Semanal &amp; Arquivo</p>
+            <h2 id="titulo-boletim" class="bloco-titulo">Boletim Pastoral</h2>
+            <p class="bloco-intro">A palavra da semana, os avisos comunitários e a síntese das quatro áreas pastorais em leitura de revista.</p>
+          </div>
+        </div>
+        <div data-bloco="boletim"></div>
+      </div>
+    </section>
+
+    <section id="sec-horarios" class="folha-seccao folha-seccao--papel" aria-labelledby="titulo-horarios">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">02</span>
+          <div>
+            <p class="traco-kicker">Igreja Paroquial &amp; Capela do Livramento</p>
+            <h2 id="titulo-horarios" class="bloco-titulo">Índice Litúrgico e Horários</h2>
+            <p class="bloco-intro">Missas semanais, 1.º sábado, celebração quinzenal na Capela do Livramento, Lausperene e Cartório.</p>
+          </div>
+        </div>
+        <div data-bloco="horarios"></div>
+      </div>
+    </section>
+
+    <section id="sec-hoje" class="folha-seccao" aria-labelledby="titulo-hoje">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">03</span>
+          <div>
+            <p class="traco-kicker">Estado Atual</p>
+            <h2 id="titulo-hoje" class="bloco-titulo">Agora na Paróquia</h2>
+            <p class="bloco-intro">Painel sincronizado ao minuto com os horários e alterações publicados no Cartório.</p>
+          </div>
+        </div>
+        <div data-bloco="hoje"></div>
+      </div>
+    </section>
+
+    <section id="sec-sacramentos" class="folha-seccao folha-seccao--papel" aria-labelledby="titulo-sacramentos">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">04</span>
+          <div>
+            <p class="traco-kicker">Vida Sacramental</p>
+            <h2 id="titulo-sacramentos" class="bloco-titulo">Guia dos Sacramentos</h2>
+            <p class="bloco-intro">Preparação, passos habituais, documentos entregues presencialmente e regras de proteção de dados.</p>
+          </div>
+        </div>
+        <div data-bloco="sacramentos"></div>
+      </div>
+    </section>
+
+    <section id="sec-pedidos" class="folha-seccao" aria-labelledby="titulo-pedidos">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">05</span>
+          <div>
+            <p class="traco-kicker">Cartório Digital &amp; Reencaminhamento</p>
+            <h2 id="titulo-pedidos" class="bloco-titulo">Centro de Pedidos</h2>
+            <p class="bloco-intro">Submeta um pedido de demonstração e inspecione o email estruturado encaminhado para o Cartório.</p>
+          </div>
+        </div>
+        <div data-bloco="pedidos"></div>
+      </div>
+    </section>
+
+    <section id="sec-movimentos" class="folha-seccao folha-seccao--papel" aria-labelledby="titulo-movimentos">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">06</span>
+          <div>
+            <p class="traco-kicker">Comunidade e Obra Social</p>
+            <h2 id="titulo-movimentos" class="bloco-titulo">Movimentos e Pastorais</h2>
+            <p class="bloco-intro">Os grupos que servem a paróquia e a ligação direta ao Centro Social Paroquial (CSPSPSJE).</p>
+          </div>
+        </div>
+        <div data-bloco="movimentos"></div>
+      </div>
+    </section>
+
+    <section id="sec-acolher" class="folha-seccao" aria-labelledby="titulo-acolher">
+      <div class="largura">
+        <div class="folha-cabecalho">
+          <span class="folha-indice">07</span>
+          <div>
+            <p class="traco-kicker">Escuta e Urgências</p>
+            <h2 id="titulo-acolher" class="bloco-titulo">Precisa de nós?</h2>
+            <p class="bloco-intro">Três portas serenas de acolhimento e contacto telefónico imediato para situações urgentes.</p>
+          </div>
+        </div>
+        <div data-bloco="acolher"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape-traco">
+    <div class="largura" data-bloco="rodape"></div>
+  </footer>
+
+  <p id="anuncio" class="anuncio" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -1,0 +1,257 @@
+/* Proposta 3 — «Caminho e Comunidade» (Orientada a Ações & Movimentos)
+   Layout modular bento sobre fundo azulado suave, 4 Portas de Intenção no topo e acolhimento + movimentos em primeiro plano. */
+
+:root {
+  --site-fundo: var(--fundo-modular);
+  --site-superficie: var(--superficie);
+  --site-destaque: var(--azul-azulejo);
+  --site-destaque-hover: var(--azul-paroquial);
+  --site-raio: 10px;
+  --site-raio-cartao: 16px;
+}
+
+/* ---------- Cabeçalho modular ---------- */
+.topo-caminho {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.topo-caminho-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.5rem;
+  padding-block: 0.75rem;
+}
+
+.marca-caminho {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--azul-paroquial);
+  text-decoration: none;
+}
+
+.marca-caminho strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.marca-caminho small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--tinta-secundaria);
+}
+
+.nav-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.nav-principal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  color: var(--azul-paroquial);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-principal a:hover {
+  background: var(--azul-nevoa);
+}
+
+/* ---------- Hero Bento + 4 Portas de Intenção ---------- */
+.hero-caminho {
+  padding-block: clamp(1.75rem, 4.5vw, 3rem);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--junta-azulejo);
+}
+
+.hero-caminho-corpo {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.hero-caminho-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+}
+
+.caminho-kicker {
+  color: var(--ouro-tinta);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.hero-caminho h1 {
+  margin-top: 0.25rem;
+  font-family: var(--letra-titulo);
+  font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--azul-paroquial);
+}
+
+.hero-estado-pill {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--junta-forte);
+  border-radius: var(--site-raio-cartao);
+  background: var(--fundo-modular);
+  min-width: min(100%, 16rem);
+}
+
+.hero-estado-pill strong {
+  color: var(--azul-paroquial);
+  font-size: 1rem;
+}
+
+.portas-intencao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1rem;
+}
+
+.porta-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 1.3rem 1.25rem;
+  border: 1.5px solid var(--junta-forte);
+  border-radius: var(--site-raio-cartao);
+  background: var(--fundo-modular);
+  color: var(--tinta-principal);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .porta-cartao {
+    transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  }
+  .porta-cartao:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.porta-cartao:hover {
+  border-color: var(--azul-paroquial);
+  color: var(--tinta-principal);
+}
+
+.porta-cartao--azul {
+  background: var(--azul-paroquial);
+  border-color: var(--azul-paroquial);
+  color: var(--superficie);
+}
+
+.porta-cartao--azul:hover {
+  background: var(--azul-escuro);
+  border-color: var(--ouro-claro);
+  color: var(--superficie);
+}
+
+.porta-cartao--azul .porta-numero,
+.porta-cartao--azul .porta-acao {
+  color: var(--ouro-claro);
+}
+
+.porta-cartao--azul .porta-detalhe {
+  color: #e8f1f8;
+}
+
+.porta-cartao--ouro {
+  background: var(--ouro-suave);
+  border-color: var(--ouro-vidrado);
+}
+
+.porta-cartao--destaque {
+  background: var(--azul-nevoa);
+  border-color: var(--azul-azulejo);
+}
+
+.porta-numero {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--ouro-tinta);
+}
+
+.porta-titulo {
+  font-family: var(--letra-titulo);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.porta-detalhe {
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+.porta-detalhe em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.porta-acao {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--azul-paroquial);
+}
+
+/* ---------- Secções Bento ---------- */
+.bento-especiais {
+  padding-block: 1.25rem 0;
+  background: var(--fundo-modular);
+}
+
+.bento-especiais:has([data-bloco="especiais"][hidden]) {
+  padding-block: 0;
+}
+
+.bento-seccao {
+  padding-block: clamp(2.25rem, 5vw, 3.5rem);
+  background: var(--fundo-modular);
+}
+
+.bento-seccao--clara {
+  background: var(--superficie);
+  border-block: 1px solid var(--junta-azulejo);
+}
+
+.bento-seccao--destaque {
+  background: linear-gradient(180deg, var(--azul-nevoa) 0%, var(--fundo-modular) 100%);
+  border-bottom: 1px solid var(--junta-azulejo);
+}
+
+.bento-cabecalho {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Rodapé modular ---------- */
+.rodape-caminho {
+  padding-block: clamp(2.25rem, 5vw, 3.5rem);
+  background: var(--superficie);
+  border-top: 2px solid var(--azul-azulejo);
+}

@@ -175,6 +175,7 @@ body {
 
 .campo-armadilha {
   position: absolute !important;
+  inset-inline-start: -9999px !important;
   width: 1px !important;
   height: 1px !important;
   margin: -1px !important;
@@ -183,6 +184,8 @@ body {
   overflow: hidden !important;
   clip-path: inset(50%) !important;
   white-space: nowrap !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .saltar {

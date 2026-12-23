@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Maquete 3 (Caminho e Comunidade) — proposta orientada a ações, portas de intenção e movimentos para a Paróquia de São Pedro e São João do Estoril.">
+  <title>Caminho e Comunidade — Paróquia S. Pedro e S. João (Maquete 3)</title>
+  <link rel="icon" href="../../img/logo-paroquia.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/site-base.css">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="../../shared/print-publico.css" media="print">
+  <script type="module" src="../../shared/conforto.js"></script>
+  <script type="module" src="../arranque.js"></script>
+</head>
+<body data-proposta-id="caminho-e-comunidade" data-proposta-nome="Caminho e Comunidade">
+  <a href="#conteudo" class="saltar">Saltar para o conteúdo</a>
+
+  <div class="barra-estudo">
+    <div class="largura barra-estudo-linha">
+      <nav class="barra-estudo-navegacao" aria-label="Navegação entre propostas">
+        <a href="../../index.html">← 4 propostas</a>
+        <ul class="barra-estudo-propostas">
+          <li><a href="../luz-e-presenca/index.html">1. Luz</a></li>
+          <li><a href="../casa-comum/index.html">2. Casa</a></li>
+          <li><a href="../caminho-e-comunidade/index.html" aria-current="page">3. Caminho</a></li>
+          <li><a href="../traco-paroquial/index.html">4. Traço</a></li>
+        </ul>
+        <a href="../../cartorio/index.html?de=caminho-e-comunidade" class="barra-estudo-cartorio">Painel do Cartório</a>
+      </nav>
+      <div class="barra-estudo-conforto">
+        <button type="button" id="btn-texto" aria-pressed="false">Texto maior (A+)</button>
+        <button type="button" id="btn-movimento">Pausar movimento</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-bloco="aviso" hidden></div>
+
+  <header class="topo-caminho">
+    <div class="largura topo-caminho-linha">
+      <a href="#conteudo" class="marca-caminho">
+        <img src="../../img/logo-paroquia.svg" alt="" width="44" height="44">
+        <span>
+          <strong>Paróquia de S. Pedro e S. João do Estoril</strong>
+          <small>Caminho e Comunidade · Vigararia de Cascais</small>
+        </span>
+      </a>
+      <nav class="nav-principal" aria-label="Secções da página">
+        <a href="#sec-acolher">Precisa de nós?</a>
+        <a href="#sec-movimentos">Movimentos</a>
+        <a href="#sec-horarios">Horários</a>
+        <a href="#sec-sacramentos">Sacramentos</a>
+        <a href="#sec-pedidos">Pedidos</a>
+        <a href="#sec-boletim">Boletim</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="hero-caminho" aria-labelledby="hero-titulo">
+      <div class="largura hero-caminho-corpo">
+        <div class="hero-caminho-topo">
+          <div>
+            <p class="caminho-kicker">Maquete 3 · Orientada a Ações &amp; Movimentos</p>
+            <h1 id="hero-titulo">O que procura hoje na nossa paróquia?</h1>
+            <p class="bloco-intro">
+              Quatro portas diretas para chegar em segundos ao que precisa — Missas, Sacramentos, Movimentos ou Boletim — com acompanhamento próximo logo abaixo.
+            </p>
+          </div>
+          <div class="hero-estado-pill">
+            <span class="etiqueta">Cartório</span>
+            <strong data-vivo="cartorio">A carregar…</strong>
+          </div>
+        </div>
+
+        <nav class="portas-intencao" aria-label="Quatro portas de intenção">
+          <a href="#sec-horarios" class="porta-cartao porta-cartao--azul">
+            <span class="porta-numero">01</span>
+            <strong class="porta-titulo">Ir à Missa e Adoração</strong>
+            <span class="porta-detalhe">Próxima Missa: <em data-vivo="missa">A carregar…</em></span>
+            <span class="porta-acao">Ver horários e Lausperene →</span>
+          </a>
+
+          <a href="#sec-sacramentos" class="porta-cartao porta-cartao--ouro">
+            <span class="porta-numero">02</span>
+            <strong class="porta-titulo">Sacramentos e Pedidos</strong>
+            <span class="porta-detalhe">Batismo, Catequese, Crisma, Matrimónio, Missas e Certidões.</span>
+            <span class="porta-acao">Abrir guia e formulários →</span>
+          </a>
+
+          <a href="#sec-movimentos" class="porta-cartao porta-cartao--destaque">
+            <span class="porta-numero">03</span>
+            <strong class="porta-titulo">Descobrir Movimentos</strong>
+            <span class="porta-detalhe">Escuteiros 1246, FNA, Mar Solidário, Vicentinos, Liturgia, Catequese e mais.</span>
+            <span class="porta-acao">Explorar diretório vivo →</span>
+          </a>
+
+          <a href="#sec-boletim" class="porta-cartao">
+            <span class="porta-numero">04</span>
+            <strong class="porta-titulo">Ler o Boletim Pastoral</strong>
+            <span class="porta-detalhe">Reflexão da semana, avisos da comunidade e 4 áreas pastorais.</span>
+            <span class="porta-acao">Ler edição atual →</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <div class="bento-especiais">
+      <div class="largura" data-bloco="especiais" hidden></div>
+    </div>
+
+    <section id="sec-acolher" class="bento-seccao bento-seccao--destaque" aria-labelledby="titulo-acolher">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Acolhimento em Primeiro Lugar</p>
+          <h2 id="titulo-acolher" class="bloco-titulo">Precisa de nós?</h2>
+          <p class="bloco-intro">Logo à entrada do site, uma porta simples para escuta, apoio social, luto ou urgência pastoral.</p>
+        </div>
+        <div data-bloco="acolher"></div>
+      </div>
+    </section>
+
+    <section id="sec-movimentos" class="bento-seccao" aria-labelledby="titulo-movimentos">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Vida Comunitária · Diretório Vivo</p>
+          <h2 id="titulo-movimentos" class="bloco-titulo">Movimentos, Grupos e Pastorais</h2>
+          <p class="bloco-intro">Filtre por área, pesquise por nome e envie uma mensagem direta que o Cartório encaminha para o movimento escolhido.</p>
+        </div>
+        <div data-bloco="movimentos"></div>
+      </div>
+    </section>
+
+    <section id="sec-hoje" class="bento-seccao bento-seccao--clara" aria-labelledby="titulo-hoje">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Pulso do Dia</p>
+          <h2 id="titulo-hoje" class="bloco-titulo">Agora na Paróquia</h2>
+          <p class="bloco-intro">Informação em tempo real (hora de Lisboa) para a Igreja Paroquial, Capela do Livramento e Cartório.</p>
+        </div>
+        <div data-bloco="hoje"></div>
+      </div>
+    </section>
+
+    <section id="sec-horarios" class="bento-seccao" aria-labelledby="titulo-horarios">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Agenda Semanal</p>
+          <h2 id="titulo-horarios" class="bloco-titulo">Horários de Missas, Lausperene e Cartório</h2>
+          <p class="bloco-intro">Consulte os horários habituais e eventuais dias especiais definidos pelo Cartório.</p>
+        </div>
+        <div data-bloco="horarios"></div>
+      </div>
+    </section>
+
+    <section id="sec-sacramentos" class="bento-seccao bento-seccao--clara" aria-labelledby="titulo-sacramentos">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Preparar um Sacramento</p>
+          <h2 id="titulo-sacramentos" class="bloco-titulo">Guia dos 6 Sacramentos e Nota Vocacional</h2>
+          <p class="bloco-intro">Saiba o que preparar antes de contactar o Cartório e inicie o seu pedido com um clique.</p>
+        </div>
+        <div data-bloco="sacramentos"></div>
+      </div>
+    </section>
+
+    <section id="sec-pedidos" class="bento-seccao" aria-labelledby="titulo-pedidos">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Assistente Guiado End-to-End</p>
+          <h2 id="titulo-pedidos" class="bloco-titulo">Centro de Pedidos e Reencaminhamento</h2>
+          <p class="bloco-intro">Escolha o tipo de pedido, confirme a nota de privacidade e veja a pré-visualização exata do email encaminhado.</p>
+        </div>
+        <div data-bloco="pedidos"></div>
+      </div>
+    </section>
+
+    <section id="sec-boletim" class="bento-seccao bento-seccao--clara" aria-labelledby="titulo-boletim">
+      <div class="largura">
+        <div class="bento-cabecalho">
+          <p class="caminho-kicker">Notícias e Reflexão</p>
+          <h2 id="titulo-boletim" class="bloco-titulo">Boletim Pastoral e Áreas Pastorais</h2>
+          <p class="bloco-intro">Leia a edição publicada pelo pároco ou explore o arquivo e as quatro grandes áreas da paróquia.</p>
+        </div>
+        <div data-bloco="boletim"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape-caminho">
+    <div class="largura" data-bloco="rodape"></div>
+  </footer>
+
+  <p id="anuncio" class="anuncio" role="status" aria-live="polite"></p>
+</body>
+</html>
