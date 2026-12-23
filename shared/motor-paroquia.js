@@ -606,14 +606,20 @@ export function guardarAviso(estado, { ativo, texto }) {
 export function guardarMovimento(estado, dados) {
   const nome = limpo(dados.nome);
   const resumo = limpo(dados.resumo);
-  const campos = { ...(!nome && { nome: 'Escreva o nome' }), ...(!resumo && { resumo: 'Escreva o resumo' }) };
+  const email = limpo(dados.email);
+  const campos = {
+    ...(!nome && { nome: 'Escreva o nome' }),
+    ...(!resumo && { resumo: 'Escreva o resumo' }),
+    ...(email && !eEmail(email) && { email: 'Escreva um endereço de email válido' })
+  };
   if (Object.keys(campos).length) throw erro('Falta preencher alguns campos', campos);
   return alterar(estado, (e) => {
     const existente = e.movimentos.find((x) => x.id === dados.id);
     if (existente) {
       Object.assign(existente, { nome, resumo });
       if (CATEGORIAS_MOVIMENTOS.includes(dados.categoria)) existente.categoria = dados.categoria;
-      if (dados.email !== undefined) existente.email = limpo(dados.email);
+      if (dados.email !== undefined) existente.email = email;
+      if (dados.exemplo !== undefined) existente.exemplo = Boolean(dados.exemplo);
     } else {
       const categoria = CATEGORIAS_MOVIMENTOS.includes(dados.categoria)
         ? dados.categoria
@@ -624,7 +630,7 @@ export function guardarMovimento(estado, dados) {
         resumo,
         categoria,
         exemplo: Boolean(dados.exemplo),
-        email: limpo(dados.email)
+        email
       });
     }
   });

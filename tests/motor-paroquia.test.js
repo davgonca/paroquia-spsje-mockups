@@ -580,12 +580,32 @@ test('reencaminharPedido: resumo_estruturado por tipo e movimento, e aviso_minim
   assert.equal(mailFuneral.prioridade, 'alta');
   assert.match(mailFuneral.assunto, /^\[URGENTE · Funeral\]/);
 
-  // 5. Missa em modo aviso_minimo -> ZERO dados pessoais nem responderA pessoal
+  // 5. Crisma com subtipo e Missa em resumo_estruturado antes de alternar para aviso_minimo
+  e = m.registarPedido(e, {
+    tipo: 'crisma', origem: 'site', nome: 'Mariana (Exemplo)', contacto: '910 000 447',
+    subtipo: 'Adultos', pormenores: 'Interesse no grupo de adultos.', consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const pCrisma = e.pedidos.at(-1);
+  const mailCrisma = m.reencaminharPedido(e, pCrisma);
+  assert.equal(mailCrisma.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailCrisma.assunto, `[Crisma] ${pCrisma.id}`);
+  assert.match(mailCrisma.corpo, /Tipo: Crisma \(Adultos\)/);
+
   e = m.registarPedido(e, missa({
     origem: 'site', nome: 'Helena Privada (Exemplo)', contacto: '910 000 555',
     emailContacto: 'helena@exemplo.invalid', intencao: 'Intenção muito confidencial',
     pormenores: 'Nota reservada pessoal', consentimentoRgpd: true
   }), 'secretariado', AGORA);
+  const pMissa = e.pedidos.at(-1);
+  const mailMissa = m.reencaminharPedido(e, pMissa);
+  assert.equal(mailMissa.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailMissa.assunto, `[Missa] ${pMissa.id}`);
+  assert.equal(mailMissa.responderA, 'helena@exemplo.invalid');
+  assert.match(mailMissa.corpo, /Missa: 27\/12\/2026, 10h00 — Igreja Paroquial/);
+  assert.match(mailMissa.corpo, /Tipo de intenção: Sufrágio/);
+  assert.match(mailMissa.corpo, /Intenção: Intenção muito confidencial/);
+
+  // 6. Modo aviso_minimo -> ZERO dados pessoais nem responderA pessoal
   const eMinimo = m.mudarModoEmail(e, 'aviso_minimo', 'paroco');
   for (const p of eMinimo.pedidos) {
     const mail = m.reencaminharPedido(eMinimo, p);
@@ -593,8 +613,8 @@ test('reencaminharPedido: resumo_estruturado por tipo e movimento, e aviso_minim
     assert.equal(mail.responderA, '');
     assert.ok(mail.corpo.includes(p.id));
     const serializado = `${mail.assunto}\n${mail.corpo}\n${mail.responderA}`;
-    [p.nome, p.contacto, p.emailContacto, p.intencao, p.pormenores].filter(Boolean).forEach((segredo) => {
-      assert.equal(serializado.includes(segredo), false, `Vazou "${segredo}" em aviso_minimo`);
+    [p.nome, p.contacto, p.emailContacto, p.intencao, p.pormenores, p.subtipo].filter(Boolean).forEach((segredo) => {
+      assert.equal(serializado.includes(segredo), false, `Expôs "${segredo}" em aviso_minimo`);
     });
   }
 });
@@ -675,4 +695,53 @@ test('armazenamento migra automaticamente estado versao: 1 para versao: 2 preser
   const fallback = m.criarArmazem({ getItem: (k) => mapa.get(k) ?? null, setItem() {} }, () => AGORA).ler();
   assert.equal(fallback.versao, 2);
   assert.equal(fallback.pedidos.length, 7);
+});
+
+test('guardarMovimento valida email, preserva ou atualiza exemplo e persiste categoria/email', () => {
+  const base = novo();
+
+  // Rejeita email inválido ao criar e ao editar
+  assert.throws(
+    () => m.guardarMovimento(base, { id: '', nome: 'Grupo (Exemplo)', resumo: 'Resumo', email: 'email-invalido' }),
+    (erro) => Boolean(erro.campos.email)
+  );
+  assert.throws(
+    () => m.guardarMovimento(base, { id: 'mar-solidario', nome: 'Mar Solidário', resumo: 'Resumo', email: 'sem-arroba' }),
+    (erro) => Boolean(erro.campos.email)
+  );
+
+  // Criar movimento com categoria, email válido e exemplo: true
+  let e = m.guardarMovimento(base, {
+    id: '',
+    nome: 'Grupo Coral (Exemplo)',
+    resumo: 'Canto litúrgico.',
+    categoria: 'Liturgia',
+    email: 'coro@exemplo.invalid',
+    exemplo: true
+  });
+  const criado = e.movimentos.at(-1);
+  assert.equal(criado.categoria, 'Liturgia');
+  assert.equal(criado.email, 'coro@exemplo.invalid');
+  assert.equal(criado.exemplo, true);
+
+  // Editar sem passar exemplo nem email preserva ambos os valores anteriores
+  e = m.guardarMovimento(e, { id: criado.id, nome: criado.nome, resumo: 'Canto dominical.', categoria: 'Formação e Comunidade' });
+  const aposPreservar = e.movimentos.find((x) => x.id === criado.id);
+  assert.equal(aposPreservar.categoria, 'Formação e Comunidade');
+  assert.equal(aposPreservar.email, 'coro@exemplo.invalid');
+  assert.equal(aposPreservar.exemplo, true);
+
+  // Confirmar movimento de exemplo (exemplo: false) e limpar email (email: '')
+  e = m.guardarMovimento(e, { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Confirmado.', exemplo: false, email: 'coro.oficial@exemplo.invalid' });
+  const coro = e.movimentos.find((x) => x.id === 'coro-paroquial');
+  assert.equal(coro.exemplo, false);
+  assert.equal(coro.email, 'coro.oficial@exemplo.invalid');
+
+  e = m.guardarMovimento(e, { id: 'agrupamento-1246', nome: 'Agrupamento 1246', resumo: 'Escutismo.', email: '' });
+  assert.equal(e.movimentos.find((x) => x.id === 'agrupamento-1246').email, '');
+  const comPedido = m.registarPedido(e, {
+    tipo: 'movimento', origem: 'site', nome: 'Rui (Exemplo)', contacto: '910 000 666',
+    movimentoId: 'agrupamento-1246', consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  assert.equal(m.reencaminharPedido(comPedido, comPedido.pedidos.at(-1)).para, dados.EMAIL_GERAL);
 });
