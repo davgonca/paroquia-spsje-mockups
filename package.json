@@ -2,7 +2,18 @@
   "name": "paroquia-spsje-mockups",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "lint:html": "html-validate \"*.html\" \"cartorio/**/*.html\" \"propostas/**/*.html\"",
+    "test:ui": "node --test \"tests/ui/*.ui.mjs\"",
+    "test:tudo": "npm run lint:html && npm test && npm run test:ui"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "html-validate": "11.30.0",
+    "playwright": "1.63.0"
   }
 }
