@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Portal das 4 propostas visuais e maquetes navegáveis para o futuro site permanente da Paróquia de São Pedro e São João do Estoril.">
-  <title>4 Propostas — Paróquia de São Pedro e São João do Estoril</title>
+  <meta name="description" content="Portal das 5 propostas visuais e maquetes navegáveis para o futuro site permanente da Paróquia de São Pedro e São João do Estoril.">
+  <title>5 Propostas — Paróquia de São Pedro e São João do Estoril</title>
   <link rel="icon" href="img/logo-paroquia.svg" type="image/svg+xml">
   <link rel="stylesheet" href="shared/tokens.css">
   <link rel="stylesheet" href="esboco/esboco.css">
@@ -22,7 +22,7 @@
           <img src="img/logo-paroquia.svg" alt="Logótipo da Paróquia de São Pedro e São João do Estoril" class="studio-logo" width="40" height="40">
           <div>
             <p class="studio-eyebrow">Piloto interativo para escolha em conjunto</p>
-            <h1 id="studio-heading" tabindex="-1" class="studio-title">Paróquia de S. Pedro e S. João do Estoril — 4 Propostas</h1>
+            <h1 id="studio-heading" tabindex="-1" class="studio-title">Paróquia de S. Pedro e S. João do Estoril — 5 Propostas</h1>
           </div>
         </div>
 
@@ -38,11 +38,12 @@
 
       <nav class="studio-nav" aria-label="Propostas visuais e informação">
         <div role="tablist" aria-label="Escolher vista" class="tablist">
-          <button type="button" role="tab" id="tab-comparar" class="tab-btn" aria-selected="true" tabindex="0" data-target="panel-comparar">Comparar as 4</button>
+          <button type="button" role="tab" id="tab-comparar" class="tab-btn" aria-selected="true" tabindex="0" data-target="panel-comparar">Comparar as 5</button>
           <button type="button" role="tab" id="tab-p1" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p1">1. Luz e Presença</button>
           <button type="button" role="tab" id="tab-p2" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p2">2. Casa Comum</button>
           <button type="button" role="tab" id="tab-p3" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p3">3. Caminho e Comunidade</button>
           <button type="button" role="tab" id="tab-p4" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p4">4. Traço Paroquial</button>
+          <button type="button" role="tab" id="tab-p5" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p5">5. Painel de Azulejos</button>
           <button type="button" role="tab" id="tab-alojamento" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-alojamento">Alojamento e Email</button>
           <button type="button" role="tab" id="tab-opiniao" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-opiniao">Dar opinião</button>
         </div>
@@ -69,11 +70,11 @@
       <ul id="especiais-lista" class="especiais-lista"></ul>
     </section>
 
-    <!-- ==================== PAINEL 0: COMPARAR AS 4 ==================== -->
+    <!-- ==================== PAINEL 0: COMPARAR AS 5 ==================== -->
     <div id="panel-comparar" role="tabpanel" aria-labelledby="tab-comparar">
       <div class="compare-header">
         <div>
-          <h2>Quatro propostas para o site da nossa paróquia</h2>
+          <h2>Cinco propostas para o site da nossa paróquia</h2>
           <p>
             Todas usam o logótipo oficial, os horários do cartaz e as cores dos azulejos da igreja: azul, dourado e branco. Escolha uma proposta para a ver em tamanho maior.
           </p>
@@ -243,9 +244,41 @@
             </div>
           </div>
         </article>
+
+        <!-- MINIATURA 5 -->
+        <article class="proposal-card proposal-card--larga">
+          <div class="parish-canvas thumb thumb--p5">
+            <div class="thumb-p5-friso">
+              <strong data-hoje="dia">Hoje</strong>
+              <span>Missa: <span data-hoje="missa">Hoje às 19h00</span></span>
+            </div>
+            <div class="mini-parede" aria-hidden="true">
+                <span class="mini-azulejo mini-azulejo--figura"><img data-figura-do-tempo src="img/painel/advento.webp" alt="" width="900" height="900" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/livro.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/santo.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/vela.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/roda.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/sino.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/coracao.webp" alt="" width="320" height="256" loading="lazy"></span>
+            </div>
+          </div>
+          <div class="proposal-meta">
+            <div>
+              <div class="proposal-meta-head">
+                <h3>5. Painel de Azulejos</h3>
+                <span class="proposal-tag">Interativa, pensada para o telemóvel</span>
+              </div>
+              <p>O site é uma parede de azulejos que muda com o ano litúrgico. Toca-se num azulejo, ele vira-se e responde: Missas, leituras, santos, calendário, notícias e uma vela para rezar. Quem quiser mais mergulha nesse tema.</p>
+            </div>
+            <div class="proposal-actions">
+              <a href="propostas/painel-de-azulejos/index.html" class="btn-open-proposal">Abrir maquete completa<span class="visually-hidden"> — 5. Painel de Azulejos</span> →</a>
+              <button type="button" class="btn-secondary-proposal" data-open-tab="tab-p5">Pré-visualização rápida<span class="visually-hidden"> — 5. Painel de Azulejos</span></button>
+            </div>
+          </div>
+        </article>
       </div>
       <div class="cta-opiniao">
-        <p><strong>E do lado do Cartório?</strong> Experimente o painel onde a equipa trata os pedidos, publica avisos e altera horários — tudo o que mudar lá atualiza esta página e as quatro maquetes ao vivo, com dados inventados.</p>
+        <p><strong>E do lado do Cartório?</strong> Experimente o painel onde a equipa trata os pedidos, publica avisos e altera horários — tudo o que mudar lá atualiza esta página e as cinco maquetes ao vivo, com dados inventados.</p>
         <a href="cartorio/index.html" class="btn-open-proposal">Experimentar o Painel do Cartório →</a>
       </div>
     </div>
@@ -256,7 +289,7 @@
         <span><strong>Proposta 1 — Luz e Presença:</strong> envolvente e contemplativa, com os azulejos em fundo.</span>
         <div class="preview-bar-actions">
           <a href="propostas/luz-e-presenca/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 1. Luz e Presença</span> →</a>
-          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 5 propostas</button>
         </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
@@ -354,7 +387,7 @@
         <span><strong>Proposta 2 — Casa Comum:</strong> luminosa, com letra grande e «Hoje na Paróquia» logo no início.</span>
         <div class="preview-bar-actions">
           <a href="propostas/casa-comum/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 2. Casa Comum</span> →</a>
-          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 5 propostas</button>
         </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
@@ -436,7 +469,7 @@
         <span><strong>Proposta 3 — Caminho e Comunidade:</strong> quatro caminhos simples e a lista dos movimentos. Experimente os filtros mais abaixo.</span>
         <div class="preview-bar-actions">
           <a href="propostas/caminho-e-comunidade/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 3. Caminho e Comunidade</span> →</a>
-          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 5 propostas</button>
         </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
@@ -556,7 +589,7 @@
         <span><strong>Proposta 4 — Traço Paroquial:</strong> ao estilo de revista, inspirada no logótipo e na grelha dos azulejos.</span>
         <div class="preview-bar-actions">
           <a href="propostas/traco-paroquial/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 4. Traço Paroquial</span> →</a>
-          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 5 propostas</button>
         </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
@@ -627,7 +660,42 @@
       </div>
     </div>
 
-    <!-- ==================== PAINEL 5: ALOJAMENTO E EMAIL ==================== -->
+    <!-- ==================== PAINEL 5: PAINEL DE AZULEJOS ==================== -->
+    <div id="panel-p5" role="tabpanel" aria-labelledby="tab-p5" hidden>
+      <div class="preview-bar">
+        <span><strong>Proposta 5 — Painel de Azulejos:</strong> uma parede viva, em que cada azulejo se vira e abre um tema. Só se sente na maquete completa, de preferência no telemóvel.</span>
+        <div class="preview-bar-actions">
+          <a href="propostas/painel-de-azulejos/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 5. Painel de Azulejos</span> →</a>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 5 propostas</button>
+        </div>
+      </div>
+      <div class="viewport-frame" data-viewport="desktop">
+        <div class="parish-canvas p5-wrap">
+          <div class="p5-friso">
+            <h2 class="serif-title" data-hoje="dia">Hoje</h2>
+            <p>Próxima Missa: <strong data-hoje="missa">Hoje às 19h00</strong></p>
+          </div>
+          <div class="mini-parede" aria-hidden="true">
+                <span class="mini-azulejo mini-azulejo--figura"><img data-figura-do-tempo src="img/painel/advento.webp" alt="" width="900" height="900" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/livro.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/santo.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/vela.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/roda.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/sino.webp" alt="" width="320" height="256" loading="lazy"></span>
+                <span class="mini-azulejo"><img src="img/painel/coracao.webp" alt="" width="320" height="256" loading="lazy"></span>
+          </div>
+          <ul class="p5-lista">
+            <li><strong>Virar.</strong> Um toque mostra o essencial: a próxima Missa, o Evangelho, o santo do dia ou o número MB WAY.</li>
+            <li><strong>Mergulhar.</strong> Mais um toque abre o tema por inteiro, com o calendário do mês, a roda do ano litúrgico ou o formulário de pedidos.</li>
+            <li><strong>Acompanhar o ano.</strong> A figura grande e a fita mudam sozinhas: coroa do Advento, presépio, cruz, círio pascal, pomba do Espírito Santo.</li>
+          </ul>
+          <div class="acolher acolher--p5" data-acolher></div>
+          <div class="rodape-paroquia" data-rodape></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAINEL 6: ALOJAMENTO E EMAIL ==================== -->
     <div id="panel-alojamento" role="tabpanel" aria-labelledby="tab-alojamento" hidden>
       <div class="alojamento">
         <div class="alojamento-intro">
@@ -702,7 +770,7 @@
                   </th>
                   <td><strong>~0 €/ano</strong> (além da renovação do domínio .pt).</td>
                   <td><strong>Fácil.</strong> Um painel simples permite alterar horários, avisos, Boletim e movimentos preenchendo caixas de texto, sem ver código.</td>
-                  <td><strong>Total (100%).</strong> Mantém exatamente as 4 propostas, o modo cinemático calmo, a rapidez e a acessibilidade para todas as idades.</td>
+                  <td><strong>Total (100%).</strong> Mantém exatamente as 5 propostas, o modo cinemático calmo, a rapidez e a acessibilidade para todas as idades.</td>
                   <td><strong>Totalmente à medida.</strong> Encaminha cada pedido para o Cartório, email geral ou movimento certo, nos modos <em>Resumo estruturado</em> ou <em>Aviso mínimo</em>.</td>
                 </tr>
                 <tr>
@@ -738,7 +806,7 @@
       </div>
     </div>
 
-    <!-- ==================== PAINEL 6: DAR OPINIÃO ==================== -->
+    <!-- ==================== PAINEL 7: DAR OPINIÃO ==================== -->
     <div id="panel-opiniao" role="tabpanel" aria-labelledby="tab-opiniao" hidden>
       <div class="opiniao">
         <h2>A sua opinião conta</h2>
@@ -753,6 +821,7 @@
             <label class="opcao"><input type="radio" name="q1-primeira" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
             <label class="opcao"><input type="radio" name="q1-primeira" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
             <label class="opcao"><input type="radio" name="q1-primeira" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+            <label class="opcao"><input type="radio" name="q1-primeira" value="5. Painel de Azulejos"> <span>5. Painel de Azulejos</span></label>
           </fieldset>
           <fieldset class="escolha">
             <legend>Segunda escolha</legend>
@@ -760,6 +829,7 @@
             <label class="opcao"><input type="radio" name="q1-segunda" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
             <label class="opcao"><input type="radio" name="q1-segunda" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
             <label class="opcao"><input type="radio" name="q1-segunda" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+            <label class="opcao"><input type="radio" name="q1-segunda" value="5. Painel de Azulejos"> <span>5. Painel de Azulejos</span></label>
           </fieldset>
           <label for="q1-porque" class="rotulo">Numa frase, porquê?</label>
           <textarea id="q1-porque" rows="2"></textarea>
@@ -772,6 +842,7 @@
             <label class="opcao"><input type="radio" name="q2" value="2. Casa Comum"> <span>2. Casa Comum</span></label>
             <label class="opcao"><input type="radio" name="q2" value="3. Caminho e Comunidade"> <span>3. Caminho e Comunidade</span></label>
             <label class="opcao"><input type="radio" name="q2" value="4. Traço Paroquial"> <span>4. Traço Paroquial</span></label>
+            <label class="opcao"><input type="radio" name="q2" value="5. Painel de Azulejos"> <span>5. Painel de Azulejos</span></label>
             <label class="opcao"><input type="radio" name="q2" value="Não noto diferença"> <span>Não noto diferença</span></label>
           </div>
         </fieldset>
@@ -809,7 +880,7 @@
     </div>
 
     <div id="cta-opiniao" class="cta-opiniao">
-      <p><strong>Já viu as quatro propostas?</strong> Diga-nos o que pensa em 5 perguntas.</p>
+      <p><strong>Já viu as cinco propostas?</strong> Diga-nos o que pensa em 5 perguntas.</p>
       <button type="button" class="btn-open-proposal" data-open-tab="tab-opiniao">Dar a minha opinião →</button>
     </div>
 
@@ -817,7 +888,7 @@
 
   <footer class="studio-footer">
     <div class="studio-shell studio-footer-row">
-      <span>Piloto interativo com 4 maquetes completas e Painel do Cartório, para decisão em conjunto.</span>
+      <span>Piloto interativo com 5 maquetes completas e Painel do Cartório, para decisão em conjunto.</span>
       <span>Sem fotografias de pessoas nem dados pessoais reais.</span>
     </div>
   </footer>
@@ -850,7 +921,7 @@
     <p class="acolher-nota">Textos de exemplo, a rever com o pároco.</p>
   </template>
 
-  <!-- Rodapé comum às 4 propostas: texto único, para a comparação ser justa -->
+  <!-- Rodapé comum às 5 propostas: texto único, para a comparação ser justa -->
   <template id="rodape-comum">
     <h3>Horários e contactos</h3>
     <div class="rodape-grelha">

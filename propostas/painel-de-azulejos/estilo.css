@@ -1,0 +1,1328 @@
+/* Proposta 5 — «Painel de Azulejos»
+   A página é uma parede: peças de esmalte pintadas a pincel, com argamassa à vista. Cada peça vira-se e mostra o verso de barro. */
+
+@font-face {
+  font-family: 'Marcellus';
+  src: url('letras/marcellus.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --letra-titulo: 'Marcellus', 'Palatino Linotype', Georgia, serif;
+  --site-raio: 3px;
+  --site-raio-cartao: 4px;
+  --junta: 4px;
+}
+
+:where(h1, h2, h3) {
+  font-family: var(--letra-titulo);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--azul-paroquial);
+  text-wrap: balance;
+}
+
+.bloco-titulo,
+.horarios-cartao-titulo,
+.sacramento-titulo,
+.boletim-titulo {
+  font-weight: 400;
+}
+
+/* A barra das maquetes fica numa só linha que desliza: no telemóvel, o painel tem de caber no primeiro ecrã */
+.barra-estudo-linha,
+.barra-estudo-linha > *,
+.barra-estudo-propostas {
+  flex-wrap: nowrap;
+}
+
+.barra-estudo-linha {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.barra-estudo-linha > *,
+.barra-estudo-propostas,
+.barra-estudo a,
+.barra-estudo button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---------- Cor litúrgica ---------- */
+
+[data-cor='roxo'] { --cor-do-dia: var(--lit-roxo); }
+[data-cor='rosa'] { --cor-do-dia: var(--lit-rosa); }
+[data-cor='branco'] { --cor-do-dia: var(--lit-branco); }
+[data-cor='verde'] { --cor-do-dia: var(--lit-verde); }
+[data-cor='vermelho'] { --cor-do-dia: var(--lit-vermelho); }
+
+.cor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cor-amostra {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--ouro-vidrado);
+  border-radius: 2px;
+  background: var(--cor-do-dia);
+}
+
+/* ---------- Friso: o dia, em letra de azulejo ---------- */
+
+.painel {
+  background: var(--reboco);
+  padding: var(--junta);
+}
+
+.friso,
+.viagem {
+  background: var(--esmalte);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(29, 67, 98, 0.08);
+}
+
+.friso {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding: 0.75rem 1rem 0.7rem;
+  margin-bottom: var(--junta);
+}
+
+.friso-casa {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--letra-titulo);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: var(--azul-liturgico);
+}
+
+.friso-casa img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.friso-dia h1 {
+  font-size: clamp(2.1rem, 9.5vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.friso-nome {
+  margin-top: 0.2rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.friso-convite {
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+.viagem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  margin-bottom: var(--junta);
+  background: var(--ouro-suave);
+}
+
+/* ---------- Parede ---------- */
+
+.parede {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--junta);
+  list-style: none;
+}
+
+.peca {
+  container-type: inline-size;
+  aspect-ratio: 1;
+  background: var(--reboco);
+}
+
+.peca--larga {
+  grid-column: span 2;
+  aspect-ratio: auto;
+}
+
+.peca--figura {
+  grid-column: span 3;
+}
+
+.azulejo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: var(--esmalte);
+  color: var(--azul-liturgico);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 160ms var(--ease-out);
+}
+
+.azulejo:active {
+  transform: scale(0.965);
+}
+
+.azulejo:focus-visible {
+  outline: 4px solid var(--azul-noite);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 7px var(--superficie);
+}
+
+.peca:not(.peca--larga, .peca--figura) .azulejo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* A figura fica com o espaço que a legenda deixar: com letra maior encolhe, nunca se sobrepõem */
+.quadro {
+  position: relative;
+  justify-self: center;
+  aspect-ratio: 5 / 4;
+  height: 100%;
+  max-width: 90%;
+}
+
+.quadro .pintura {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* O vidrado: luz de cima, aresta clara e a sombra do bordo */
+.azulejo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(128deg, rgba(255, 255, 255, 0.55) 0 14%, rgba(255, 255, 255, 0) 34% 72%, rgba(29, 67, 98, 0.07));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), inset 0 -3px 5px rgba(29, 67, 98, 0.13);
+  pointer-events: none;
+}
+
+/* Nenhum azulejo feito à mão é igual ao do lado */
+.peca:nth-child(4n + 2) .azulejo::before,
+.peca:nth-child(5n + 3) .azulejo::before,
+.peca:nth-child(7n) .azulejo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(234, 241, 247, 0.55);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.legenda {
+  position: relative;
+  z-index: 2;
+  display: block;
+  padding: 0 0.25rem 0.4rem;
+  line-height: 1.12;
+}
+
+.legenda-nome {
+  display: block;
+  font-family: var(--letra-titulo);
+  font-size: clamp(0.95rem, 15.5cqi, 1.6rem);
+}
+
+.legenda-vivo {
+  display: block;
+  font-size: clamp(0.75rem, 10cqi, 1rem);
+  text-wrap: balance;
+  color: var(--tinta-principal);
+}
+
+.peca--larga .azulejo {
+  text-align: left;
+}
+
+.peca--larga .pintura {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: none;
+  width: auto;
+  height: 100%;
+}
+
+.peca--larga .legenda {
+  position: absolute;
+  inset: 0 45% 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0 0.5rem 0.85rem;
+}
+
+.peca--larga .legenda-nome {
+  font-size: clamp(1.25rem, 10cqi, 2.4rem);
+  line-height: 1.05;
+}
+
+.peca--larga .legenda-vivo {
+  font-size: clamp(0.9375rem, 6.2cqi, 1.35rem);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+/* A figura do tempo ocupa nove peças: a pintura é uma só e as juntas passam-lhe por cima */
+.peca--figura .pintura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.peca--figura .azulejo::after {
+  border-radius: 0;
+  background:
+    linear-gradient(var(--reboco), var(--reboco)) calc((100% - var(--junta)) / 3) 0 / var(--junta) 100% no-repeat,
+    linear-gradient(var(--reboco), var(--reboco)) calc((100% - var(--junta)) * 2 / 3) 0 / var(--junta) 100% no-repeat,
+    linear-gradient(var(--reboco), var(--reboco)) 0 calc((100% - var(--junta)) / 3) / 100% var(--junta) no-repeat,
+    linear-gradient(var(--reboco), var(--reboco)) 0 calc((100% - var(--junta)) * 2 / 3) / 100% var(--junta) no-repeat,
+    linear-gradient(128deg, rgba(255, 255, 255, 0.45) 0 10%, rgba(255, 255, 255, 0) 30% 76%, rgba(29, 67, 98, 0.07));
+}
+
+/* Num ecrã estreito, «Texto maior» pede peças maiores: duas por fila, e a figura passa a quatro */
+@media (max-width: 47.49rem) {
+  html[data-texto-maior] .parede {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-texto-maior] .peca--figura {
+    grid-column: span 2;
+  }
+
+  html[data-texto-maior] .peca--larga {
+    aspect-ratio: 2;
+  }
+
+  html[data-texto-maior] .peca--figura .azulejo::after {
+    background:
+      linear-gradient(var(--reboco), var(--reboco)) 50% 0 / var(--junta) 100% no-repeat,
+      linear-gradient(var(--reboco), var(--reboco)) 0 50% / 100% var(--junta) no-repeat,
+      linear-gradient(128deg, rgba(255, 255, 255, 0.45) 0 10%, rgba(255, 255, 255, 0) 30% 76%, rgba(29, 67, 98, 0.07));
+  }
+}
+
+/* Fita de missal com a cor litúrgica do dia */
+.fita {
+  position: absolute;
+  top: 0;
+  right: 5.5%;
+  z-index: 3;
+  width: 5.4%;
+  height: 30%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18) 40%, rgba(0, 0, 0, 0.14)), var(--cor-do-dia);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 91%, 0 100%);
+}
+
+.fita[data-cor='branco'] {
+  background: linear-gradient(90deg, var(--ouro-vidrado) 0 12%, var(--lit-branco) 12% 88%, var(--ouro-vidrado) 88%);
+}
+
+/* ---------- Chamas ---------- */
+
+.chama {
+  position: absolute;
+  z-index: 2;
+  transform-origin: 50% 92%;
+  animation: tremer 2.6s ease-in-out infinite;
+}
+
+.figura .chama {
+  width: 6.4%;
+  height: auto;
+}
+
+.chama[data-lugar='advento-1'] { left: 23.1%; top: 25.6%; }
+.chama[data-lugar='advento-2'] { left: 39.1%; top: 18.6%; animation-delay: -0.7s; }
+.chama[data-lugar='advento-3'] { left: 55.1%; top: 18.6%; animation-delay: -1.5s; }
+.chama[data-lugar='advento-4'] { left: 71.1%; top: 25.6%; animation-delay: -2.1s; }
+.figura .chama[data-lugar='pascoa-1'] { left: 45.2%; top: 9.4%; width: 10.6%; }
+
+.chama--pequena {
+  left: 43.6%;
+  top: 24%;
+  width: 12.8%;
+  height: auto;
+}
+
+@keyframes tremer {
+  0%, 100% { transform: rotate(-2deg) scale(1, 1); }
+  35% { transform: rotate(1.6deg) scale(0.96, 1.05); }
+  70% { transform: rotate(-0.6deg) scale(1.03, 0.97); }
+}
+
+/* Ao abrir a página, as peças assentam na parede, uma a uma */
+.peca .azulejo {
+  animation: assentar 420ms var(--ease-out) backwards;
+}
+
+.peca:nth-child(2) .azulejo { animation-delay: 90ms; }
+.peca:nth-child(3) .azulejo { animation-delay: 140ms; }
+.peca:nth-child(4) .azulejo { animation-delay: 190ms; }
+.peca:nth-child(5) .azulejo { animation-delay: 240ms; }
+.peca:nth-child(6) .azulejo { animation-delay: 290ms; }
+.peca:nth-child(7) .azulejo { animation-delay: 340ms; }
+.peca:nth-child(8) .azulejo { animation-delay: 390ms; }
+.peca:nth-child(9) .azulejo { animation-delay: 440ms; }
+.peca:nth-child(10) .azulejo { animation-delay: 490ms; }
+.peca:nth-child(11) .azulejo { animation-delay: 540ms; }
+.peca:nth-child(12) .azulejo { animation-delay: 590ms; }
+
+@keyframes assentar {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+}
+
+/* O lugar vazio, enquanto a peça está fora da parede: argamassa com os riscos da talocha */
+.azulejo[data-fora] {
+  background: repeating-linear-gradient(96deg, rgba(75, 46, 30, 0.16) 0 2px, transparent 2px 9px), var(--reboco);
+}
+
+.azulejo[data-fora] > *,
+.azulejo[data-fora]::before,
+.azulejo[data-fora]::after {
+  visibility: hidden;
+}
+
+/* ---------- Verso ---------- */
+
+.verso {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0.75rem;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.verso[open] {
+  display: grid;
+  place-items: center;
+}
+
+.verso::backdrop {
+  background: rgba(14, 34, 54, 0.72);
+  animation: escurecer 300ms ease-out;
+}
+
+.verso[data-a-fechar]::backdrop {
+  background: transparent;
+  transition: background-color 380ms ease-in;
+}
+
+@keyframes escurecer {
+  from { background: transparent; }
+}
+
+html[data-sem-movimento] .verso::backdrop {
+  animation: none;
+  transition: none;
+}
+
+.carta {
+  position: relative;
+  width: min(100%, 27rem);
+  transform-style: preserve-3d;
+}
+
+.carta-frente,
+.carta-verso {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.carta-frente {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--esmalte);
+  transform: rotateY(180deg);
+}
+
+/* A carta tem outras proporções, mas parte da medida da peça: em percentagens, a pintura fica onde estava */
+.carta-frente img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.carta-frente[data-forma='peca'] img {
+  inset: 0 5% 28%;
+  width: 90%;
+  height: 72%;
+}
+
+/* O tardoz: barro cru com as estrias que agarram a argamassa */
+.carta-verso {
+  max-height: calc(100dvh - 1.5rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0.8rem;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, var(--barro-sulco) 0 3px, var(--barro) 3px 14px);
+}
+
+.tardoz {
+  position: relative;
+  overflow-y: auto;
+  padding: 1.4rem 1.25rem 1.25rem;
+  border-radius: 2px;
+  background: var(--esmalte);
+}
+
+.verso-fechar {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--azul-paroquial);
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.verso-fechar:hover {
+  background: var(--azul-nevoa);
+}
+
+.tardoz h2 {
+  margin-right: 2.75rem;
+  font-size: 1.75rem;
+}
+
+.tardoz h2:focus,
+.friso h1:focus,
+.sala-topo h1:focus {
+  outline: none;
+}
+
+.verso-corpo {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.verso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.verso-acoes .botao {
+  flex: 1 1 12rem;
+}
+
+.destaque {
+  font-family: var(--letra-titulo);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  color: var(--ouro-tinta);
+}
+
+.grau,
+.nota {
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+.factos {
+  display: grid;
+  border-top: 1px solid var(--junta-forte);
+}
+
+.factos > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.factos dt {
+  flex: 1 1 6.5rem;
+  color: var(--tinta-secundaria);
+}
+
+.factos dd {
+  flex: 1.7 1 9rem;
+  font-weight: 600;
+}
+
+.encontros {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.encontro {
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--ouro-vidrado);
+}
+
+.encontro-quando {
+  font-size: 0.9375rem;
+}
+
+.encontro-titulo {
+  font-weight: 600;
+  color: var(--azul-paroquial);
+}
+
+.encontro-local,
+.encontro-grupo {
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+/* ---------- Salas: dentro do azulejo ---------- */
+
+@media screen {
+  .sala:not([data-aberta]),
+  .painel[data-fechado] {
+    display: none;
+  }
+}
+
+.sala {
+  min-height: 80vh;
+  background: var(--esmalte);
+}
+
+.sala-topo {
+  background: var(--azul-paroquial);
+  border-bottom: var(--junta) solid var(--reboco);
+}
+
+.sala-topo-linha {
+  padding-block: 0.75rem 1.5rem;
+}
+
+.sala-topo h1 {
+  margin-top: 0.9rem;
+  font-size: clamp(2rem, 8vw, 3.25rem);
+  color: var(--superficie);
+}
+
+.voltar {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--esmalte);
+  color: var(--azul-paroquial);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voltar:hover {
+  background: var(--ouro-claro);
+}
+
+.sala-topo :focus-visible,
+.sala--noite :focus-visible {
+  outline-color: var(--ouro-claro);
+}
+
+.sala-corpo {
+  display: grid;
+  gap: 2rem;
+  padding-block: 1.75rem 3.5rem;
+}
+
+.sala-corpo > * {
+  min-width: 0;
+}
+
+.sala-corpo h2 {
+  font-size: 1.6rem;
+}
+
+.sala-corpo h3 {
+  font-size: 1.3rem;
+}
+
+.sala-intro {
+  max-width: 40rem;
+  font-size: 1.125rem;
+}
+
+/* Roda do ano */
+.roda-zona {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.roda {
+  position: relative;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+.roda svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.semana {
+  fill: var(--cor-do-dia);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0.72;
+  transition: opacity 160ms;
+}
+
+.semana[data-cor='branco'] {
+  stroke: var(--ouro-vidrado);
+  stroke-width: 0.7;
+  opacity: 1;
+}
+
+.semana[data-atual] {
+  opacity: 1;
+  stroke: var(--azul-noite);
+  stroke-width: 2.6;
+}
+
+.roda-centro {
+  position: absolute;
+  inset: 16%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.roda-centro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.roda-lado {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.roda-rotulo {
+  font-weight: 600;
+}
+
+#roda-dia {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  accent-color: var(--azul-paroquial);
+  cursor: grab;
+}
+
+.roda-festas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr));
+  gap: var(--junta);
+  padding: var(--junta);
+  background: var(--reboco);
+}
+
+.peca-festa {
+  min-height: 48px;
+  padding: 0.4rem 0.3rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--esmalte);
+  color: var(--azul-liturgico);
+  font: inherit;
+  font-family: var(--letra-titulo);
+  cursor: pointer;
+}
+
+.peca-festa:hover {
+  background: var(--azul-nevoa);
+}
+
+.peca-festa[aria-pressed='true'] {
+  background: var(--azul-paroquial);
+  color: var(--superficie);
+}
+
+.roda-detalhe {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 0.5rem;
+}
+
+.roda-detalhe .factos {
+  width: 100%;
+}
+
+.roda-nome,
+.dia-detalhe-nome,
+.leituras-dia {
+  font-size: 1.125rem;
+  color: var(--tinta-secundaria);
+}
+
+/* Leituras */
+.passo-dia {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.leituras {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+}
+
+.leituras .factos {
+  font-size: 1.125rem;
+}
+
+.leituras-resumo {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.leituras-pergunta {
+  padding: 1rem 1.1rem;
+  border-left: 5px solid var(--ouro-vidrado);
+  background: var(--ouro-suave);
+  font-family: var(--letra-titulo);
+  font-size: 1.45rem;
+  line-height: 1.35;
+  color: var(--ouro-tinta);
+}
+
+/* Vela */
+.sala--noite,
+.sala--noite .sala-topo {
+  background: var(--azul-noite);
+  color: var(--superficie);
+}
+
+.sala--noite {
+  overflow-x: clip;
+}
+
+.sala--noite .sala-topo {
+  border-bottom-color: transparent;
+}
+
+.sala--noite h2 {
+  color: var(--ouro-claro);
+}
+
+.capela-vela {
+  justify-items: center;
+  text-align: center;
+  padding-top: 0;
+}
+
+.intencoes legend {
+  margin-inline: auto;
+  padding-bottom: 0.75rem;
+  font-size: 1.125rem;
+}
+
+.intencoes-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.intencao {
+  position: relative;
+  display: inline-flex;
+}
+
+.intencao input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.intencao span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 3px;
+}
+
+.intencao input:checked + span {
+  border-color: var(--ouro-claro);
+  background: var(--ouro-claro);
+  color: var(--azul-noite);
+  font-weight: 600;
+}
+
+.intencao input:focus-visible + span {
+  outline: 3px solid var(--superficie);
+  outline-offset: 3px;
+}
+
+.vela-grande {
+  scroll-margin-top: 1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--superficie);
+  font: inherit;
+  cursor: pointer;
+}
+
+.vela-palco {
+  position: relative;
+  display: block;
+  width: min(66vw, 17rem);
+}
+
+.vela-palco::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 27%;
+  width: 190%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(232, 198, 128, 0.42), rgba(232, 198, 128, 0.12) 45%, transparent);
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+  transition: opacity 900ms ease-out, transform 1200ms var(--ease-out);
+  pointer-events: none;
+}
+
+.chama--grande {
+  left: 39.5%;
+  top: 15%;
+  width: 21%;
+  height: auto;
+  scale: 0;
+  transition: scale 700ms var(--ease-out);
+}
+
+.sala--noite[data-acesa] .chama--grande {
+  scale: 1;
+}
+
+.sala--noite[data-acesa] .vela-palco::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.vela-rotulo {
+  min-height: 1.6em;
+  font-family: var(--letra-titulo);
+  font-size: 1.35rem;
+}
+
+.vela-oracao p {
+  margin-top: 0.75rem;
+  font-family: var(--letra-titulo);
+  font-size: 1.3rem;
+  line-height: 1.7;
+}
+
+.vela-nota {
+  max-width: 30rem;
+}
+
+/* Calendário: também ele uma parede de azulejos */
+.calendario {
+  gap: 1.5rem;
+  padding-top: 1rem;
+}
+
+.calendario-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.9rem;
+}
+
+.calendario-topo .botao {
+  flex: 1 1 7rem;
+  max-width: 11rem;
+  padding-inline: 0.5rem;
+}
+
+.calendario-topo h2 {
+  order: -1;
+  flex: 1 0 100%;
+  text-align: center;
+}
+
+.calendario-topo h2::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario-legenda {
+  padding: 0.75rem 0.9rem 0;
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+.mes {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  background: var(--reboco);
+}
+
+.mes th {
+  padding: 0.45rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--tinta-principal);
+}
+
+.mes td {
+  padding: 0;
+}
+
+.casa {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 0 0.4rem;
+  border: 0;
+  border-top: 7px solid var(--cor-do-dia);
+  border-radius: 2px;
+  background: var(--esmalte);
+  color: var(--tinta-principal);
+  font-family: var(--letra-titulo);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.casa[data-cor='branco'] {
+  border-top-color: var(--ouro-claro);
+}
+
+.casa:hover {
+  background: var(--azul-nevoa);
+}
+
+.casa[data-grande] {
+  background: var(--ouro-suave);
+  color: var(--ouro-tinta);
+}
+
+.casa[data-hoje] {
+  box-shadow: inset 0 0 0 2px var(--azul-paroquial);
+}
+
+.casa[aria-pressed='true'] {
+  background: var(--azul-paroquial);
+  color: var(--superficie);
+}
+
+.casa[data-encontros]::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ouro-vidrado);
+  transform: translateX(-50%);
+}
+
+.casa:focus-visible {
+  outline-offset: -3px;
+}
+
+.dia-detalhe {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding-inline: 1rem;
+}
+
+/* Notícias, ajuda e encontros */
+.noticias,
+.ajudas,
+.encontros--grelha {
+  display: grid;
+  gap: 1.25rem 2rem;
+  list-style: none;
+}
+
+.noticia {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+.noticia-data {
+  font-size: 0.9375rem;
+  color: var(--tinta-secundaria);
+}
+
+.noticia h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.45rem;
+}
+
+.donativo {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border-radius: 3px;
+  background: var(--azul-nevoa);
+}
+
+.donativo-numero {
+  font-family: var(--letra-titulo);
+  font-size: clamp(2.1rem, 10vw, 3.2rem);
+  line-height: 1.1;
+  color: var(--azul-paroquial);
+}
+
+.ajuda {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+#encontros {
+  display: grid;
+  gap: 1rem;
+}
+
+.rodape-painel {
+  border-top: var(--junta) solid var(--reboco);
+  background: var(--madeira-altar);
+  color: var(--superficie);
+  padding-block: 2rem;
+  --site-tinta: var(--superficie);
+  --site-tinta-suave: #F1E7D6;
+  --site-destaque: var(--ouro-claro);
+  --site-destaque-hover: var(--superficie);
+  --site-borda: rgba(255, 255, 255, 0.24);
+  --site-borda-forte: rgba(232, 198, 128, 0.45);
+}
+
+.rodape-painel .rodape-barra-demo .botao {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: var(--superficie);
+}
+
+.rodape-painel .rodape-barra-demo .botao:hover {
+  border-color: var(--ouro-claro);
+  background: var(--ouro-claro);
+  color: var(--azul-noite);
+}
+
+.rodape-painel :where(h2, h3, h4) {
+  color: var(--ouro-claro);
+}
+
+.rodape-painel :focus-visible {
+  outline-color: var(--ouro-claro);
+}
+
+.rodape-painel-nota {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Ecrãs mais largos ---------- */
+
+@media (min-width: 47.5rem) {
+  .friso {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 0.9rem 1.5rem;
+  }
+
+  .friso-casa {
+    max-width: 15rem;
+    font-size: 1.0625rem;
+  }
+
+  .friso-casa img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .friso-dia {
+    padding-left: 2rem;
+    border-left: 1px solid var(--junta-forte);
+  }
+
+  .friso-dia h1 {
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+  }
+
+  .friso-convite {
+    grid-column: 2;
+    padding-left: 2rem;
+  }
+
+  .parede {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .peca--figura {
+    grid-row: span 3;
+  }
+
+  .carta {
+    width: min(100%, 31rem);
+  }
+
+  .tardoz {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+
+  .roda-zona {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .calendario {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    width: min(100%, 80rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .calendario-topo h2 {
+    order: 0;
+    flex: 1;
+  }
+
+  .casa {
+    min-height: 76px;
+  }
+
+  .vela-grande {
+    scroll-margin-top: 5rem;
+  }
+
+  .noticias,
+  .ajudas,
+  .encontros--grelha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Num tablet, «Texto maior» tira uma coluna para as peças crescerem */
+@media (min-width: 47.5rem) and (max-width: 63.99rem) {
+  html[data-texto-maior] .parede {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  html[data-texto-maior] .peca--larga:last-child {
+    grid-column: span 5;
+  }
+}
+
+@media (min-width: 64rem) {
+  .friso {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .friso-convite {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 85rem) {
+  .painel {
+    padding-inline: calc((100% - 84rem) / 2);
+  }
+}
+
+/* ---------- Papel ---------- */
+
+@media print {
+  .painel,
+  .verso,
+  .voltar,
+  .roda-zona,
+  .roda-lado,
+  .capela-vela > :not(.vela-oracao),
+  .calendario-mes,
+  .intencoes,
+  #sala-ano,
+  #sala-vela,
+  #sala-ajudar button {
+    display: none !important;
+  }
+
+  html[data-imprimir='horarios'] .sala-corpo > :not([data-bloco='horarios']),
+  html[data-imprimir='boletim'] .sala-corpo > :not([data-bloco='boletim']) {
+    display: none !important;
+  }
+
+  .sala {
+    min-height: 0;
+  }
+
+  .sala-topo {
+    border: 0;
+  }
+}

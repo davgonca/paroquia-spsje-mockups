@@ -1,4 +1,4 @@
-/* Textos dos horários em português, iguais no índice e nas 4 propostas.
+/* Textos dos horários em português, iguais no índice e nas 5 propostas.
    Funções puras: recebem o estado do motor e devolvem texto, sem tocar na página. */
 import { missasDoDia, proximoDia, somarDias } from './motor-paroquia.js';
 import { CAPELA } from './paroquia-data.js';

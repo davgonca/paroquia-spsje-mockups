@@ -25,7 +25,8 @@ const PROPOSTAS_ORIGEM = {
   'luz-e-presenca': { nome: 'Luz e Presença', href: '../propostas/luz-e-presenca/index.html' },
   'casa-comum': { nome: 'Casa Comum', href: '../propostas/casa-comum/index.html' },
   'caminho-e-comunidade': { nome: 'Caminho e Comunidade', href: '../propostas/caminho-e-comunidade/index.html' },
-  'traco-paroquial': { nome: 'Traço Paroquial', href: '../propostas/traco-paroquial/index.html' }
+  'traco-paroquial': { nome: 'Traço Paroquial', href: '../propostas/traco-paroquial/index.html' },
+  'painel-de-azulejos': { nome: 'Painel de Azulejos', href: '../propostas/painel-de-azulejos/index.html' }
 };
 
 function lerPropostaDeOrigem() {

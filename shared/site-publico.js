@@ -1,4 +1,4 @@
-/* Controlador interativo partilhado pelas 4 propostas do site público.
+/* Controlador interativo partilhado pelas 5 propostas do site público.
    Consome exclusivamente shared/paroquia-data.js, shared/motor-paroquia.js e shared/transporte.js.
    Construção segura de DOM: só createElement e textContent (nunca HTML a partir de texto, nem estilos inline). */
 import * as motor from './motor-paroquia.js';
@@ -143,9 +143,9 @@ const ATRIBUTOS_DIRETOS = new Set([
 ]);
 
 /* Deixa de fora as partes opcionais que não se aplicam (condição && h(…)) */
-const comConteudo = (filhos) => filhos.flat().filter((f) => f !== null && f !== undefined && f !== false);
+const comConteudo = (filhos) => filhos.flat(Infinity).filter((f) => f !== null && f !== undefined && f !== false);
 
-function h(tag, props = {}, ...filhos) {
+export function h(tag, props = {}, ...filhos) {
   const el = document.createElement(tag);
   Object.entries(props).forEach(([nome, valor]) => {
     if (valor === false || valor === undefined || valor === null) return;
@@ -164,7 +164,7 @@ function h(tag, props = {}, ...filhos) {
 }
 
 /* Troca o conteúdo de um elemento. O replaceChildren nativo escreveria «false» na página. */
-function preencher(el, ...filhos) {
+export function preencher(el, ...filhos) {
   el.replaceChildren(...comConteudo(filhos));
 }
 
@@ -2041,7 +2041,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
           h('div', { className: 'rodape-barra-demo' },
             h('div', { className: 'acoes' },
               h('a', { href: urlCartorio(propostaId), className: 'botao botao--pequeno' }, 'Abrir Painel do Cartório'),
-              h('a', { href: '../../index.html', className: 'botao botao--pequeno' }, 'Ver as 4 propostas')),
+              h('a', { href: '../../index.html', className: 'botao botao--pequeno' }, 'Ver as 5 propostas')),
             h('p', { className: 'dica' },
               `Maquete de demonstração${propostaNome ? ` — ${propostaNome}` : ''}. Dados de exemplo, sem envio real de emails nem recolha de dados pessoais.`)))
       );

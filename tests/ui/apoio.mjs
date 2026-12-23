@@ -12,7 +12,7 @@ import { RAIZ } from '../apoio-paginas.js';
 /* Terça-feira, 22 de dezembro de 2026, 15h00 em Lisboa */
 export const AGORA = '2026-12-22T15:00:00Z';
 
-const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 const servidor = createServer(async (pedido, resposta) => {
   const caminho = decodeURIComponent(new URL(pedido.url, 'http://local').pathname);
@@ -32,6 +32,14 @@ after(async () => {
 });
 
 export const BASE = process.env.UI_URL ?? `http://127.0.0.1:${servidor.address().port}/`;
+
+/* Na proposta 5 cada parte vive numa sala fechada: abre a que tem o elemento. Nas outras páginas não faz nada */
+export const abrirSalaDe = async (pagina, seletor) => {
+  const sala = await pagina.evaluate((s) => document.querySelector(s)?.closest('.sala')?.id, seletor);
+  if (!sala) return;
+  await pagina.evaluate((id) => { window.location.hash = id; }, sala);
+  await pagina.locator(`#${sala} h1`).waitFor();
+};
 
 /* Abre a página e, no fim, exige que não tenha havido erros nem pedidos para fora */
 export async function comPagina({ caminho = '', largura = 1280, altura = 844, agora = AGORA, preparar, ...contexto }, usar) {

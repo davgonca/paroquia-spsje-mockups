@@ -19,11 +19,14 @@
   - `shared/conforto.js` — conforto visual em **todas** as páginas: chave `paroquia_spsje_conforto`, atributos `data-texto-maior` e `data-sem-movimento` em `<html>`, **IDs de botões padronizados `#btn-texto` (com `aria-pressed`) e `#btn-movimento` (WCAG 2.2.2, sem `aria-pressed`)**, e sincronização entre separadores via evento `storage`.
   - `shared/paroquia-data.js` — fonte única de dados oficiais da paróquia (contactos, horários do cartaz, guia dos 6 Sacramentos + nota vocacional sobre a Ordem, movimentos confirmados e exemplos, áreas pastorais, arquivo do boletim e `ROTAS_REENCAMINHAMENTO`).
   - `shared/motor-paroquia.js` — motor puro e imutável de horários (`proximaMissa`, `estadoCartorio`, `missasDoDia`, `missasDisponiveis`, `horarioDoDia`), pedidos e Sacramentos, validação RGPD art. 9.º, reencaminhamento para email (`reencaminharPedido` nos modos `resumo_estruturado` e `aviso_minimo`), conteúdos CMS e migração transparente `versao: 1 → 2` sobre a chave `paroquia_spsje_demo_v1` com fuso fixo `Europe/Lisbon`.
-  - `shared/horarios-texto.js` — textos dos horários em português (próxima Missa, Capela no próximo domingo, semana agrupada como no cartaz), usados pelo índice e pelas 4 propostas.
+  - `shared/horarios-texto.js` — textos dos horários em português (próxima Missa, Capela no próximo domingo, semana agrupada como no cartaz), usados pelo índice e pelas 5 propostas.
+  - `shared/calendario-liturgico.js` (com `shared/santos.js`) — tempo, cor, ciclo, festas móveis e santos de cada dia: nunca calcular datas litúrgicas noutro sítio.
+  - `shared/leituras.js` — referências das leituras, resumos por palavras próprias e ligação aos textos oficiais (**nunca copiar** os textos do Lecionário, que têm direitos de autor).
+  - `shared/vida-paroquial.js` — símbolos, orações, notícias, encontros e formas de ajudar; tudo o que não estiver confirmado leva `(Exemplo)`.
   - `shared/transporte.js` — adaptador de despacho e reencaminhamento (`criarTransporte`: modo `demo` em `localStorage` com *honeypot* e histórico de emails simulados + contrato HTTP `producao` sem segredos no navegador).
-  - `shared/site-publico.js` — controlador reutilizável das 4 propostas (`iniciarSitePublico`), hidratando blocos `data-bloco="..."` com DOM seguro (sem `innerHTML`) e sincronização ao vivo com `cartorio/` (`?de=<propostaId>#pedido=<ID>`) e `index.html`.
-  - `shared/site-base.css` — estilos base comuns às 4 propostas (barra de pré-visualização, acessibilidade, guia de Sacramentos, formulários, cartão de pré-visualização de email reencaminhado, movimentos, boletim, acolhimento e rodapé comum).
-  - `shared/print-publico.css` — folha de impressão limpa para horários, Boletim Pastoral e contactos nas 4 propostas (a par de `cartorio/print.css` para a Folha de Intenções).
+  - `shared/site-publico.js` — controlador reutilizável das 5 propostas (`iniciarSitePublico`), hidratando blocos `data-bloco="..."` com DOM seguro (sem `innerHTML`) e sincronização ao vivo com `cartorio/` (`?de=<propostaId>#pedido=<ID>`) e `index.html`.
+  - `shared/site-base.css` — estilos base comuns às 5 propostas (barra de pré-visualização, acessibilidade, guia de Sacramentos, formulários, cartão de pré-visualização de email reencaminhado, movimentos, boletim, acolhimento e rodapé comum).
+  - `shared/print-publico.css` — folha de impressão limpa para horários, Boletim Pastoral e contactos nas 5 propostas (a par de `cartorio/print.css` para a Folha de Intenções).
 
 ## Regras Inegociáveis do Projeto
 1. **Privacidade e RGPD (repositório público):**

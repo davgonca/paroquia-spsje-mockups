@@ -2366,3 +2366,107 @@ html[data-sem-movimento] ::view-transition-new(*) {
     color: #000000;
   }
 }
+
+/* ---------- Proposta 5: uma parede de azulejos em miniatura ---------- */
+@media (min-width: 960px) {
+  .proposal-card--larga {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.thumb--p5,
+.p5-wrap {
+  background: var(--reboco);
+}
+
+.thumb--p5 {
+  min-height: 0;
+  gap: 4px;
+  padding: 4px;
+  justify-content: flex-start;
+}
+
+.thumb-p5-friso,
+.p5-friso,
+.mini-azulejo {
+  background: var(--esmalte);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 -3px 5px rgba(29, 67, 98, 0.12);
+}
+
+.thumb-p5-friso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.thumb-p5-friso strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--azul-paroquial);
+}
+
+.mini-parede {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mini-azulejo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.mini-azulejo img {
+  display: block;
+  width: 88%;
+  height: auto;
+}
+
+.mini-azulejo--figura {
+  grid-area: span 2 / span 2;
+}
+
+.mini-azulejo--figura img {
+  width: 100%;
+}
+
+.p5-friso {
+  margin: 4px;
+  padding: 1.25rem 1.5rem;
+}
+
+.p5-friso h2 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--azul-paroquial);
+}
+
+.p5-wrap .mini-parede {
+  margin-inline: 4px;
+}
+
+.p5-lista {
+  display: grid;
+  gap: 0.9rem;
+  margin: 4px;
+  padding: 1.5rem;
+  list-style: none;
+  background: var(--esmalte);
+}
+
+@media (min-width: 768px) {
+  .viewport-frame[data-viewport="desktop"] .p5-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}

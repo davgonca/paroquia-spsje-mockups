@@ -1,4 +1,4 @@
-/* Estilos base partilhados pelas 4 propostas públicas (consome shared/tokens.css; WCAG 2.1 AA/AAA, zero dependências) */
+/* Estilos base partilhados pelas 5 propostas públicas (consome shared/tokens.css; WCAG 2.1 AA/AAA, zero dependências) */
 :root {
   --site-fundo: var(--esmalte);
   --site-superficie: var(--superficie);
