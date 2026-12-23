@@ -4,9 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Esboço de 4 propostas visuais para o futuro site permanente da Paróquia de São Pedro e São João do Estoril.">
-  <title>Esboço Visual — Paróquia de São Pedro e São João do Estoril</title>
+  <meta name="description" content="Portal das 4 propostas visuais e maquetes navegáveis para o futuro site permanente da Paróquia de São Pedro e São João do Estoril.">
+  <title>4 Propostas — Paróquia de São Pedro e São João do Estoril</title>
+  <link rel="icon" href="img/logo-paroquia.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shared/tokens.css">
   <link rel="stylesheet" href="esboco/esboco.css">
+  <script type="module" src="shared/conforto.js"></script>
+  <script type="module" src="esboco/esboco.js"></script>
 </head>
 <body>
   <a href="#area-principal" class="skip-link visually-hidden">Saltar para as propostas</a>
@@ -17,7 +21,7 @@
         <div class="studio-brand">
           <img src="img/logo-paroquia.svg" alt="Logótipo da Paróquia de São Pedro e São João do Estoril" class="studio-logo" width="40" height="40">
           <div>
-            <p class="studio-eyebrow">Esboço para escolha em conjunto</p>
+            <p class="studio-eyebrow">Piloto interativo para escolha em conjunto</p>
             <h1 id="studio-heading" tabindex="-1" class="studio-title">Paróquia de S. Pedro e S. João do Estoril — 4 Propostas</h1>
           </div>
         </div>
@@ -27,18 +31,19 @@
             <button type="button" class="vp-btn" data-set-vp="desktop" aria-pressed="true">Computador</button>
             <button type="button" class="vp-btn" data-set-vp="mobile" aria-pressed="false">Telemóvel</button>
           </div>
-          <button type="button" id="btn-text-scale" class="ctrl-btn" aria-pressed="false">Texto maior (A+)</button>
-          <button type="button" id="btn-motion-toggle" class="ctrl-btn">Pausar movimento</button>
+          <button type="button" id="btn-texto" class="ctrl-btn" aria-pressed="false">Texto maior (A+)</button>
+          <button type="button" id="btn-movimento" class="ctrl-btn">Pausar movimento</button>
         </div>
       </div>
 
-      <nav class="studio-nav" aria-label="Propostas visuais">
-        <div role="tablist" aria-label="Escolher proposta visual" class="tablist">
+      <nav class="studio-nav" aria-label="Propostas visuais e informação">
+        <div role="tablist" aria-label="Escolher vista" class="tablist">
           <button type="button" role="tab" id="tab-comparar" class="tab-btn" aria-selected="true" tabindex="0" data-target="panel-comparar">Comparar as 4</button>
           <button type="button" role="tab" id="tab-p1" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p1">1. Luz e Presença</button>
           <button type="button" role="tab" id="tab-p2" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p2">2. Casa Comum</button>
           <button type="button" role="tab" id="tab-p3" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p3">3. Caminho e Comunidade</button>
           <button type="button" role="tab" id="tab-p4" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-p4">4. Traço Paroquial</button>
+          <button type="button" role="tab" id="tab-alojamento" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-alojamento">Alojamento e Email</button>
           <button type="button" role="tab" id="tab-opiniao" class="tab-btn" aria-selected="false" tabindex="-1" data-target="panel-opiniao">Dar opinião</button>
         </div>
       </nav>
@@ -49,10 +54,20 @@
 
   <main id="area-principal" class="studio-shell studio-main">
 
+    <aside id="aviso-paroquial" class="aviso-paroquial" aria-label="Aviso da paróquia" hidden>
+      <span class="aviso-paroquial-etiqueta">Aviso da paróquia</span>
+      <p id="aviso-paroquial-texto"></p>
+    </aside>
+
     <div class="aviso-esboco" role="note">
-      <p><strong>Isto é um esboço para vermos e comentarmos juntos.</strong> Os menus e botões dentro das propostas ainda não funcionam, e nenhum pedido é enviado ao Cartório. Só o telefone, os emails e o mapa já funcionam, e são os verdadeiros.</p>
-      <p>As imagens são ilustrativas, não são fotografias da igreja. Os horários de hoje seguem o cartaz e não contam com feriados, como o Natal.</p>
+      <p><strong>Isto é um piloto para vermos e comentarmos juntos.</strong> Cada proposta tem uma pré-visualização rápida aqui e uma <strong>maquete completa navegável</strong> ligada ao Painel do Cartório, com dados inventados e sem envio real de emails. O telefone, os emails institucionais e o mapa são os verdadeiros.</p>
+      <p>As imagens de azulejos são ilustrativas, não são fotografias da igreja. Os horários apresentados seguem o motor oficial da paróquia e atualizam automaticamente com qualquer alteração feita no Painel do Cartório (incluindo horários especiais).</p>
     </div>
+
+    <section id="especiais-destaque" class="especiais-destaque" aria-labelledby="especiais-destaque-titulo" hidden>
+      <p id="especiais-destaque-titulo" class="kicker-ouro">Horários especiais nos próximos 15 dias</p>
+      <ul id="especiais-lista" class="especiais-lista"></ul>
+    </section>
 
     <!-- ==================== PAINEL 0: COMPARAR AS 4 ==================== -->
     <div id="panel-comparar" role="tabpanel" aria-labelledby="tab-comparar">
@@ -80,12 +95,12 @@
             <div class="thumb-scrim" aria-hidden="true"></div>
             <div class="thumb-layer thumb-top-row">
               <strong>Paróquia S. Pedro e S. João</strong>
-              <span class="thumb-pill-light">Missa hoje · 19h00</span>
+              <span class="thumb-pill-light">Missa · <span data-hoje="missa">Hoje às 19h00</span></span>
             </div>
             <div class="thumb-layer">
               <p class="thumb-kicker-gold">Luz e Azulejo</p>
               <h3 class="serif-title thumb-headline">Uma casa de luz e encontro junto ao mar</h3>
-              <p class="thumb-copy-light">Horários de Missas, Lausperene, movimentos e Cartório num ritmo calmo e contemplativo.</p>
+              <p class="thumb-copy-light">Horários de Missas, Lausperene, Sacramentos, movimentos e Cartório num ritmo calmo e contemplativo.</p>
             </div>
             <div class="thumb-layer thumb-actions">
               <span class="badge-solid-light">Ver Celebrações</span>
@@ -101,7 +116,10 @@
               </div>
               <p>Alterna zonas em azul profundo, com os azulejos em fundo, e zonas claras de leitura fácil. Convida à calma e tem movimento suave, que se pode parar a qualquer momento.</p>
             </div>
-            <button type="button" class="btn-open-proposal" data-open-tab="tab-p1">Explorar «Luz e Presença» →</button>
+            <div class="proposal-actions">
+              <a href="propostas/luz-e-presenca/index.html" class="btn-open-proposal">Abrir maquete completa<span class="visually-hidden"> — 1. Luz e Presença</span> →</a>
+              <button type="button" class="btn-secondary-proposal" data-open-tab="tab-p1">Pré-visualização rápida<span class="visually-hidden"> — 1. Luz e Presença</span></button>
+            </div>
           </div>
         </article>
 
@@ -110,7 +128,7 @@
           <div class="parish-canvas thumb thumb--p2">
             <div class="thumb-top-row thumb-divider-bottom">
               <strong>S. Pedro e S. João do Estoril</strong>
-              <span>Missas · Cartório · Boletim</span>
+              <span>Missas · Sacramentos · Cartório</span>
             </div>
             <div class="thumb-p2-grid">
               <div>
@@ -122,13 +140,13 @@
               </div>
               <div class="thumb-today-box">
                 <span class="kicker-ouro">Hoje na Igreja</span>
-                <strong>Missa às 19h00</strong>
+                <strong data-hoje="missa">Hoje às 19h00</strong>
                 <span>Lausperene · <span data-hoje="lausperene">todos os dias</span></span>
-                <span>Cartório 2.ª a 6.ª · 10h–12h / 16h–18h</span>
+                <span>Cartório · <span data-hoje="cartorio">2.ª a 6.ª, 10h00–12h00 e 16h00–18h00</span></span>
               </div>
             </div>
             <div class="thumb-top-row thumb-divider-top">
-              <span>Capela do Livramento · Dom 10h30 (quinzenal)</span>
+              <span>Capela do Livramento · <span data-hoje="capela">Dom 10h30 (15 em 15 dias)</span></span>
               <strong>21 466 1819</strong>
             </div>
           </div>
@@ -140,7 +158,10 @@
               </div>
               <p>Fundo claro, letra grande e o quadro «Hoje na Paróquia» logo no início. Pensada para que todos, em especial os mais velhos, encontrem depressa as Missas e o Cartório.</p>
             </div>
-            <button type="button" class="btn-open-proposal" data-open-tab="tab-p2">Explorar «Casa Comum» →</button>
+            <div class="proposal-actions">
+              <a href="propostas/casa-comum/index.html" class="btn-open-proposal">Abrir maquete completa<span class="visually-hidden"> — 2. Casa Comum</span> →</a>
+              <button type="button" class="btn-secondary-proposal" data-open-tab="tab-p2">Pré-visualização rápida<span class="visually-hidden"> — 2. Casa Comum</span></button>
+            </div>
           </div>
         </article>
 
@@ -178,7 +199,10 @@
               </div>
               <p>Começa com quatro caminhos simples e dá destaque aos movimentos da paróquia e aos pedidos ao Cartório. Pensada para famílias novas e jovens.</p>
             </div>
-            <button type="button" class="btn-open-proposal" data-open-tab="tab-p3">Explorar «Caminho e Comunidade» →</button>
+            <div class="proposal-actions">
+              <a href="propostas/caminho-e-comunidade/index.html" class="btn-open-proposal">Abrir maquete completa<span class="visually-hidden"> — 3. Caminho e Comunidade</span> →</a>
+              <button type="button" class="btn-secondary-proposal" data-open-tab="tab-p3">Pré-visualização rápida<span class="visually-hidden"> — 3. Caminho e Comunidade</span></button>
+            </div>
           </div>
         </article>
 
@@ -195,9 +219,9 @@
                 <p>Linhas simples, inspiradas no traço da igreja e na grelha dos azulejos.</p>
               </div>
               <div class="thumb-p4-list">
-                <div><span class="kicker-ouro">Domingo</span><br><strong>10h · 11h30 · 19h</strong></div>
-                <div><span class="kicker-ouro">Livramento</span><br><strong>10h30 (15 em 15 dias)</strong></div>
-                <div><span class="kicker-ouro">Cartório</span><br><strong>10h–12h / 16h–18h</strong></div>
+                <div><span class="kicker-ouro">Próxima Missa</span><br><strong data-hoje="missa">Hoje às 19h00</strong></div>
+                <div><span class="kicker-ouro">Livramento</span><br><strong data-hoje="capela">Dom 10h30 (15 em 15 dias)</strong></div>
+                <div><span class="kicker-ouro">Cartório</span><br><strong data-hoje="cartorio">10h00–12h00 e 16h00–18h00</strong></div>
               </div>
             </div>
             <div class="thumb-top-row thumb-divider-top">
@@ -213,12 +237,15 @@
               </div>
               <p>Inspirada nas linhas do logótipo e na grelha dos azulejos. Letra clássica, muito espaço em branco e destaque para os horários e o Boletim Pastoral.</p>
             </div>
-            <button type="button" class="btn-open-proposal" data-open-tab="tab-p4">Explorar «Traço Paroquial» →</button>
+            <div class="proposal-actions">
+              <a href="propostas/traco-paroquial/index.html" class="btn-open-proposal">Abrir maquete completa<span class="visually-hidden"> — 4. Traço Paroquial</span> →</a>
+              <button type="button" class="btn-secondary-proposal" data-open-tab="tab-p4">Pré-visualização rápida<span class="visually-hidden"> — 4. Traço Paroquial</span></button>
+            </div>
           </div>
         </article>
       </div>
       <div class="cta-opiniao">
-        <p><strong>E do lado do Cartório?</strong> Experimente o painel onde a equipa trata os pedidos. É igual para as quatro propostas e já funciona, com dados inventados.</p>
+        <p><strong>E do lado do Cartório?</strong> Experimente o painel onde a equipa trata os pedidos, publica avisos e altera horários — tudo o que mudar lá atualiza esta página e as quatro maquetes ao vivo, com dados inventados.</p>
         <a href="cartorio/index.html" class="btn-open-proposal">Experimentar o Painel do Cartório →</a>
       </div>
     </div>
@@ -227,7 +254,10 @@
     <div id="panel-p1" role="tabpanel" aria-labelledby="tab-p1" hidden>
       <div class="preview-bar">
         <span><strong>Proposta 1 — Luz e Presença:</strong> envolvente e contemplativa, com os azulejos em fundo.</span>
-        <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        <div class="preview-bar-actions">
+          <a href="propostas/luz-e-presenca/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 1. Luz e Presença</span> →</a>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
         <div class="parish-canvas">
@@ -269,7 +299,7 @@
                 <p class="brand-sub-light">Igreja Paroquial · Praceta Pe. João Soares Cabeçadas, 60</p>
                 <div class="p1-next-meta">
                   <p><strong>Lausperene hoje:</strong> <span data-hoje="lausperene">todos os dias</span></p>
-                  <p><strong>Cartório:</strong> 2.ª–6.ª, 10h–12h e 16h–18h</p>
+                  <p><strong>Cartório:</strong> <span data-hoje="cartorio">2.ª–6.ª, 10h00–12h00 e 16h00–18h00</span></p>
                 </div>
               </aside>
             </div>
@@ -295,7 +325,7 @@
                     <li><strong>2.ªf:</strong> 10h–13h e 17h–18h45</li>
                     <li><strong>3.ª a 5.ªf:</strong> 10h40–18h45</li>
                     <li><strong>6.ªf, Sáb e Dom:</strong> 17h–18h45</li>
-                    <li class="note-ouro">Capela do Livramento: Dom 10h30 (15 em 15 dias)</li>
+                    <li class="note-ouro">Capela do Livramento: <span data-hoje="capela">Dom 10h30 (15 em 15 dias)</span></li>
                   </ul>
                 </div>
               </div>
@@ -331,13 +361,16 @@
     <div id="panel-p2" role="tabpanel" aria-labelledby="tab-p2" hidden>
       <div class="preview-bar">
         <span><strong>Proposta 2 — Casa Comum:</strong> luminosa, com letra grande e «Hoje na Paróquia» logo no início.</span>
-        <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        <div class="preview-bar-actions">
+          <a href="propostas/casa-comum/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 2. Casa Comum</span> →</a>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
         <div class="parish-canvas p2-wrap">
           <div class="p2-ribbon">
             <span>Praceta Pe. João Soares Cabeçadas, 60 · Estoril · Tel. 21 466 1819</span>
-            <span>Cartório: 2.ª a 6.ª, 10h–12h e 16h–18h</span>
+            <span>Cartório: <span data-hoje="cartorio">2.ª a 6.ª, 10h00–12h00 e 16h00–18h00</span></span>
           </div>
           <div class="p2-header">
             <div class="brand-inline">
@@ -379,8 +412,8 @@
                 <p class="brand-sub-dark">Domingos: 10h00 · 11h30 · 19h00</p>
               </div>
               <div class="p2-board-row"><strong>Lausperene</strong><span data-hoje="lausperene">Todos os dias</span></div>
-              <div class="p2-board-row"><strong>Capela do Livramento</strong><span>Dom 10h30 (quinzenal)</span></div>
-              <div class="p2-board-row"><strong>Cartório Paroquial</strong><span>2.ª a 6.ª, 10h–12h · 16h–18h</span></div>
+              <div class="p2-board-row"><strong>Capela do Livramento</strong><span data-hoje="capela">Dom 10h30 (15 em 15 dias)</span></div>
+              <div class="p2-board-row"><strong>Cartório Paroquial</strong><span data-hoje="cartorio">2.ª a 6.ª, 10h00–12h00 e 16h00–18h00</span></div>
             </aside>
           </section>
 
@@ -410,7 +443,10 @@
     <div id="panel-p3" role="tabpanel" aria-labelledby="tab-p3" hidden>
       <div class="preview-bar">
         <span><strong>Proposta 3 — Caminho e Comunidade:</strong> quatro caminhos simples e a lista dos movimentos. Experimente os filtros mais abaixo.</span>
-        <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        <div class="preview-bar-actions">
+          <a href="propostas/caminho-e-comunidade/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 3. Caminho e Comunidade</span> →</a>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
         <div class="parish-canvas p3-wrap">
@@ -454,7 +490,7 @@
               <span class="img-nota img-nota--topo">Imagem ilustrativa</span>
               <div class="p3-photo-note">
                 <p class="thumb-kicker-gold">Espaço do Cartório</p>
-                <p>Pedidos reunidos num só lugar, sem emails perdidos.</p>
+                <p>Pedidos encaminhados para o email certo e reunidos num só lugar.</p>
               </div>
             </div>
           </section>
@@ -527,7 +563,10 @@
     <div id="panel-p4" role="tabpanel" aria-labelledby="tab-p4" hidden>
       <div class="preview-bar">
         <span><strong>Proposta 4 — Traço Paroquial:</strong> ao estilo de revista, inspirada no logótipo e na grelha dos azulejos.</span>
-        <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        <div class="preview-bar-actions">
+          <a href="propostas/traco-paroquial/index.html" class="btn-preview-primary">Abrir maquete completa<span class="visually-hidden"> — 4. Traço Paroquial</span> →</a>
+          <button type="button" class="btn-back-link" data-open-tab="tab-comparar">← Voltar às 4 propostas</button>
+        </div>
       </div>
       <div class="viewport-frame" data-viewport="desktop">
         <div class="parish-canvas p4-wrap">
@@ -565,10 +604,10 @@
               <div class="p4-index">
                 <p class="kicker-ouro">Índice Litúrgico</p>
                 <dl class="p4-dl">
-                  <div class="p4-dl-row"><dt>Domingo</dt><dd>10h00 · 11h30 · 19h00</dd></div>
-                  <div class="p4-dl-row"><dt>Semana</dt><dd>19h00 (4.ª e 6.ª também 10h00)</dd></div>
-                  <div class="p4-dl-row"><dt>Capela do Livramento</dt><dd>Dom 10h30 (15 em 15 dias)</dd></div>
-                  <div class="p4-dl-row"><dt>Lausperene</dt><dd>Todos os dias</dd></div>
+                  <div class="p4-dl-row"><dt>Próxima Missa</dt><dd data-hoje="missa">Hoje às 19h00</dd></div>
+                  <div class="p4-dl-row"><dt>Lausperene hoje</dt><dd data-hoje="lausperene">Todos os dias</dd></div>
+                  <div class="p4-dl-row"><dt>Capela do Livramento</dt><dd data-hoje="capela">Dom 10h30 (15 em 15 dias)</dd></div>
+                  <div class="p4-dl-row"><dt>Cartório</dt><dd data-hoje="cartorio">2.ª a 6.ª, 10h00–12h00 e 16h00–18h00</dd></div>
                 </dl>
               </div>
             </div>
@@ -582,7 +621,7 @@
             </div>
             <div class="p4-bottom-cell">
               <p class="kicker-ouro">Cartório Paroquial</p>
-              <h3 class="serif-title">2.ª a 6.ª · 10h–12h e 16h–18h</h3>
+              <h3 class="serif-title">2.ª a 6.ª · <span data-hoje="cartorio-horario">10h00–12h00 e 16h00–18h00</span></h3>
               <p>Marcação de Missas, informação de Batizados e Casamentos, Inscrição na Catequese e certidões num só lugar.</p>
             </div>
             <div class="p4-bottom-cell">
@@ -597,7 +636,118 @@
       </div>
     </div>
 
-    <!-- ==================== PAINEL 5: DAR OPINIÃO ==================== -->
+    <!-- ==================== PAINEL 5: ALOJAMENTO E EMAIL ==================== -->
+    <div id="panel-alojamento" role="tabpanel" aria-labelledby="tab-alojamento" hidden>
+      <div class="alojamento">
+        <div class="alojamento-intro">
+          <p class="kicker-ouro">Guia para o Conselho Pastoral</p>
+          <h2>Como funciona o site definitivo — Alojamento, Edição e Email</h2>
+          <p>
+            O site definitivo em <strong>paroquiaspedroesjoao.pt</strong> foi pensado para ser simples de manter no dia a dia: a equipa do Cartório pode atualizar horários, avisos, o Boletim e os movimentos <strong>sem precisar de saber programar</strong>, e os pedidos dos paroquianos chegam logo à caixa de email certa.
+          </p>
+        </div>
+
+        <section class="alojamento-seccao" aria-labelledby="alojamento-email-titulo">
+          <h3 id="alojamento-email-titulo">1. Como chegam os pedidos por email (e proteção de dados RGPD)</h3>
+          <p>
+            Sempre que alguém preenche um pedido no site (marcar Missa, pedir informação sobre um Sacramento, inscrever-se na Catequese ou contactar um movimento), o site envia o pedido diretamente para o endereço oficial correspondente:
+          </p>
+          <ul class="alojamento-lista">
+            <li><strong>Cartório Paroquial (<code>cartorio@paroquiaspedroesjoao.pt</code>):</strong> marcação de Missas, Batismo, Matrimónio, Crisma, Catequese, Certidões, Unção dos Doentes e Funerais. Os casos urgentes (funerais e unção urgente) seguem assinalados como prioritários e com conhecimento para <code>geral@paroquiaspedroesjoao.pt</code>.</li>
+            <li><strong>Acolhimento e contacto geral (<code>geral@paroquiaspedroesjoao.pt</code>):</strong> pedidos de conversa pastoral, aproximação à Igreja e dúvidas gerais.</li>
+            <li><strong>Movimentos paroquiais:</strong> quando um movimento tem email institucional confirmado (por exemplo, o Agrupamento 1246 — <code>comunicacao.1246@escutismo.pt</code>), o pedido vai diretamente para esse movimento com conhecimento da paróquia; nos restantes casos segue para <code>geral@paroquiaspedroesjoao.pt</code> para ninguém ficar sem resposta.</li>
+            <li><strong>Cuidados de privacidade (RGPD):</strong> nunca se pedem fotografias de Cartão de Cidadão nem relatórios clínicos pelo site; Confissões não têm formulário escrito; situações urgentes de falecimento ou perigo de vida encaminham sempre para chamada telefónica (<strong>21 466 1819</strong>).</li>
+          </ul>
+
+          <div class="alojamento-modos">
+            <article class="alojamento-modo-card">
+              <p class="kicker-ouro">Modo 1 · Mais prático no dia a dia</p>
+              <h4>Resumo estruturado</h4>
+              <p>
+                O email chega já arrumado com o número do pedido, o assunto, quem pede, o contacto (basta clicar em <em>Responder</em> para falar com a pessoa) e um aviso de confidencialidade. Permite trabalhar diretamente na caixa de email do Cartório, apagando as mensagens depois de concluídas.
+              </p>
+            </article>
+            <article class="alojamento-modo-card alojamento-modo-card--destaque">
+              <p class="kicker-ouro">Modo 2 · Proteção máxima RGPD</p>
+              <h4>Aviso mínimo</h4>
+              <p>
+                O email avisa apenas que chegou um novo pedido, o tipo e o número — <strong>sem nome, telefone nem detalhes no texto do email</strong>. Para ver os dados e responder, a equipa entra com a sua conta no <strong>Painel do Cartório</strong>. A escolha entre os dois modos cabe ao Pároco e ao Patriarcado.
+              </p>
+            </article>
+          </div>
+
+          <div class="alojamento-nota-painel">
+            <p>
+              <strong>Evolução opcional sem refazer o site:</strong> a paróquia pode arrancar apenas com os emails organizados e, quando fizer sentido (ou se optar pelo modo <em>Aviso mínimo</em>), ligar o <strong>Painel do Cartório</strong> que já está disponível para testar nesta demonstração.
+            </p>
+            <a href="cartorio/index.html" class="btn-secondary-inline">Experimentar o Painel do Cartório →</a>
+          </div>
+        </section>
+
+        <section class="alojamento-seccao" aria-labelledby="tabela-alojamento-titulo">
+          <h3 id="tabela-alojamento-titulo">2. Comparação das 3 opções de alojamento e atualização sem código</h3>
+          <p>
+            Todas as opções mantêm o endereço próprio da paróquia (<strong>paroquiaspedroesjoao.pt</strong>, cuja renovação anual de cerca de 15 a 20 € já existe hoje).
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="tabela-alojamento-titulo" class="tabela-alojamento-envolta">
+            <table class="tabela-alojamento">
+              <caption class="visually-hidden">Comparação de três opções de alojamento, custo, edição sem código, suporte visual e envio para email</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Opção</th>
+                  <th scope="col">Custo anual aproximado</th>
+                  <th scope="col">Atualizar sem programar</th>
+                  <th scope="col">Desenho e movimento suave</th>
+                  <th scope="col">Envio para email</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="tabela-recomendada">
+                  <th scope="row">
+                    <span class="opcao-etiqueta">Recomendada</span>
+                    <strong>1. Site estático moderno + editor visual gratuito</strong>
+                    <span class="opcao-sub">Cloudflare Pages ou Netlify + Pages CMS / Decap CMS</span>
+                  </th>
+                  <td><strong>~0 €/ano</strong> (além da renovação do domínio .pt).</td>
+                  <td><strong>Fácil.</strong> Um painel simples permite alterar horários, avisos, Boletim e movimentos preenchendo caixas de texto, sem ver código.</td>
+                  <td><strong>Total (100%).</strong> Mantém exatamente as 4 propostas, o modo cinemático calmo, a rapidez e a acessibilidade para todas as idades.</td>
+                  <td><strong>Totalmente à medida.</strong> Encaminha cada pedido para o Cartório, email geral ou movimento certo, nos modos <em>Resumo estruturado</em> ou <em>Aviso mínimo</em>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <strong>2. Google Workspace Sem Fins Lucrativos</strong>
+                    <span class="opcao-sub">Google Sites, Formulários, Folhas e email oficial</span>
+                  </th>
+                  <td><strong>0 €/ano</strong> (gratuito para instituições sem fins lucrativos elegíveis, além do domínio .pt).</td>
+                  <td><strong>Muito familiar</strong> para quem já usa Google Docs, Formulários ou Folhas Google no dia a dia.</td>
+                  <td><strong>Limitado</strong> se o site ficar em Google Sites (perde parte do aspeto visual e dos controlos de acessibilidade).</td>
+                  <td><strong>Muito bom.</strong> Envia a partir dos endereços oficiais <code>@paroquiaspedroesjoao.pt</code> e pode registar cópia numa folha privada do Cartório.</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <strong>3. WordPress gerido</strong>
+                    <span class="opcao-sub">Alojamento tradicional com painel WordPress</span>
+                  </th>
+                  <td><strong>~60 a 180 €/ano</strong> (alojamento gerido e manutenção técnica, além do domínio .pt).</td>
+                  <td><strong>Boa autonomia</strong> para publicar notícias e páginas, mas obriga a vigiar atualizações de segurança e extensões.</td>
+                  <td><strong>Bom, com mais esforço.</strong> Exige recriar o desenho num tema próprio e testar a acessibilidade após atualizações.</td>
+                  <td><strong>Possível com extensão.</strong> Precisa de extensão de formulários e configuração cuidadosa para os emails não irem para o lixo eletrónico.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alojamento-recomendacao" role="note">
+            <p>
+              <strong>Sugestão prática:</strong> a <strong>Opção 1</strong> garante o melhor equilíbrio — preserva a qualidade visual e a acessibilidade a custo quase nulo (~0 €/ano). Se a paróquia já usar (ou ativar gratuitamente) as caixas de email da <strong>Opção 2 (Google Workspace Sem Fins Lucrativos)</strong>, as duas opções podem até trabalhar juntas: o site fica rápido e fiel à proposta escolhida, e os pedidos chegam diretamente às contas oficiais da paróquia.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAINEL 6: DAR OPINIÃO ==================== -->
     <div id="panel-opiniao" role="tabpanel" aria-labelledby="tab-opiniao" hidden>
       <div class="opiniao">
         <h2>A sua opinião conta</h2>
@@ -676,8 +826,8 @@
 
   <footer class="studio-footer">
     <div class="studio-shell studio-footer-row">
-      <span>Esboço inicial, antes das quatro propostas completas e a funcionar.</span>
-      <span>Sem fotografias de pessoas nem dados pessoais.</span>
+      <span>Piloto interativo com 4 maquetes completas e Painel do Cartório, para decisão em conjunto.</span>
+      <span>Sem fotografias de pessoas nem dados pessoais reais.</span>
     </div>
   </footer>
 
@@ -730,7 +880,7 @@
       </div>
       <div>
         <h4>Cartório</h4>
-        <p><strong>2.ª a 6.ª:</strong> <span class="hora">10h00–12h00</span> e <span class="hora">16h00–18h00</span></p>
+        <p><strong>2.ª a 6.ª:</strong> <span data-hoje="cartorio-horario">10h00–12h00 e 16h00–18h00</span></p>
         <p><a href="mailto:cartorio@paroquiaspedroesjoao.pt">cartorio@paroquiaspedroesjoao.pt</a></p>
       </div>
       <div>
@@ -742,7 +892,5 @@
       </div>
     </div>
   </template>
-
-  <script src="esboco/esboco.js" defer></script>
 </body>
 </html>
