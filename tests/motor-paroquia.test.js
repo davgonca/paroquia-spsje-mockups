@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../shared/motor-paroquia.js';
 import * as dados from '../shared/paroquia-data.js';
+import { criarTransporte } from '../shared/transporte.js';
 
 const AGORA = new Date('2026-12-22T15:00:00Z'); // terça-feira, 15h00 em Lisboa
 const HOJE = '2026-12-22';
@@ -745,3 +746,357 @@ test('guardarMovimento valida email, preserva ou atualiza exemplo e persiste cat
   }, 'secretariado', AGORA);
   assert.equal(m.reencaminharPedido(comPedido, comPedido.pedidos.at(-1)).para, dados.EMAIL_GERAL);
 });
+
+function armazemMemoria(agoraFn = () => AGORA) {
+  const mapa = new Map();
+  return m.criarArmazem({
+    getItem: (k) => mapa.get(k) ?? null,
+    setItem: (k, v) => mapa.set(k, v)
+  }, agoraFn);
+}
+
+test('transporte em modo demo: grava pedido, gera email reencaminhado, regista histórico (máx. 30) e respeita aviso_minimo', async () => {
+  let instante = new Date('2026-12-22T15:00:00Z');
+  const armazem = armazemMemoria(() => instante);
+  const transporte = criarTransporte({ modo: 'demo', armazem, agora: () => instante });
+
+  const estadoAntes = armazem.ler();
+  const snapshotAntes = JSON.stringify(estadoAntes);
+  assert.equal(estadoAntes.pedidos.length, 7);
+  assert.deepEqual(transporte.listarEmailsSimulados(), []);
+
+  // 1. Submissão de Batismo pelo site com honeypot vazio
+  const res1 = await transporte.submeterPedido({
+    tipo: 'batizado',
+    origem: 'site',
+    nome: 'Sofia Demo (Exemplo)',
+    contacto: '910 000 701',
+    emailContacto: 'sofia.demo@exemplo.invalid',
+    pormenores: 'Batismo no próximo mês.',
+    consentimentoRgpd: true,
+    website: '   '
+  });
+
+  assert.equal(res1.bloqueado, false);
+  assert.equal(res1.entregueVia, 'demo');
+  assert.equal(res1.pedido.id, 'PED-2026-008');
+  assert.equal('website' in res1.pedido, false);
+  assert.equal(res1.email.para, dados.EMAIL_CARTORIO);
+  assert.equal(res1.email.assunto, '[Batizado] PED-2026-008');
+  assert.equal(res1.email.responderA, 'sofia.demo@exemplo.invalid');
+  assert.equal(res1.email.modo, 'resumo_estruturado');
+  assert.equal(JSON.stringify(estadoAntes), snapshotAntes);
+
+  assert.equal(armazem.ler().pedidos.length, 8);
+  const historico1 = transporte.listarEmailsSimulados();
+  assert.equal(historico1.length, 1);
+  assert.deepEqual(historico1[0], {
+    idPedido: 'PED-2026-008',
+    enviadoEm: '2026-12-22T15:00:00.000Z',
+    para: dados.EMAIL_CARTORIO,
+    cc: '',
+    assunto: '[Batizado] PED-2026-008',
+    responderA: 'sofia.demo@exemplo.invalid',
+    prioridade: 'normal',
+    modo: 'resumo_estruturado',
+    rotaLabel: 'Cartório Paroquial',
+    corpo: res1.email.corpo
+  });
+
+  // Cópia devolvida por listarEmailsSimulados não muta o estado guardado
+  historico1.push({ idPedido: 'FALSO' });
+  assert.equal(transporte.listarEmailsSimulados().length, 1);
+
+  // 2. Segunda submissão (Movimento Agrupamento 1246) fica no topo (mais recente primeiro)
+  instante = new Date('2026-12-22T15:05:00Z');
+  const res2 = await transporte.submeterPedido({
+    tipo: 'movimento',
+    origem: 'site',
+    nome: 'Diogo Demo (Exemplo)',
+    contacto: '910 000 702',
+    movimentoId: 'agrupamento-1246',
+    pormenores: 'Inscrição nos Escuteiros.',
+    consentimentoRgpd: true
+  });
+  assert.equal(res2.email.para, 'comunicacao.1246@escutismo.pt');
+  assert.equal(res2.email.cc, dados.EMAIL_GERAL);
+  const historico2 = transporte.listarEmailsSimulados();
+  assert.equal(historico2.length, 2);
+  assert.equal(historico2[0].idPedido, res2.pedido.id);
+  assert.equal(historico2[1].idPedido, res1.pedido.id);
+
+  // 3. Limite máximo de 30 entradas no histórico de emails simulados
+  for (let i = 0; i < 30; i += 1) {
+    instante = new Date(Date.UTC(2026, 11, 22, 16, i, 0));
+    await transporte.submeterPedido({
+      tipo: 'acolhimento',
+      origem: 'site',
+      nome: `Pessoa ${i} (Exemplo)`,
+      contacto: `910 000 ${String(100 + i)}`,
+      consentimentoRgpd: true
+    });
+  }
+  const historicoCheio = transporte.listarEmailsSimulados();
+  assert.equal(historicoCheio.length, 30);
+  assert.equal(historicoCheio[0].idPedido, 'PED-2026-039');
+  assert.equal(historicoCheio.some((e) => e.idPedido === res1.pedido.id), false);
+  assert.equal(historicoCheio.some((e) => e.idPedido === res2.pedido.id), false);
+
+  // 4. Modo aviso_minimo no estado também é respeitado pelo transporte
+  armazem.guardar(m.mudarModoEmail(armazem.ler(), 'aviso_minimo', 'paroco'));
+  instante = new Date('2026-12-22T17:00:00Z');
+  const resMin = await transporte.submeterPedido({
+    tipo: 'certidao',
+    origem: 'site',
+    nome: 'Clara Privada (Exemplo)',
+    contacto: '910 000 999',
+    emailContacto: 'clara@exemplo.invalid',
+    pormenores: 'Certidão confidencial',
+    consentimentoRgpd: true
+  });
+  assert.equal(resMin.email.modo, 'aviso_minimo');
+  assert.equal(resMin.email.responderA, '');
+  const topo = transporte.listarEmailsSimulados()[0];
+  assert.equal(topo.modo, 'aviso_minimo');
+  assert.equal(topo.corpo.includes('Clara Privada'), false);
+  assert.equal(topo.corpo.includes('910 000 999'), false);
+});
+
+test('transporte bloqueia silenciosamente honeypot preenchido sem alterar armazém nem chamar fetchFn', async () => {
+  const armazem = armazemMemoria();
+  const demo = criarTransporte({ modo: 'demo', armazem, agora: () => AGORA });
+
+  const bloqueadoDemo = await demo.submeterPedido({
+    tipo: 'batizado',
+    origem: 'site',
+    nome: 'Bot Spam (Exemplo)',
+    contacto: 'spam@exemplo.invalid',
+    consentimentoRgpd: false,
+    website: 'http://spam.invalid'
+  });
+
+  assert.deepEqual(bloqueadoDemo, {
+    bloqueado: true,
+    pedido: null,
+    email: null,
+    entregueVia: 'honeypot'
+  });
+  assert.equal(armazem.ler().pedidos.length, 7);
+  assert.equal(demo.listarEmailsSimulados().length, 0);
+
+  let chamadasFetch = 0;
+  const prod = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: 'https://paroquiaspedroesjoao.pt/api/pedidos',
+    fetchFn: async () => {
+      chamadasFetch += 1;
+      return { ok: true, status: 202 };
+    },
+    agora: () => AGORA
+  });
+
+  const bloqueadoProd = await prod.submeterPedido({
+    tipo: 'batizado',
+    origem: 'site',
+    nome: 'Bot Spam 2 (Exemplo)',
+    contacto: '000',
+    consentimentoRgpd: true,
+    website: '  https://bot.invalid  '
+  });
+
+  assert.deepEqual(bloqueadoProd, {
+    bloqueado: true,
+    pedido: null,
+    email: null,
+    entregueVia: 'honeypot'
+  });
+  assert.equal(chamadasFetch, 0);
+  assert.equal(armazem.ler().pedidos.length, 7);
+});
+
+test('transporte em modo producao envia POST JSON sem segredos, valida localmente e trata erros HTTP', async () => {
+  const armazem = armazemMemoria();
+  const pedidosRecebidos = [];
+  const fetchMock = async (url, init) => {
+    pedidosRecebidos.push({ url, init });
+    return { ok: true, status: 202 };
+  };
+
+  const prod = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: 'https://paroquiaspedroesjoao.pt/api/pedidos',
+    fetchFn: fetchMock,
+    agora: () => AGORA
+  });
+
+  // 1. Submissão válida envia POST JSON { pedido, reencaminhamento } sem cabeçalhos de segredo
+  const res = await prod.submeterPedido({
+    tipo: 'batizado',
+    origem: 'site',
+    nome: 'Miguel Produção (Exemplo)',
+    contacto: '910 000 801',
+    emailContacto: 'miguel@exemplo.invalid',
+    pormenores: 'Batismo em julho.',
+    consentimentoRgpd: true,
+    website: ''
+  });
+
+  assert.equal(res.bloqueado, false);
+  assert.equal(res.entregueVia, 'http');
+  assert.equal(res.pedido.id, 'PED-2026-008');
+  assert.equal('website' in res.pedido, false);
+  assert.equal(res.email.para, dados.EMAIL_CARTORIO);
+  assert.equal(armazem.ler().pedidos.length, 7);
+
+  assert.equal(pedidosRecebidos.length, 1);
+  const { url, init } = pedidosRecebidos[0];
+  assert.equal(url, 'https://paroquiaspedroesjoao.pt/api/pedidos');
+  assert.equal(init.method, 'POST');
+  assert.deepEqual(init.headers, {
+    'Content-Type': 'application/json',
+    Accept: 'application/json'
+  });
+  assert.equal(
+    Object.keys(init.headers).some((h) => /auth|key|token|secret|cookie/i.test(h)),
+    false
+  );
+  const corpo = JSON.parse(init.body);
+  assert.deepEqual(Object.keys(corpo).sort(), ['pedido', 'reencaminhamento']);
+  assert.equal(corpo.pedido.id, 'PED-2026-008');
+  assert.equal('website' in corpo.pedido, false);
+  assert.equal(corpo.reencaminhamento.para, dados.EMAIL_CARTORIO);
+  assert.equal(corpo.reencaminhamento.responderA, 'miguel@exemplo.invalid');
+
+  // 2. Endpoint relativo (/api/pedidos) também é aceite e funciona sem passar armazem explícito
+  const prodRelativo = criarTransporte({
+    modo: 'producao',
+    endpoint: '/api/pedidos',
+    fetchFn: fetchMock,
+    agora: () => AGORA
+  });
+  const resRel = await prodRelativo.submeterPedido({
+    tipo: 'acolhimento',
+    origem: 'site',
+    nome: 'Luísa (Exemplo)',
+    contacto: '910 000 802',
+    consentimentoRgpd: true
+  });
+  assert.equal(resRel.entregueVia, 'http');
+  assert.equal(pedidosRecebidos[1].url, '/api/pedidos');
+
+  // 3. Validação local falha antes de chamar fetchFn (preservando erro.campos)
+  let chamadasInvalido = 0;
+  const prodValidacao = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: '/api/pedidos',
+    fetchFn: async () => {
+      chamadasInvalido += 1;
+      return { ok: true, status: 200 };
+    },
+    agora: () => AGORA
+  });
+  await assert.rejects(
+    () => prodValidacao.submeterPedido({
+      tipo: 'batizado',
+      origem: 'site',
+      nome: '',
+      contacto: '910 000 803',
+      consentimentoRgpd: false
+    }),
+    (erro) => Boolean(erro.campos?.nome && erro.campos?.consentimentoRgpd)
+  );
+  assert.equal(chamadasInvalido, 0);
+
+  // 4. Endpoint em falta ou inválido falha com mensagem clara em pt-PT
+  const prodSemEndpoint = criarTransporte({ modo: 'producao', armazem, endpoint: '', fetchFn: fetchMock, agora: () => AGORA });
+  await assert.rejects(
+    () => prodSemEndpoint.submeterPedido({ tipo: 'acolhimento', origem: 'site', nome: 'A', contacto: '000', consentimentoRgpd: true }),
+    /endereço|configurado/i
+  );
+
+  const prodEndpointMau = criarTransporte({ modo: 'producao', armazem, endpoint: 'javascript:alert(1)', fetchFn: fetchMock, agora: () => AGORA });
+  await assert.rejects(
+    () => prodEndpointMau.submeterPedido({ tipo: 'acolhimento', origem: 'site', nome: 'A', contacto: '000', consentimentoRgpd: true }),
+    /endereço|inválido/i
+  );
+
+  // 5. Respostas HTTP não-OK (500, 429) e falha de rede devolvem erro legível em pt-PT
+  const prod500 = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: '/api/pedidos',
+    fetchFn: async () => ({ ok: false, status: 500 }),
+    agora: () => AGORA
+  });
+  await assert.rejects(
+    () => prod500.submeterPedido({ tipo: 'acolhimento', origem: 'site', nome: 'A', contacto: '000', consentimentoRgpd: true }),
+    /não foi possível enviar.*500/i
+  );
+
+  const prod429 = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: '/api/pedidos',
+    fetchFn: async () => ({ ok: false, status: 429 }),
+    agora: () => AGORA
+  });
+  await assert.rejects(
+    () => prod429.submeterPedido({ tipo: 'acolhimento', origem: 'site', nome: 'A', contacto: '000', consentimentoRgpd: true }),
+    /demasiados pedidos/i
+  );
+
+  const prodRede = criarTransporte({
+    modo: 'producao',
+    armazem,
+    endpoint: '/api/pedidos',
+    fetchFn: async () => { throw new TypeError('Failed to fetch'); },
+    agora: () => AGORA
+  });
+  await assert.rejects(
+    () => prodRede.submeterPedido({ tipo: 'acolhimento', origem: 'site', nome: 'A', contacto: '000', consentimentoRgpd: true }),
+    /não foi possível contactar/i
+  );
+
+  // 6. Modo aviso_minimo em produção envia reencaminhamento sem dados pessoais no corpo do email
+  const armazemMin = armazemMemoria();
+  armazemMin.guardar(m.mudarModoEmail(armazemMin.ler(), 'aviso_minimo', 'paroco'));
+  let corpoMinRecebido = null;
+  const prodMin = criarTransporte({
+    modo: 'producao',
+    armazem: armazemMin,
+    endpoint: '/api/pedidos',
+    fetchFn: async (_url, init) => {
+      corpoMinRecebido = JSON.parse(init.body);
+      return { ok: true, status: 202 };
+    },
+    agora: () => AGORA
+  });
+  await prodMin.submeterPedido({
+    tipo: 'batizado',
+    origem: 'site',
+    nome: 'Duarte Privado (Exemplo)',
+    contacto: '910 000 888',
+    emailContacto: 'duarte@exemplo.invalid',
+    pormenores: 'Informação pessoal reservada.',
+    consentimentoRgpd: true
+  });
+  assert.equal(corpoMinRecebido.reencaminhamento.modo, 'aviso_minimo');
+  assert.equal(corpoMinRecebido.reencaminhamento.responderA, '');
+  assert.equal(corpoMinRecebido.reencaminhamento.corpo.includes('Duarte Privado'), false);
+  assert.equal(corpoMinRecebido.reencaminhamento.corpo.includes('910 000 888'), false);
+
+  // 7. Validação falhada em modo demo não altera armazém nem emails simulados
+  const demoVal = criarTransporte({ modo: 'demo', armazem: armazemMemoria(), agora: () => AGORA });
+  await assert.rejects(
+    () => demoVal.submeterPedido({ tipo: 'batizado', origem: 'site', nome: 'Sem RGPD', contacto: '000', consentimentoRgpd: false }),
+    (erro) => Boolean(erro.campos?.consentimentoRgpd)
+  );
+  assert.equal(demoVal.listarEmailsSimulados().length, 0);
+
+  // 8. Modo de transporte desconhecido é recusado
+  assert.throws(() => criarTransporte({ modo: 'smtp-direto', armazem }), /modo de transporte/i);
+});
+
