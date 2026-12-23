@@ -116,11 +116,24 @@ describe('Painel do Cartório', { concurrency: 4 }, () => {
     assert.equal(await p.isHidden('#b-publicar'), true);
   });
 
-  cartorio('um pedido vindo do site avisa por email sem dizer o nome', async (p) => {
+  cartorio('um pedido vindo do site reencaminha em resumo estruturado e, em aviso mínimo, sem dizer o nome', async (p) => {
     await p.click('#btn-simular');
-    const email = await texto(p, '#email-aviso');
-    assert.match(email, /PED-2026-008/);
-    assert.doesNotMatch(email, /Sofia/);
+    const emailEstruturado = await texto(p, '#email-aviso');
+    assert.match(emailEstruturado, /PED-2026-008/);
+    assert.match(emailEstruturado, /cartorio@paroquiaspedroesjoao\.pt/);
+    assert.match(emailEstruturado, /Sofia/);
+    await p.click('#email-ver');
+    assert.match(await texto(p, '#pedido-nome'), /Sofia/);
+
+    await p.click('#papel-paroco');
+    await p.click('#tab-conteudos');
+    await abrirSeccao(p, 'Reencaminhamento de emails');
+    await p.check('#modo-email-aviso_minimo');
+    await p.click('#tab-pedidos');
+    await p.click('#btn-simular');
+    const emailMinimo = await texto(p, '#email-aviso');
+    assert.match(emailMinimo, /PED-2026-009/);
+    assert.doesNotMatch(emailMinimo, /Sofia/);
     await p.click('#email-ver');
     assert.match(await texto(p, '#pedido-nome'), /Sofia/);
   });

@@ -347,6 +347,9 @@ export function registarPedido(estado, dados, papel, agora) {
   const hoje = hojeEmLisboa(agora);
   const campos = {};
   if (!Object.hasOwn(TIPOS, dados.tipo)) campos.tipo = 'Escolha o tipo de pedido';
+  else if (dados.tipo === 'uncao' && dados.origem === 'site') {
+    campos.tipo = 'A Unção dos Doentes não tem formulário no site; contacte o Cartório por telefone';
+  }
   if (!Object.hasOwn(ORIGENS, dados.origem)) campos.origem = 'Escolha como chegou o pedido';
   if (!limpo(dados.nome)) campos.nome = 'Escreva o nome de quem pede';
   if (!limpo(dados.contacto)) campos.contacto = 'Escreva um telefone ou email';
@@ -472,10 +475,11 @@ function soParoco(papel) {
 
 /* O email só diz que chegou um pedido: nomes, contactos e intenções ficam no painel */
 export function emailDeAviso(pedido) {
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
   return {
     para: EMAIL_CARTORIO,
     assunto: `Novo pedido ${pedido.id}`,
-    texto: `Chegou um novo pedido: ${TIPOS[pedido.tipo]}. Abra o Painel do Cartório para o ver e responder.`
+    texto: `Chegou um novo pedido: ${nomeTipo}. Abra o Painel do Cartório para o ver e responder.`
   };
 }
 
@@ -490,25 +494,29 @@ export function mudarModoEmail(estado, modo, papel) {
 }
 
 function resolverDestino(estado, pedido) {
-  const rota = ROTAS_REENCAMINHAMENTO[pedido.tipo] ?? {
-    para: EMAIL_GERAL,
-    cc: '',
-    prioridade: 'normal',
-    rotaLabel: 'Contacto Geral'
-  };
-  const nomeTipo = TIPOS[pedido.tipo] ?? 'Pedido';
+  const rota = Object.hasOwn(ROTAS_REENCAMINHAMENTO, pedido.tipo)
+    ? ROTAS_REENCAMINHAMENTO[pedido.tipo]
+    : {
+      para: EMAIL_GERAL,
+      cc: '',
+      prioridade: 'normal',
+      rotaLabel: 'Contacto Geral'
+    };
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
 
   if (pedido.tipo === 'movimento') {
     const listaMovs = Array.isArray(estado?.movimentos) ? estado.movimentos : MOVIMENTOS;
     const movEstado = pedido.movimentoId ? listaMovs.find((x) => x.id === pedido.movimentoId) : null;
     const movOficial = pedido.movimentoId ? MOVIMENTOS.find((x) => x.id === pedido.movimentoId) : null;
     const mov = movEstado ?? movOficial;
-    const emailMov = movEstado && movEstado.email !== undefined ? movEstado.email : movOficial?.email;
+    const emailMov = movEstado && typeof movEstado.email === 'string' ? movEstado.email : movOficial?.email;
     const temProprio = Boolean(mov && eEmail(emailMov));
-    const para = temProprio ? limpo(emailMov) : EMAIL_GERAL;
-    const cc = temProprio && para !== EMAIL_GERAL ? (rota.ccQuandoProprio ?? EMAIL_GERAL) : '';
+    const destinoPadrao = rota.para ?? EMAIL_CARTORIO;
+    const para = temProprio ? limpo(emailMov) : destinoPadrao;
+    const ccPadrao = rota.ccQuandoProprio ?? EMAIL_CARTORIO;
+    const cc = temProprio && para.toLowerCase() !== ccPadrao.toLowerCase() ? ccPadrao : '';
     const assunto = mov ? `[Movimento: ${mov.nome}] ${pedido.id}` : `[Movimento] ${pedido.id}`;
-    const rotaLabel = mov ? (temProprio ? mov.nome : `${mov.nome} (via email geral)`) : rota.rotaLabel;
+    const rotaLabel = mov ? (temProprio ? mov.nome : `${mov.nome} (via Cartório)`) : rota.rotaLabel;
     return { para, cc, prioridade: rota.prioridade, assunto, rotaLabel, mov };
   }
 
@@ -526,8 +534,8 @@ export function reencaminharPedido(estado, pedido) {
   const modo = Object.hasOwn(MODOS_EMAIL, estado?.reencaminhamento?.modoEmail)
     ? estado.reencaminhamento.modoEmail
     : 'resumo_estruturado';
-  const nomeTipo = TIPOS[pedido.tipo] ?? 'Pedido';
-  const origemTexto = ORIGENS[pedido.origem] ?? pedido.origem;
+  const nomeTipo = Object.hasOwn(TIPOS, pedido.tipo) ? TIPOS[pedido.tipo] : 'Pedido';
+  const origemTexto = Object.hasOwn(ORIGENS, pedido.origem) ? ORIGENS[pedido.origem] : pedido.origem;
   const { para, cc, prioridade, assunto, rotaLabel, mov } = resolverDestino(estado, pedido);
 
   if (modo === 'aviso_minimo') {
@@ -591,7 +599,6 @@ export const PEDIDO_DO_SITE = {
   origem: 'site',
   nome: 'Sofia (Exemplo)',
   contacto: '000 000 008',
-  emailContacto: 'sofia.exemplo@exemplo.invalid',
   pormenores: 'Gostava de batizar o meu filho em maio. Como devo começar?',
   consentimentoRgpd: true
 };

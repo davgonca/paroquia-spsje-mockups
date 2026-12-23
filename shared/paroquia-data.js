@@ -145,20 +145,20 @@ export const SACRAMENTOS = [
   {
     id: 'uncao',
     nome: 'Unção dos Doentes',
-    tipoPedido: 'uncao',
+    tipoPedido: null,
     resumo: 'Sacramento de conforto, força e paz para quem enfrenta doença grave, idade avançada ou preparação para uma intervenção cirúrgica.',
-    antecedencia: 'Em perigo de vida ou urgência hospitalar, ligue de imediato para o Cartório (+351 21 466 1819). Para visita pastoral planeada, pode usar o pedido abaixo.',
+    antecedencia: 'Não existe formulário online para a Unção dos Doentes. Contacte diretamente o Cartório por telefone (+351 21 466 1819, de 2.ª a 6.ª feira, 10h00–12h00 e 16h00–18h00).',
     passos: [
-      'Em urgência imediata ou perigo de vida, telefonar diretamente (não esperar por resposta escrita).',
-      'Para visita planeada a casa ou lar, deixar apenas o nome de contacto, telefone e zona/local aproximado.',
-      'O Cartório ou o pároco entra em contacto para combinar o momento da celebração.'
+      'Telefonar diretamente para o Cartório Paroquial (+351 21 466 1819) — não esperar por resposta escrita.',
+      'Indicar apenas o nome de contacto, o telefone e o local da visita (casa, lar ou hospital), para o pároco combinar o momento da celebração.',
+      'Fora do horário do Cartório, usar o contacto de urgência assim que for indicado pela paróquia.'
     ],
     documentos: [],
-    notaRgpd: 'Proteção reforçada (RGPD art. 9.º): não escreva diagnósticos, sintomas nem dados clínicos no formulário. Indique apenas o contacto e a disponibilidade.',
+    notaRgpd: 'Proteção reforçada (RGPD art. 9.º): não há formulário online para nunca recolher dados clínicos ou diagnósticos por escrito na internet.',
     notaParoco: 'Fora do horário do Cartório: «Contacto a indicar pela paróquia».',
-    acaoLabel: 'Pedir visita pastoral (Unção dos Doentes)',
+    acaoLabel: 'Ligar para o Cartório',
     urgenciaTelefonica: true,
-    subtipos: ['Casa', 'Lar / Residência', 'Preparação pré-operatória']
+    subtipos: []
   },
   {
     id: 'matrimonio',
@@ -205,7 +205,7 @@ export const MOVIMENTOS = [
     resumo: 'Educação pelo escutismo dos 6 aos 22 anos.',
     categoria: 'Juventude e Escutismo',
     exemplo: false,
-    email: 'comunicacao.1246@escutismo.pt'
+    email: ''
   },
   {
     id: 'fna',
@@ -330,7 +330,7 @@ export const BOLETINS_ARQUIVO = [
     edicao: 'Edição de demonstração n.º 3 (Exemplo)',
     data: '2026-12-20',
     titulo: 'Preparar o coração para o Natal em comunidade (Exemplo)',
-    reflexao: 'Nestes últimos dias de Advento, a igreja convida-nos a abrandar o passo e a fazer espaço para o encontro — na Eucaristia, no silêncio do Lausperene e na atenção a quem está mais só na nossa freguesia.',
+    reflexao: 'Nestes últimos dias de Advento, a Igreja convida-nos a abrandar o passo e a fazer espaço para o encontro — na Eucaristia, no silêncio do Lausperene e na atenção a quem está mais só na nossa freguesia.',
     avisos: [
       'Consulte os horários especiais das celebrações festivas no topo do site.',
       'O Cartório Paroquial funciona de 2.ª a 6.ª feira, das 10h00 às 12h00 e das 16h00 às 18h00.',
@@ -400,7 +400,7 @@ export const ROTAS_REENCAMINHAMENTO = {
     cc: '',
     ccUrgente: EMAIL_GERAL,
     prioridade: 'normal',
-    rotaLabel: 'Cartório Paroquial (Unção dos Doentes)'
+    rotaLabel: 'Cartório Paroquial (Unção dos Doentes — telefone/balcão)'
   },
   certidao: {
     para: EMAIL_CARTORIO,
@@ -421,10 +421,10 @@ export const ROTAS_REENCAMINHAMENTO = {
     rotaLabel: 'Acolhimento / Contacto Geral'
   },
   movimento: {
-    para: EMAIL_GERAL,
+    para: EMAIL_CARTORIO,
     cc: '',
-    ccQuandoProprio: EMAIL_GERAL,
+    ccQuandoProprio: EMAIL_CARTORIO,
     prioridade: 'normal',
-    rotaLabel: 'Movimento / Contacto Geral'
+    rotaLabel: 'Cartório Paroquial (encaminha para o movimento)'
   }
 };

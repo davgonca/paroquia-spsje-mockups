@@ -61,10 +61,10 @@ function aplicar() {
 
 function alternar(nome) {
   preferencias[nome] = !preferencias[nome];
-  aplicar();
   try {
     window.localStorage.setItem(CHAVE, JSON.stringify(preferencias));
   } catch { /* sem armazenamento: mantém-se nesta visita */ }
+  aplicar();
 
   if (nome === 'textoMaior') {
     anunciar(preferencias.textoMaior ? 'Texto maior ativado' : 'Tamanho de texto normal reposto');

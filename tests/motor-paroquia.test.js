@@ -321,6 +321,7 @@ test('dados oficiais: contactos, 6 Sacramentos (+ nota Ordem), movimentos, área
   const reconciliacao = dados.SACRAMENTOS.find((s) => s.id === 'reconciliacao');
   assert.equal(reconciliacao.tipoPedido, null);
   const uncao = dados.SACRAMENTOS.find((s) => s.id === 'uncao');
+  assert.equal(uncao.tipoPedido, null);
   assert.equal(uncao.urgenciaTelefonica, true);
   assert.match(dados.NOTA_ORDEM.titulo, /Ordem/);
 
@@ -331,8 +332,8 @@ test('dados oficiais: contactos, 6 Sacramentos (+ nota Ordem), movimentos, área
   dados.MOVIMENTOS.forEach((x) => {
     assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(x.categoria), x.id);
     assert.equal(typeof x.exemplo, 'boolean', x.id);
+    assert.equal(x.email, '', x.id);
   });
-  assert.equal(dados.MOVIMENTOS.find((x) => x.id === 'agrupamento-1246').email, 'comunicacao.1246@escutismo.pt');
 
   assert.equal(dados.AREAS_PASTORAIS.length, 4);
   assert.equal(dados.BOLETINS_ARQUIVO.length, 3);
@@ -445,7 +446,7 @@ test('estadoCartorio deteta aberto, fechado entre períodos, fim de semana e dia
   assert.equal(m.estadoCartorio(editado, new Date('2026-12-22T12:30:00Z')).aberto, true);
 });
 
-test('registarPedido exige consentimento RGPD no site, aceita novos tipos e prioriza Unção urgente', () => {
+test('registarPedido exige consentimento RGPD no site, aceita novos tipos, rejeita Unção pelo site e prioriza Unção urgente', () => {
   const base = { ...novo(), pedidos: [] };
 
   // Site sem consentimento RGPD é recusado
@@ -453,6 +454,18 @@ test('registarPedido exige consentimento RGPD no site, aceita novos tipos e prio
     () => m.registarPedido(base, { tipo: 'crisma', origem: 'site', nome: 'João (Exemplo)', contacto: '000 000 010' }, 'secretariado', AGORA),
     (erro) => Boolean(erro.campos.consentimentoRgpd)
   );
+
+  // Unção dos Doentes não tem formulário no site (decisão PR #9) — apenas telefone ou balcão
+  assert.throws(
+    () => m.registarPedido(base, {
+      tipo: 'uncao', origem: 'site', nome: 'Teresa (Exemplo)', contacto: '000 000 019', consentimentoRgpd: true
+    }, 'secretariado', AGORA),
+    (erro) => Boolean(erro.campos.tipo)
+  );
+
+  const uncaoSac = dados.SACRAMENTOS.find((s) => s.id === 'uncao');
+  assert.equal(uncaoSac.tipoPedido, null);
+  assert.equal(uncaoSac.urgenciaTelefonica, true);
 
   // Telefone e balcão não exigem consentimentoRgpd
   let e = m.registarPedido(base, {
@@ -519,30 +532,37 @@ test('reencaminharPedido: resumo_estruturado por tipo e movimento, e aviso_minim
   assert.match(mailBatizado.avisoRgpd, /RGPD/);
   assert.ok(mailBatizado.rotaLabel);
 
-  // 2. Movimento Agrupamento 1246 -> email próprio do movimento
+  // 2. Movimento Agrupamento 1246 -> encaminha para o Cartório (decisão PR #8: sem email externo público)
   e = m.registarPedido(e, {
     tipo: 'movimento', origem: 'site', nome: 'Tiago (Exemplo)', contacto: '910 000 222',
     movimentoId: 'agrupamento-1246', pormenores: 'Inscrição nos Lobitos.', consentimentoRgpd: true
   }, 'secretariado', AGORA);
   const pEscut = e.pedidos.at(-1);
   const mailEscut = m.reencaminharPedido(e, pEscut);
-  assert.equal(mailEscut.para, 'comunicacao.1246@escutismo.pt');
-  assert.equal(mailEscut.cc, dados.EMAIL_GERAL);
+  assert.equal(mailEscut.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailEscut.cc, '');
   assert.match(mailEscut.assunto, /\[Movimento: Agrupamento 1246/);
   assert.ok(mailEscut.assunto.includes(pEscut.id));
 
-  // 3. Movimento sem email próprio -> fallback para geral@paroquiaspedroesjoao.pt
+  // 3. Movimento sem email próprio -> encaminha para o Cartório; movimento com email configurado -> email próprio + CC Cartório
   e = m.registarPedido(e, {
     tipo: 'movimento', origem: 'site', nome: 'Rita (Exemplo)', contacto: '910 000 333',
     movimentoId: 'mar-solidario', pormenores: 'Quero ajudar.', consentimentoRgpd: true
   }, 'secretariado', AGORA);
   const pMar = e.pedidos.at(-1);
   const mailMar = m.reencaminharPedido(e, pMar);
-  assert.equal(mailMar.para, dados.EMAIL_GERAL);
+  assert.equal(mailMar.para, dados.EMAIL_CARTORIO);
   assert.equal(mailMar.cc, '');
   assert.equal(mailMar.assunto, `[Movimento: Mar Solidário] ${pMar.id}`);
 
-  // 4. Unção urgente e não urgente, acolhimento (com email no campo contacto) e funeral
+  const comEmailProprio = m.guardarMovimento(e, {
+    id: 'mar-solidario', nome: 'Mar Solidário', resumo: 'Apoio próximo.', email: 'movimento.teste@exemplo.invalid'
+  });
+  const mailMarProprio = m.reencaminharPedido(comEmailProprio, pMar);
+  assert.equal(mailMarProprio.para, 'movimento.teste@exemplo.invalid');
+  assert.equal(mailMarProprio.cc, dados.EMAIL_CARTORIO);
+
+  // 4. Unção urgente e não urgente (registadas por telefone/balcão), acolhimento (com email no campo contacto) e funeral
   e = m.registarPedido(e, {
     tipo: 'uncao', origem: 'telefone', nome: 'Família Costa (Exemplo)', contacto: '910 000 444',
     urgente: true, pormenores: 'Pedido de visita ao lar.'
@@ -556,8 +576,8 @@ test('reencaminharPedido: resumo_estruturado por tipo e movimento, e aviso_minim
   assert.match(mailUncao.avisoRgpd, /clínicos/i);
 
   e = m.registarPedido(e, {
-    tipo: 'uncao', origem: 'site', nome: 'Teresa (Exemplo)', contacto: '910 000 445',
-    urgente: false, consentimentoRgpd: true
+    tipo: 'uncao', origem: 'balcao', nome: 'Teresa (Exemplo)', contacto: '910 000 445',
+    urgente: false
   }, 'secretariado', AGORA);
   const mailUncaoNormal = m.reencaminharPedido(e, e.pedidos.at(-1));
   assert.equal(mailUncaoNormal.cc, '');
@@ -684,7 +704,7 @@ test('armazenamento migra automaticamente estado versao: 1 para versao: 2 preser
   assert.equal(escuteiros.resumo, 'Resumo editado pelo Cartório.');
   assert.equal(escuteiros.categoria, 'Juventude e Escutismo');
   assert.equal(escuteiros.exemplo, false);
-  assert.equal(escuteiros.email, 'comunicacao.1246@escutismo.pt');
+  assert.equal(escuteiros.email, '');
 
   const personalizado = migrado.movimentos.find((x) => x.id === 'movimento-personalizado');
   assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(personalizado.categoria));
@@ -738,13 +758,13 @@ test('guardarMovimento valida email, preserva ou atualiza exemplo e persiste cat
   assert.equal(coro.exemplo, false);
   assert.equal(coro.email, 'coro.oficial@exemplo.invalid');
 
-  e = m.guardarMovimento(e, { id: 'agrupamento-1246', nome: 'Agrupamento 1246', resumo: 'Escutismo.', email: '' });
-  assert.equal(e.movimentos.find((x) => x.id === 'agrupamento-1246').email, '');
+  e = m.guardarMovimento(e, { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Confirmado.', email: '' });
+  assert.equal(e.movimentos.find((x) => x.id === 'coro-paroquial').email, '');
   const comPedido = m.registarPedido(e, {
     tipo: 'movimento', origem: 'site', nome: 'Rui (Exemplo)', contacto: '910 000 666',
-    movimentoId: 'agrupamento-1246', consentimentoRgpd: true
+    movimentoId: 'coro-paroquial', consentimentoRgpd: true
   }, 'secretariado', AGORA);
-  assert.equal(m.reencaminharPedido(comPedido, comPedido.pedidos.at(-1)).para, dados.EMAIL_GERAL);
+  assert.equal(m.reencaminharPedido(comPedido, comPedido.pedidos.at(-1)).para, dados.EMAIL_CARTORIO);
 });
 
 function armazemMemoria(agoraFn = () => AGORA) {
@@ -807,7 +827,7 @@ test('transporte em modo demo: grava pedido, gera email reencaminhado, regista h
   historico1.push({ idPedido: 'FALSO' });
   assert.equal(transporte.listarEmailsSimulados().length, 1);
 
-  // 2. Segunda submissão (Movimento Agrupamento 1246) fica no topo (mais recente primeiro)
+  // 2. Segunda submissão (Movimento Agrupamento 1246 -> via Cartório) fica no topo (mais recente primeiro)
   instante = new Date('2026-12-22T15:05:00Z');
   const res2 = await transporte.submeterPedido({
     tipo: 'movimento',
@@ -818,8 +838,8 @@ test('transporte em modo demo: grava pedido, gera email reencaminhado, regista h
     pormenores: 'Inscrição nos Escuteiros.',
     consentimentoRgpd: true
   });
-  assert.equal(res2.email.para, 'comunicacao.1246@escutismo.pt');
-  assert.equal(res2.email.cc, dados.EMAIL_GERAL);
+  assert.equal(res2.email.para, dados.EMAIL_CARTORIO);
+  assert.equal(res2.email.cc, '');
   const historico2 = transporte.listarEmailsSimulados();
   assert.equal(historico2.length, 2);
   assert.equal(historico2[0].idPedido, res2.pedido.id);

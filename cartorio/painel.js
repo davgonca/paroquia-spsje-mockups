@@ -3,6 +3,7 @@ import * as motor from '../shared/motor-paroquia.js';
 import {
   CAPELA,
   CATEGORIAS_MOVIMENTOS,
+  EMAIL_CARTORIO,
   EMAIL_GERAL,
   ROTAS_REENCAMINHAMENTO
 } from '../shared/paroquia-data.js';
@@ -393,7 +394,7 @@ function preencherSelectMovimentosRegisto() {
   movimentosAssinatura = assinatura;
   const atual = select.value;
   select.replaceChildren(...opcoes([
-    ['', 'Por definir (encaminha para email geral)'],
+    ['', 'Por definir (encaminha para o Cartório)'],
     ...estado.movimentos.map((m) => [m.id, m.nome])
   ], atual));
 }
@@ -558,9 +559,9 @@ function desenharBoletim() {
 }
 
 function regrasRota(tipo, rota) {
-  if (tipo === 'funeral') return 'Prioridade alta (urgente)';
-  if (tipo === 'uncao') return 'Prioridade alta se marcado como urgente';
-  if (tipo === 'movimento') return 'Usa o email próprio do movimento (se existir), com CC para o email geral';
+  if (tipo === 'funeral') return 'Registo interno (telefone/balcão) · Prioridade alta (urgente)';
+  if (tipo === 'uncao') return 'Registo interno (telefone/balcão; sem formulário no site) · Urgente se assinalado';
+  if (tipo === 'movimento') return 'Segue para o Cartório, que encaminha (ou email próprio do movimento com CC ao Cartório)';
   return rota.rotaLabel;
 }
 
@@ -577,7 +578,6 @@ function desenharReencaminhamento() {
         const ativo = chave === modoAtual;
         return h('label', {
           className: 'opcao opcao--cartao',
-          htmlFor: `modo-email-${chave}`,
           'data-ativo': ativo
         },
         h('input', {
@@ -637,14 +637,14 @@ function desenharReencaminhamento() {
         h('tbody', {}, linhasRotas))),
     ...(movsComEmail.length
       ? [
-        h('h4', {}, 'Movimentos com email próprio'),
+        h('h4', {}, 'Movimentos com email próprio configurado nesta sessão'),
         h('ul', { className: 'lista-simples' }, movsComEmail.map((m) => h('li', {},
           h('span', {},
             h('strong', {}, m.nome),
-            h('span', {}, `${m.email}${m.email !== EMAIL_GERAL ? ` (CC: ${EMAIL_GERAL})` : ''}`)))))
+            h('span', {}, `${m.email}${m.email.toLowerCase() !== EMAIL_CARTORIO.toLowerCase() ? ` (CC: ${EMAIL_CARTORIO})` : ''}`)))))
       ]
       : []),
-    h('p', { className: 'dica' }, `Os restantes movimentos sem email próprio configurado reencaminham para ${EMAIL_GERAL}.`));
+    h('p', { className: 'dica' }, `Todos os pedidos para movimentos (sem email próprio configurado) seguem para ${EMAIL_CARTORIO}, que os encaminha.`));
 
   const emails = transporte.listarEmailsSimulados();
   $('reencaminhamento-historico').replaceChildren(

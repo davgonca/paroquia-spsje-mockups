@@ -95,8 +95,8 @@
             </div>
             <p id="registo-funeral" class="alerta alerta--urgente" hidden>Um funeral fica no topo da lista, marcado como urgente.</p>
             <div id="registo-uncao" class="grupo" hidden>
-              <p class="alerta">Em urgência ou perigo de vida, dê prioridade ao contacto telefónico. Por proteção de dados (RGPD), nunca escreva diagnósticos, sintomas nem dados clínicos.</p>
-              <label for="r-urgente" class="opcao opcao--larga">
+              <p class="alerta">Registo interno após telefonema ou visita ao balcão (não existe formulário online). Por proteção de dados (RGPD), nunca escreva diagnósticos, sintomas nem dados clínicos.</p>
+              <label class="opcao opcao--larga">
                 <input type="checkbox" id="r-urgente" name="urgente">
                 <span>Pedido urgente (fica no topo da lista junto aos funerais)</span>
               </label>
@@ -147,7 +147,7 @@
             </div>
             <div class="campo">
               <label for="r-email-contacto">Email para resposta (facultativo)</label>
-              <input type="email" id="r-email-contacto" name="emailContacto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="r-email-contacto-dica">
+              <input type="email" id="r-email-contacto" name="emailContacto" autocomplete="off" spellcheck="false" aria-describedby="r-email-contacto-dica">
               <p id="r-email-contacto-dica" class="dica">Se indicado, fica como endereço «Responder a» no reencaminhamento.</p>
             </div>
             <div class="campo">
@@ -306,10 +306,10 @@
               </div>
               <div class="campo">
                 <label for="m-email">Email de contacto do movimento (facultativo)</label>
-                <input type="email" id="m-email" name="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="m-email-dica">
-                <p id="m-email-dica" class="dica">Se ficar vazio, os pedidos deste movimento reencaminham para o email geral da paróquia.</p>
+                <input type="email" id="m-email" name="email" autocomplete="off" spellcheck="false" aria-describedby="m-email-dica">
+                <p id="m-email-dica" class="dica">Se ficar vazio, os pedidos deste movimento seguem para o Cartório Paroquial, que os encaminha.</p>
               </div>
-              <label for="m-exemplo" class="opcao opcao--larga">
+              <label class="opcao opcao--larga">
                 <input type="checkbox" id="m-exemplo" name="exemplo">
                 <span>Marcar como exemplo por confirmar (desmarque quando confirmado)</span>
               </label>

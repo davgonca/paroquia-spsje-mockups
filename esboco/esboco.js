@@ -105,7 +105,9 @@ function atualizarEspeciais(estado, hoje) {
     titulo.textContent = `${esp.nome} (${diaSemanaCurto(esp.data)} ${dataCurta(esp.data)}): `;
 
     const partes = [];
-    partes.push(esp.missas.length ? `Missas às ${esp.missas.join(', ')}` : 'Sem Missa');
+    partes.push(esp.missas.length
+      ? `${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${esp.missas.join(', ')}`
+      : 'Sem Missa');
     if (esp.lausperene) partes.push(`Lausperene ${esp.lausperene}`);
     if (esp.cartorioFechado) partes.push('Cartório fechado');
 
