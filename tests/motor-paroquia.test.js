@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../shared/motor-paroquia.js';
+import * as dados from '../shared/paroquia-data.js';
 
 const AGORA = new Date('2026-12-22T15:00:00Z'); // terça-feira, 15h00 em Lisboa
 const HOJE = '2026-12-22';
@@ -213,7 +214,10 @@ test('horário semanal: muda só o dia escolhido e ordena as horas', () => {
   const e = m.guardarMissasDaSemana({ ...novo(), especiais: [] }, 1, '19h00 e 9h30, 19h00');
   assert.deepEqual(m.missasDoDia(e, '2026-12-28').map((x) => x.hora), ['9h30', '19h00']);
   assert.deepEqual(m.missasDoDia(e, '2026-12-29').map((x) => x.hora), ['19h00']);
-  assert.throws(() => m.guardarMissasDaSemana(e, 1, '19:00'), /10h00/);
+  const comDoisPontos = m.guardarMissasDaSemana(e, 1, '19:00');
+  assert.deepEqual(m.missasDoDia(comDoisPontos, '2026-12-28').map((x) => x.hora), ['19h00']);
+  assert.throws(() => m.guardarMissasDaSemana(e, 1, '25:00'), /10h00/);
+  assert.throws(() => m.guardarMissasDaSemana(e, 1, '19m00'), /10h00/);
 });
 
 test('horário do Cartório: aceita períodos válidos e recusa os trocados', () => {
@@ -299,4 +303,376 @@ test('quem ainda espera resposta aparece antes de quem já a teve', () => {
   assert.deepEqual(nomes(), ['Antigo', 'Recente']);
   e = m.responder(e, e.pedidos[0].id, 'Bom dia', 'secretariado', AGORA);
   assert.deepEqual(nomes(), ['Recente', 'Antigo']);
+});
+
+test('dados oficiais: contactos, 6 Sacramentos (+ nota Ordem), movimentos, áreas, boletins e rotas', () => {
+  assert.equal(dados.CONTACTOS.telefone, '+351 21 466 1819');
+  assert.equal(dados.CONTACTOS.mbway, '91 742 70 53');
+  assert.equal(dados.CONTACTOS.emailCartorio, 'cartorio@paroquiaspedroesjoao.pt');
+  assert.equal(dados.CONTACTOS.emailGeral, 'geral@paroquiaspedroesjoao.pt');
+  assert.equal(dados.CONTACTOS.centroSocial.url, 'https://cspspsje.pt/inicio/');
+
+  assert.equal(dados.SACRAMENTOS.length, 6);
+  assert.deepEqual(
+    dados.SACRAMENTOS.map((s) => s.id),
+    ['batismo', 'eucaristia', 'crisma', 'reconciliacao', 'uncao', 'matrimonio']
+  );
+  const reconciliacao = dados.SACRAMENTOS.find((s) => s.id === 'reconciliacao');
+  assert.equal(reconciliacao.tipoPedido, null);
+  const uncao = dados.SACRAMENTOS.find((s) => s.id === 'uncao');
+  assert.equal(uncao.urgenciaTelefonica, true);
+  assert.match(dados.NOTA_ORDEM.titulo, /Ordem/);
+
+  assert.equal(dados.CATEGORIAS_MOVIMENTOS.length, 4);
+  assert.equal(dados.MOVIMENTOS.length, 12);
+  assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo === false).length, 8);
+  assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo === true).length, 4);
+  dados.MOVIMENTOS.forEach((x) => {
+    assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(x.categoria), x.id);
+    assert.equal(typeof x.exemplo, 'boolean', x.id);
+  });
+  assert.equal(dados.MOVIMENTOS.find((x) => x.id === 'agrupamento-1246').email, 'comunicacao.1246@escutismo.pt');
+
+  assert.equal(dados.AREAS_PASTORAIS.length, 4);
+  assert.equal(dados.BOLETINS_ARQUIVO.length, 3);
+  Object.keys(m.TIPOS).forEach((tipo) => {
+    assert.ok(Object.hasOwn(dados.ROTAS_REENCAMINHAMENTO, tipo), tipo);
+  });
+});
+
+test('lerHora aceita formatos humanos (10:00, 10h, 09:30, 9h) e recusa horas inválidas', () => {
+  assert.equal(m.lerHora('10h00'), '10h00');
+  assert.equal(m.lerHora('10:00'), '10h00');
+  assert.equal(m.lerHora('10h'), '10h00');
+  assert.equal(m.lerHora('9h30'), '9h30');
+  assert.equal(m.lerHora('09:30'), '9h30');
+  assert.equal(m.lerHora('9:30'), '9h30');
+  assert.equal(m.lerHora('9h'), '9h00');
+  assert.equal(m.lerHora('00:05'), '0h05');
+
+  for (const invalida of ['25:00', '24h00', '10h75', '10:60', '19m00', 'às dez', '10', '10:', '10h5', '']) {
+    assert.equal(m.lerHora(invalida), null, invalida);
+  }
+
+  const e = m.guardarMissasDaSemana({ ...novo(), especiais: [] }, 1, '10:00, 9h, 09:30');
+  assert.deepEqual(m.missasDoDia(e, '2026-12-28').map((x) => x.hora), ['9h00', '9h30', '10h00']);
+  const c = m.guardarHorarioCartorio(e, '09:30-12h, 16:00-18h00');
+  assert.equal(m.horarioDoDia(c, '2026-12-28').cartorio, '9h30–12h00 e 16h00–18h00');
+});
+
+test('proximaMissa devolve a próxima de hoje, avança para amanhã, respeita 1.º sábado e salta dias sem Missa', () => {
+  const base = { ...novo(), especiais: [] };
+
+  // Terça-feira 15h00 -> ainda há Missa hoje às 19h00
+  assert.deepEqual(m.proximaMissa(base, AGORA), {
+    data: '2026-12-22', hora: '19h00', local: dados.IGREJA, hoje: true, amanha: false, especial: ''
+  });
+
+  // Terça-feira às 19h00 (já começou) ou 20h00 -> avança para quarta-feira às 10h00
+  assert.deepEqual(m.proximaMissa(base, new Date('2026-12-22T19:00:00Z')), {
+    data: '2026-12-23', hora: '10h00', local: dados.IGREJA, hoje: false, amanha: true, especial: ''
+  });
+
+  // 1.º sábado do mês (2027-01-02 às 09h00) -> inclui 10h00; 2.º sábado (2027-01-09) -> só 19h00
+  assert.deepEqual(m.proximaMissa(base, new Date('2027-01-02T09:00:00Z')), {
+    data: '2027-01-02', hora: '10h00', local: dados.IGREJA, hoje: true, amanha: false, especial: ''
+  });
+  assert.equal(m.proximaMissa(base, new Date('2027-01-09T09:00:00Z')).hora, '19h00');
+
+  // Domingo às 10h15 -> Igreja Paroquial às 11h30 (não mistura Capela quinzenal no cálculo automático)
+  assert.deepEqual(m.proximaMissa(base, new Date('2026-12-27T10:15:00Z')), {
+    data: '2026-12-27', hora: '11h30', local: dados.IGREJA, hoje: true, amanha: false, especial: ''
+  });
+
+  // Horário especial sem Missas na quarta-feira -> salta para quinta-feira 19h00
+  const semQuarta = m.guardarEspecial(base, { data: '2026-12-23', nome: 'Sem Missa (Exemplo)', missas: '' });
+  assert.deepEqual(m.proximaMissa(semQuarta, new Date('2026-12-22T20:00:00Z')), {
+    data: '2026-12-24', hora: '19h00', local: dados.IGREJA, hoje: false, amanha: false, especial: ''
+  });
+
+  // Horário especial com Missa própria -> devolve hora e nome do dia especial
+  const comFesta = m.guardarEspecial(base, { data: '2026-12-23', nome: 'Festa (Exemplo)', missas: '12:00' });
+  assert.deepEqual(m.proximaMissa(comFesta, new Date('2026-12-22T20:00:00Z')), {
+    data: '2026-12-23', hora: '12h00', local: dados.IGREJA, hoje: false, amanha: true, especial: 'Festa (Exemplo)'
+  });
+
+  // Horário de verão em Lisboa (UTC+1): 18:30Z = 19h30 em Lisboa -> passa a quarta-feira 10h00
+  assert.equal(m.proximaMissa(base, new Date('2027-07-06T18:30:00Z')).data, '2027-07-07');
+
+  // Sem nenhuma Missa nos próximos 14 dias -> devolve null
+  const vazio = { ...base, semanal: { ...base.semanal, missas: [[], [], [], [], [], [], []], primeiroSabado: [] } };
+  assert.equal(m.proximaMissa(vazio, AGORA), null);
+});
+
+test('estadoCartorio deteta aberto, fechado entre períodos, fim de semana e dia especial fechado', () => {
+  const base = { ...novo(), especiais: [] };
+
+  // Dia útil (terça-feira) às 10h30 e às 16h30 -> aberto
+  assert.deepEqual(m.estadoCartorio(base, new Date('2026-12-22T10:30:00Z')), {
+    aberto: true, horarioHoje: '10h00–12h00 e 16h00–18h00', especial: '', proximoDia: null, proximoHorario: ''
+  });
+  assert.equal(m.estadoCartorio(base, new Date('2026-12-22T16:30:00Z')).aberto, true);
+
+  // Dia útil às 13h00 (pausa de almoço) -> fechado, próxima abertura ainda hoje às 16h00–18h00
+  assert.deepEqual(m.estadoCartorio(base, new Date('2026-12-22T13:00:00Z')), {
+    aberto: false, horarioHoje: '10h00–12h00 e 16h00–18h00', especial: '', proximoDia: '2026-12-22', proximoHorario: '16h00–18h00'
+  });
+
+  // Dia útil depois das 18h00 -> fechado, próxima abertura amanhã 10h00–12h00
+  assert.deepEqual(m.estadoCartorio(base, new Date('2026-12-22T18:30:00Z')), {
+    aberto: false, horarioHoje: '10h00–12h00 e 16h00–18h00', especial: '', proximoDia: '2026-12-23', proximoHorario: '10h00–12h00'
+  });
+
+  // Sábado às 11h00 -> fechado, salta domingo e abre segunda-feira 2026-12-28
+  assert.deepEqual(m.estadoCartorio(base, new Date('2026-12-26T11:00:00Z')), {
+    aberto: false, horarioHoje: 'Fechado', especial: '', proximoDia: '2026-12-28', proximoHorario: '10h00–12h00'
+  });
+
+  // Dia especial com cartorioFechado: true -> fechado às 10h30 e assinala o nome especial
+  const feriado = m.guardarEspecial(base, { data: '2026-12-22', nome: 'Feriado (Exemplo)', missas: '10h00', cartorioFechado: true });
+  assert.deepEqual(m.estadoCartorio(feriado, new Date('2026-12-22T10:30:00Z')), {
+    aberto: false, horarioHoje: 'Fechado', especial: 'Feriado (Exemplo)', proximoDia: '2026-12-23', proximoHorario: '10h00–12h00'
+  });
+
+  // Horário de verão em Lisboa (UTC+1): 09:30Z = 10h30 em Lisboa (segunda-feira) -> aberto
+  assert.equal(m.estadoCartorio(base, new Date('2027-07-05T09:30:00Z')).aberto, true);
+
+  // Fronteiras exatas (10h00 aberto, 12h00 já fechado) e horário editado pelo Cartório
+  assert.equal(m.estadoCartorio(base, new Date('2026-12-22T10:00:00Z')).aberto, true);
+  assert.equal(m.estadoCartorio(base, new Date('2026-12-22T12:00:00Z')).aberto, false);
+  const editado = m.guardarHorarioCartorio(base, '09:30-13:00');
+  assert.equal(m.estadoCartorio(editado, new Date('2026-12-22T12:30:00Z')).aberto, true);
+});
+
+test('registarPedido exige consentimento RGPD no site, aceita novos tipos e prioriza Unção urgente', () => {
+  const base = { ...novo(), pedidos: [] };
+
+  // Site sem consentimento RGPD é recusado
+  assert.throws(
+    () => m.registarPedido(base, { tipo: 'crisma', origem: 'site', nome: 'João (Exemplo)', contacto: '000 000 010' }, 'secretariado', AGORA),
+    (erro) => Boolean(erro.campos.consentimentoRgpd)
+  );
+
+  // Telefone e balcão não exigem consentimentoRgpd
+  let e = m.registarPedido(base, {
+    tipo: 'uncao', origem: 'telefone', nome: 'Família Silva (Exemplo)', contacto: '000 000 011',
+    urgente: true, subtipo: 'Casa', pormenores: 'Visita hoje ao fim da tarde.'
+  }, 'secretariado', new Date('2026-12-22T15:05:00Z'));
+
+  e = m.registarPedido(e, {
+    tipo: 'crisma', origem: 'site', nome: 'Inês (Exemplo)', contacto: '000 000 012',
+    emailContacto: 'ines@exemplo.invalid', subtipo: 'Adultos', consentimentoRgpd: true
+  }, 'secretariado', new Date('2026-12-22T15:00:00Z'));
+
+  e = m.registarPedido(e, {
+    tipo: 'acolhimento', origem: 'site', nome: 'Carlos (Exemplo)', contacto: '000 000 013', consentimentoRgpd: true
+  }, 'secretariado', new Date('2026-12-22T15:02:00Z'));
+
+  e = m.registarPedido(e, {
+    tipo: 'movimento', origem: 'site', nome: 'Beatriz (Exemplo)', contacto: '000 000 014',
+    movimentoId: 'agrupamento-1246', consentimentoRgpd: true
+  }, 'secretariado', new Date('2026-12-22T15:03:00Z'));
+
+  e = m.registarPedido(e, {
+    tipo: 'uncao', origem: 'balcao', nome: 'Manuel (Exemplo)', contacto: '000 000 015', urgente: false
+  }, 'secretariado', new Date('2026-12-22T14:50:00Z'));
+
+  // Email inválido em emailContacto é recusado
+  assert.throws(
+    () => m.registarPedido(e, { tipo: 'batizado', origem: 'site', nome: 'A', contacto: '000', emailContacto: 'nao-e-email', consentimentoRgpd: true }, 'secretariado', AGORA),
+    (erro) => Boolean(erro.campos.emailContacto)
+  );
+
+  // Unção urgente sobe ao topo junto aos funerais (mesmo sendo mais recente); Unção não urgente fica na ordem normal
+  const ordenados = m.ordenarPedidos(e.pedidos);
+  assert.equal(ordenados[0].tipo, 'uncao');
+  assert.equal(ordenados[0].urgente, true);
+  assert.equal(m.eUrgente(ordenados[0]), true);
+  assert.equal(m.eUrgente(e.pedidos.find((p) => p.nome === 'Manuel (Exemplo)')), false);
+
+  // Depois de concluída, a Unção urgente deixa de ser urgente
+  const concluido = m.mudarEstado(e, ordenados[0].id, 'concluido', 'paroco', AGORA);
+  assert.equal(m.eUrgente(concluido.pedidos.find((p) => p.id === ordenados[0].id)), false);
+  assert.equal(m.ordenarPedidos(concluido.pedidos).at(-1).id, ordenados[0].id);
+});
+
+test('reencaminharPedido: resumo_estruturado por tipo e movimento, e aviso_minimo sem dados pessoais', () => {
+  let e = { ...novo(), pedidos: [] };
+
+  // 1. Batizado com emailContacto
+  e = m.registarPedido(e, {
+    tipo: 'batizado', origem: 'site', nome: 'Sofia Teste (Exemplo)', contacto: '910 000 111',
+    emailContacto: 'sofia.teste@exemplo.invalid', pormenores: 'Batismo em maio.', consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const pBatizado = e.pedidos.at(-1);
+  const mailBatizado = m.reencaminharPedido(e, pBatizado);
+  assert.equal(mailBatizado.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailBatizado.cc, '');
+  assert.equal(mailBatizado.assunto, `[Batizado] ${pBatizado.id}`);
+  assert.equal(mailBatizado.responderA, 'sofia.teste@exemplo.invalid');
+  assert.equal(mailBatizado.prioridade, 'normal');
+  assert.equal(mailBatizado.modo, 'resumo_estruturado');
+  assert.match(mailBatizado.corpo, /Sofia Teste \(Exemplo\)/);
+  assert.match(mailBatizado.corpo, /910 000 111/);
+  assert.match(mailBatizado.corpo, /Batismo em maio\./);
+  assert.match(mailBatizado.avisoRgpd, /RGPD/);
+  assert.ok(mailBatizado.rotaLabel);
+
+  // 2. Movimento Agrupamento 1246 -> email próprio do movimento
+  e = m.registarPedido(e, {
+    tipo: 'movimento', origem: 'site', nome: 'Tiago (Exemplo)', contacto: '910 000 222',
+    movimentoId: 'agrupamento-1246', pormenores: 'Inscrição nos Lobitos.', consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const pEscut = e.pedidos.at(-1);
+  const mailEscut = m.reencaminharPedido(e, pEscut);
+  assert.equal(mailEscut.para, 'comunicacao.1246@escutismo.pt');
+  assert.equal(mailEscut.cc, dados.EMAIL_GERAL);
+  assert.match(mailEscut.assunto, /\[Movimento: Agrupamento 1246/);
+  assert.ok(mailEscut.assunto.includes(pEscut.id));
+
+  // 3. Movimento sem email próprio -> fallback para geral@paroquiaspedroesjoao.pt
+  e = m.registarPedido(e, {
+    tipo: 'movimento', origem: 'site', nome: 'Rita (Exemplo)', contacto: '910 000 333',
+    movimentoId: 'mar-solidario', pormenores: 'Quero ajudar.', consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const pMar = e.pedidos.at(-1);
+  const mailMar = m.reencaminharPedido(e, pMar);
+  assert.equal(mailMar.para, dados.EMAIL_GERAL);
+  assert.equal(mailMar.cc, '');
+  assert.equal(mailMar.assunto, `[Movimento: Mar Solidário] ${pMar.id}`);
+
+  // 4. Unção urgente e não urgente, acolhimento (com email no campo contacto) e funeral
+  e = m.registarPedido(e, {
+    tipo: 'uncao', origem: 'telefone', nome: 'Família Costa (Exemplo)', contacto: '910 000 444',
+    urgente: true, pormenores: 'Pedido de visita ao lar.'
+  }, 'secretariado', AGORA);
+  const pUncao = e.pedidos.at(-1);
+  const mailUncao = m.reencaminharPedido(e, pUncao);
+  assert.equal(mailUncao.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailUncao.cc, dados.EMAIL_GERAL);
+  assert.equal(mailUncao.prioridade, 'alta');
+  assert.equal(mailUncao.assunto, `[URGENTE · Unção dos Doentes] ${pUncao.id}`);
+  assert.match(mailUncao.avisoRgpd, /clínicos/i);
+
+  e = m.registarPedido(e, {
+    tipo: 'uncao', origem: 'site', nome: 'Teresa (Exemplo)', contacto: '910 000 445',
+    urgente: false, consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const mailUncaoNormal = m.reencaminharPedido(e, e.pedidos.at(-1));
+  assert.equal(mailUncaoNormal.cc, '');
+  assert.equal(mailUncaoNormal.prioridade, 'normal');
+  assert.match(mailUncaoNormal.assunto, /^\[Unção dos Doentes\]/);
+
+  e = m.registarPedido(e, {
+    tipo: 'acolhimento', origem: 'site', nome: 'Jorge (Exemplo)', contacto: 'jorge@exemplo.invalid',
+    consentimentoRgpd: true
+  }, 'secretariado', AGORA);
+  const mailAcolhimento = m.reencaminharPedido(e, e.pedidos.at(-1));
+  assert.equal(mailAcolhimento.para, dados.EMAIL_GERAL);
+  assert.equal(mailAcolhimento.responderA, 'jorge@exemplo.invalid');
+
+  e = m.registarPedido(e, {
+    tipo: 'funeral', origem: 'telefone', nome: 'Família (Exemplo)', contacto: '910 000 446'
+  }, 'secretariado', AGORA);
+  const mailFuneral = m.reencaminharPedido(e, e.pedidos.at(-1));
+  assert.equal(mailFuneral.para, dados.EMAIL_CARTORIO);
+  assert.equal(mailFuneral.cc, dados.EMAIL_GERAL);
+  assert.equal(mailFuneral.prioridade, 'alta');
+  assert.match(mailFuneral.assunto, /^\[URGENTE · Funeral\]/);
+
+  // 5. Missa em modo aviso_minimo -> ZERO dados pessoais nem responderA pessoal
+  e = m.registarPedido(e, missa({
+    origem: 'site', nome: 'Helena Privada (Exemplo)', contacto: '910 000 555',
+    emailContacto: 'helena@exemplo.invalid', intencao: 'Intenção muito confidencial',
+    pormenores: 'Nota reservada pessoal', consentimentoRgpd: true
+  }), 'secretariado', AGORA);
+  const eMinimo = m.mudarModoEmail(e, 'aviso_minimo', 'paroco');
+  for (const p of eMinimo.pedidos) {
+    const mail = m.reencaminharPedido(eMinimo, p);
+    assert.equal(mail.modo, 'aviso_minimo');
+    assert.equal(mail.responderA, '');
+    assert.ok(mail.corpo.includes(p.id));
+    const serializado = `${mail.assunto}\n${mail.corpo}\n${mail.responderA}`;
+    [p.nome, p.contacto, p.emailContacto, p.intencao, p.pormenores].filter(Boolean).forEach((segredo) => {
+      assert.equal(serializado.includes(segredo), false, `Vazou "${segredo}" em aviso_minimo`);
+    });
+  }
+});
+
+test('mudarModoEmail é reservado ao pároco, valida modo e mantém imutabilidade', () => {
+  const e = novo();
+  assert.equal(e.reencaminhamento.modoEmail, 'resumo_estruturado');
+  assert.throws(() => m.mudarModoEmail(e, 'aviso_minimo', 'secretariado'), /pároco/);
+  assert.throws(() => m.mudarModoEmail(e, 'desconhecido', 'paroco'), /modo/i);
+
+  const antes = JSON.stringify(e);
+  const atualizado = m.mudarModoEmail(e, 'aviso_minimo', 'paroco');
+  assert.equal(atualizado.reencaminhamento.modoEmail, 'aviso_minimo');
+  assert.equal(JSON.stringify(e), antes);
+});
+
+test('armazenamento migra automaticamente estado versao: 1 para versao: 2 preservando pedidos', () => {
+  const estadoV1 = {
+    versao: 1,
+    pedidos: [
+      {
+        id: 'PED-2026-042',
+        tipo: 'batizado',
+        origem: 'site',
+        estado: 'analise',
+        nome: 'Pedido Antigo (Exemplo)',
+        contacto: '000 000 042',
+        pormenores: 'Guardado na versão 1.',
+        responsavel: 'Ana (Exemplo)',
+        criadoEm: '2026-12-10T10:00:00.000Z',
+        historico: [{ em: '2026-12-10T10:00:00.000Z', autor: 'Site', tipo: 'registo', texto: 'Pedido recebido (Site)' }]
+      }
+    ],
+    semanal: structuredClone(dados.SEMANAL),
+    capelaSem: ['2026-12-27'],
+    aviso: { ativo: true, texto: 'Aviso antigo' },
+    movimentos: [
+      { id: 'agrupamento-1246', nome: 'Agrupamento 1246', resumo: 'Resumo editado pelo Cartório.' },
+      { id: 'movimento-personalizado', nome: 'Grupo Teste (Exemplo)', resumo: 'Criado na v1.' }
+    ],
+    especiais: [],
+    boletim: {
+      delegadoAte: '',
+      rascunho: { titulo: 'T', texto: 'X' },
+      publicado: null
+    }
+  };
+
+  const mapa = new Map([[m.CHAVE, JSON.stringify(estadoV1)]]);
+  const armazem = m.criarArmazem({
+    getItem: (k) => mapa.get(k) ?? null,
+    setItem: (k, v) => mapa.set(k, v)
+  }, () => AGORA);
+
+  const migrado = armazem.ler();
+  assert.equal(migrado.versao, 2);
+  assert.equal(migrado.pedidos.length, 1);
+  assert.equal(migrado.pedidos[0].id, 'PED-2026-042');
+  assert.equal(migrado.pedidos[0].nome, 'Pedido Antigo (Exemplo)');
+  assert.deepEqual(migrado.reencaminhamento, { modoEmail: 'resumo_estruturado' });
+  assert.deepEqual(migrado.emailsSimulados, []);
+  assert.equal(migrado.aviso.texto, 'Aviso antigo');
+  assert.deepEqual(migrado.capelaSem, ['2026-12-27']);
+
+  const escuteiros = migrado.movimentos.find((x) => x.id === 'agrupamento-1246');
+  assert.equal(escuteiros.resumo, 'Resumo editado pelo Cartório.');
+  assert.equal(escuteiros.categoria, 'Juventude e Escutismo');
+  assert.equal(escuteiros.exemplo, false);
+  assert.equal(escuteiros.email, 'comunicacao.1246@escutismo.pt');
+
+  const personalizado = migrado.movimentos.find((x) => x.id === 'movimento-personalizado');
+  assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(personalizado.categoria));
+  assert.equal(personalizado.exemplo, false);
+
+  // Estado v1 corrompido (sem boletim) continua a cair nos exemplos (versao 2)
+  const { boletim, ...corrompidoV1 } = estadoV1;
+  mapa.set(m.CHAVE, JSON.stringify(corrompidoV1));
+  const fallback = m.criarArmazem({ getItem: (k) => mapa.get(k) ?? null, setItem() {} }, () => AGORA).ler();
+  assert.equal(fallback.versao, 2);
+  assert.equal(fallback.pedidos.length, 7);
 });

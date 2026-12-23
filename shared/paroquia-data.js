@@ -1,4 +1,4 @@
-/* Dados oficiais da paróquia (cartaz) usados pelas maquetes. */
+/* Dados oficiais da paróquia (cartaz e especificação) usados pelas maquetes e pelo Painel do Cartório. */
 
 export const IGREJA = 'Igreja Paroquial';
 export const CAPELA = 'Capela de N.ª Sr.ª do Livramento';
@@ -29,14 +29,402 @@ export const SEMANAL = {
 };
 
 export const EMAIL_CARTORIO = 'cartorio@paroquiaspedroesjoao.pt';
+export const EMAIL_GERAL = 'geral@paroquiaspedroesjoao.pt';
+
+export const CONTACTOS = {
+  paroquia: 'Paróquia de São Pedro e São João do Estoril',
+  patriarcado: 'Patriarcado de Lisboa',
+  vigararia: 'Vigararia de Cascais',
+  paroco: 'Padre Paulo Jorge Ferregatão Neves Figueira',
+  moradaIgreja: 'Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril',
+  moradaCapela: 'Largo do Livramento, 2765-382 Estoril',
+  telefone: '+351 21 466 1819',
+  telefoneHref: 'tel:+351214661819',
+  urgenciaForaDeHoras: 'Contacto a indicar pela paróquia',
+  emailGeral: EMAIL_GERAL,
+  emailCartorio: EMAIL_CARTORIO,
+  facebook: 'https://www.facebook.com/spedrosjoao/',
+  facebookHandle: '@spedrosjoao',
+  mbway: '91 742 70 53',
+  comunidades: [
+    'São Pedro do Estoril',
+    'São João do Estoril',
+    'Areias',
+    'Atibá',
+    'Livramento',
+    'Galiza'
+  ],
+  centroSocial: {
+    nome: 'Centro Social Paroquial de S. Pedro e S. João do Estoril (CSPSPSJE)',
+    sigla: 'CSPSPSJE',
+    url: 'https://cspspsje.pt/inicio/',
+    resumo: 'Creche, Pré-Escolar, Apoio Domiciliário, Centro de Dia e Espaço ConVida.'
+  }
+};
+
+export const SACRAMENTOS = [
+  {
+    id: 'batismo',
+    nome: 'Batismo',
+    tipoPedido: 'batizado',
+    resumo: 'Porta de entrada na vida cristã e na comunidade paroquial. Inclui um breve encontro de preparação com os pais e padrinhos antes da celebração.',
+    antecedencia: 'Recomendada com antecedência mínima de 1 a 2 meses (prazo exato a confirmar com o Cartório).',
+    passos: [
+      'Enviar o pedido inicial ou contactar o Cartório para verificar datas disponíveis.',
+      'Entregar presencialmente a documentação necessária no Cartório Paroquial.',
+      'Participar na conversa de preparação com pais e padrinhos.'
+    ],
+    documentos: [
+      'Assento de nascimento da criança (apresentado presencialmente no Cartório).',
+      'Comprovativo de idoneidade dos padrinhos (emitido pela paróquia de residência, quando aplicável).'
+    ],
+    notaRgpd: 'Por proteção de dados (RGPD), não envie fotografias nem cópias de Cartão de Cidadão pelo site; os documentos são tratados presencialmente.',
+    notaParoco: 'Datas e horários de celebração a confirmar com o Cartório.',
+    acaoLabel: 'Iniciar pedido de Batismo',
+    urgenciaTelefonica: false,
+    subtipos: ['Criança', 'Jovem ou Adulto']
+  },
+  {
+    id: 'eucaristia',
+    nome: 'Eucaristia — 1.ª Comunhão e Catequese',
+    tipoPedido: 'catequese',
+    resumo: 'A preparação para a 1.ª Comunhão decorre integrada no percurso da Catequese Paroquial, acompanhando crianças e jovens do 1.º ao 10.º ano.',
+    antecedencia: 'Inscrições habituais no início do ano pastoral (setembro/outubro), com acolhimento durante o ano quando necessário.',
+    passos: [
+      'Preencher o pedido de contacto/pré-inscrição através do formulário ou no Cartório.',
+      'Confirmar o ano de catequese e o horário de grupo com a coordenação.',
+      'Participar nas reuniões de pais e celebrações comunitárias do ano.'
+    ],
+    documentos: [
+      'Indicação do ano escolar e paróquia de batismo (se batizado noutra paróquia, entregue posteriormente no Cartório).'
+    ],
+    notaRgpd: 'Nesta maquete de demonstração, nunca introduza dados reais de menores. Em produção, a inscrição exige consentimento do encarregado de educação (RGPD art. 9.º).',
+    notaParoco: 'Horários dos grupos de catequese confirmados no início de cada ano pastoral.',
+    acaoLabel: 'Iniciar pedido de Catequese',
+    urgenciaTelefonica: false,
+    subtipos: ['1.º ao 3.º ano (incl. 1.ª Comunhão)', '4.º ao 6.º ano', '7.º ao 10.º ano']
+  },
+  {
+    id: 'crisma',
+    nome: 'Confirmação (Crisma) — Jovens e Adultos',
+    tipoPedido: 'crisma',
+    resumo: 'Sacramento que confirma a graça do Batismo pelo dom do Espírito Santo, com dois percursos distintos: Jovens (em continuidade com a Catequese) e Adultos.',
+    antecedencia: 'Inscrição no início do ano pastoral para jovens (9.º/10.º ano) ou antes de cada ciclo de preparação de adultos na paróquia/Vigararia.',
+    passos: [
+      'Indicar no pedido se procura o percurso de Jovens ou o percurso de Adultos.',
+      'Reunir com a equipa responsável para confirmar calendário de encontros.',
+      'Entregar presencialmente a certidão de batismo recente para o processo canónico.'
+    ],
+    documentos: [
+      'Certidão de batismo recente (emitida há menos de 6 meses, entregue presencialmente).',
+      'Identificação do padrinho ou madrinha de Crisma.'
+    ],
+    notaRgpd: 'Os dados pessoais servem apenas para organizar o contacto da preparação; não envie anexos de identificação pelo site.',
+    notaParoco: 'Calendário de preparação de adultos articulado com a paróquia e a Vigararia de Cascais.',
+    acaoLabel: 'Iniciar pedido de Crisma',
+    urgenciaTelefonica: false,
+    subtipos: ['Jovens (Catequese 9.º/10.º ano)', 'Adultos']
+  },
+  {
+    id: 'reconciliacao',
+    nome: 'Reconciliação (Confissões)',
+    tipoPedido: null,
+    resumo: 'Sacramento do perdão e da paz interior. O encontro é sempre pessoal e confidencial, sem qualquer formulário escrito.',
+    antecedencia: 'Pode ser combinado pessoalmente antes ou depois das celebrações, ou por marcação através do Cartório.',
+    passos: [
+      'Consultar no Cartório ou junto da sacristia os momentos disponíveis com o pároco.',
+      'Para um acompanhamento mais tranquilo, combinar diretamente uma conversa pessoal.'
+    ],
+    documentos: [],
+    notaRgpd: 'Não existe formulário online para Confissões, para nunca recolher matérias de consciência nem dados íntimos por escrito.',
+    notaParoco: 'O horário regular de confissões não consta do cartaz oficial e aguarda confirmação do pároco.',
+    acaoLabel: 'Contactar o Cartório / Acolhimento',
+    urgenciaTelefonica: false,
+    subtipos: []
+  },
+  {
+    id: 'uncao',
+    nome: 'Unção dos Doentes',
+    tipoPedido: 'uncao',
+    resumo: 'Sacramento de conforto, força e paz para quem enfrenta doença grave, idade avançada ou preparação para uma intervenção cirúrgica.',
+    antecedencia: 'Em perigo de vida ou urgência hospitalar, ligue de imediato para o Cartório (+351 21 466 1819). Para visita pastoral planeada, pode usar o pedido abaixo.',
+    passos: [
+      'Em urgência imediata ou perigo de vida, telefonar diretamente (não esperar por resposta escrita).',
+      'Para visita planeada a casa ou lar, deixar apenas o nome de contacto, telefone e zona/local aproximado.',
+      'O Cartório ou o pároco entra em contacto para combinar o momento da celebração.'
+    ],
+    documentos: [],
+    notaRgpd: 'Proteção reforçada (RGPD art. 9.º): não escreva diagnósticos, sintomas nem dados clínicos no formulário. Indique apenas o contacto e a disponibilidade.',
+    notaParoco: 'Fora do horário do Cartório: «Contacto a indicar pela paróquia».',
+    acaoLabel: 'Pedir visita pastoral (Unção dos Doentes)',
+    urgenciaTelefonica: true,
+    subtipos: ['Casa', 'Lar / Residência', 'Preparação pré-operatória']
+  },
+  {
+    id: 'matrimonio',
+    nome: 'Matrimónio',
+    tipoPedido: 'casamento',
+    resumo: 'Acompanhamento dos noivos na preparação espiritual e canónica para celebrar o casamento na Igreja.',
+    antecedencia: 'Recomendada com cerca de 6 meses de antecedência para o processo canónico e preparação de noivos (prazo exato a confirmar com o Cartório).',
+    passos: [
+      'Contactar o Cartório com antecedência para reservar data e abrir o processo.',
+      'Realizar o percurso de preparação de noivos (CPM ou acompanhamento indicado).',
+      'Entregar presencialmente as certidões de batismo recentes e tratar do processo civil.'
+    ],
+    documentos: [
+      'Certidões de batismo recentes dos noivos (entregues presencialmente no Cartório).',
+      'Processo civil de casamento (certificado para casamento católico) e comprovativo de preparação de noivos.'
+    ],
+    notaRgpd: 'Não anexe documentos civis ou de identificação pelo site; todo o processo documental decorre no Cartório.',
+    notaParoco: 'Antecedência exata e datas disponíveis a confirmar com o Cartório Paroquial.',
+    acaoLabel: 'Iniciar pedido de Matrimónio',
+    urgenciaTelefonica: false,
+    subtipos: ['Celebração na Igreja Paroquial', 'Preparação / Processo noutra paróquia']
+  }
+];
+
+export const NOTA_ORDEM = {
+  id: 'ordem',
+  titulo: '7.º Sacramento — Ordem (Sacerdócio e Diaconado)',
+  texto: 'O Sacramento da Ordem não tem formulário administrativo paroquial. Quem sente inquietação vocacional ou deseja discernir o chamamento ao sacerdócio ou ao diaconado é convidado a conversar pessoalmente com o pároco, Padre Paulo Figueira, ou a conhecer o acompanhamento vocacional do Patriarcado de Lisboa através da porta de acolhimento.',
+  acaoLabel: 'Pedir conversa pastoral',
+  tipoPedido: 'acolhimento'
+};
+
+export const CATEGORIAS_MOVIMENTOS = [
+  'Liturgia',
+  'Caridade e Ação Social',
+  'Juventude e Escutismo',
+  'Formação e Comunidade'
+];
 
 export const MOVIMENTOS = [
-  { id: 'agrupamento-1246', nome: 'Agrupamento 1246', resumo: 'Educação pelo escutismo dos 6 aos 22 anos.' },
-  { id: 'fna', nome: 'FNA', resumo: 'Fraternidade de Nuno Álvares: serviço e fraternidade.' },
-  { id: 'mar-solidario', nome: 'Mar Solidário', resumo: 'Apoio próximo e solidariedade ativa na comunidade.' },
-  { id: 'conferencia-vicentina', nome: 'Conferência Vicentina', resumo: 'Acompanhamento de famílias carenciadas da paróquia.' },
-  { id: 'ministros-da-palavra', nome: 'Ministros da Palavra', resumo: 'Proclamação da Palavra nas celebrações litúrgicas.' },
-  { id: 'acolitos', nome: 'Acólitos', resumo: 'Serviço ao altar nas Eucaristias e solenidades.' },
-  { id: 'areias', nome: 'Areias', resumo: 'Núcleo das Areias (descrição a completar pelo grupo).' },
-  { id: 'catequese', nome: 'Catequese Paroquial', resumo: 'Acompanhamento de crianças e jovens na fé.' }
+  {
+    id: 'agrupamento-1246',
+    nome: 'Agrupamento 1246 — Escuteiros (CNE)',
+    resumo: 'Educação pelo escutismo dos 6 aos 22 anos.',
+    categoria: 'Juventude e Escutismo',
+    exemplo: false,
+    email: 'comunicacao.1246@escutismo.pt'
+  },
+  {
+    id: 'fna',
+    nome: 'FNA — Fraternidade de Nuno Álvares',
+    resumo: 'Fraternidade de Nuno Álvares: serviço e fraternidade de antigos escuteiros.',
+    categoria: 'Juventude e Escutismo',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'mar-solidario',
+    nome: 'Mar Solidário',
+    resumo: 'Apoio próximo e solidariedade ativa na comunidade.',
+    categoria: 'Caridade e Ação Social',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'conferencia-vicentina',
+    nome: 'Conferência Vicentina',
+    resumo: 'Acompanhamento de famílias carenciadas da paróquia.',
+    categoria: 'Caridade e Ação Social',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'ministros-da-palavra',
+    nome: 'Ministros da Palavra',
+    resumo: 'Proclamação da Palavra nas celebrações litúrgicas.',
+    categoria: 'Liturgia',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'acolitos',
+    nome: 'Acólitos',
+    resumo: 'Serviço ao altar nas Eucaristias e solenidades.',
+    categoria: 'Liturgia',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'areias',
+    nome: 'Areias',
+    resumo: 'Núcleo das Areias (descrição a completar pelo núcleo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'catequese',
+    nome: 'Catequese Paroquial',
+    resumo: 'Acompanhamento de crianças e jovens na fé (1.º ao 10.º ano).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'coro-paroquial',
+    nome: 'Coro Paroquial',
+    resumo: 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).',
+    categoria: 'Liturgia',
+    exemplo: true,
+    email: ''
+  },
+  {
+    id: 'grupo-de-jovens',
+    nome: 'Grupo de Jovens',
+    resumo: 'Encontros de partilha, oração e serviço para jovens da paróquia (exemplo a confirmar).',
+    categoria: 'Juventude e Escutismo',
+    exemplo: true,
+    email: ''
+  },
+  {
+    id: 'ministros-comunhao',
+    nome: 'Ministros Extraordinários da Comunhão',
+    resumo: 'Apoio na distribuição da Comunhão na igreja e visita a doentes (exemplo a confirmar).',
+    categoria: 'Liturgia',
+    exemplo: true,
+    email: ''
+  },
+  {
+    id: 'pastoral-familiar',
+    nome: 'Pastoral Familiar',
+    resumo: 'Acompanhamento de casais, preparação para o Matrimónio e vida em família (exemplo a confirmar).',
+    categoria: 'Formação e Comunidade',
+    exemplo: true,
+    email: ''
+  }
 ];
+
+export const AREAS_PASTORAIS = [
+  {
+    id: 'liturgia',
+    nome: 'Liturgia e Celebração',
+    categoria: 'Liturgia',
+    resumo: 'Preparação e dignidade das Eucaristias, do Lausperene e dos tempos litúrgicos, em serviço ao altar e à Palavra.'
+  },
+  {
+    id: 'caridade',
+    nome: 'Caridade e Ação Social',
+    categoria: 'Caridade e Ação Social',
+    resumo: 'Proximidade concreta às famílias e pessoas mais frágeis da comunidade, em articulação com o Centro Social Paroquial.'
+  },
+  {
+    id: 'juventude',
+    nome: 'Juventude e Escutismo',
+    categoria: 'Juventude e Escutismo',
+    resumo: 'Caminhada educativa, serviço e espírito de comunidade para crianças, jovens e antigos escuteiros.'
+  },
+  {
+    id: 'formacao',
+    nome: 'Formação, Catequese e Comunidade',
+    categoria: 'Formação e Comunidade',
+    resumo: 'Iniciação cristã, preparação dos Sacramentos, acompanhamento das famílias e dinamização dos núcleos locais.'
+  }
+];
+
+export const BOLETINS_ARQUIVO = [
+  {
+    id: 'boletim-demo-3',
+    edicao: 'Edição de demonstração n.º 3 (Exemplo)',
+    data: '2026-12-20',
+    titulo: 'Preparar o coração para o Natal em comunidade (Exemplo)',
+    reflexao: 'Nestes últimos dias de Advento, a igreja convida-nos a abrandar o passo e a fazer espaço para o encontro — na Eucaristia, no silêncio do Lausperene e na atenção a quem está mais só na nossa freguesia.',
+    avisos: [
+      'Consulte os horários especiais das celebrações festivas no topo do site.',
+      'O Cartório Paroquial funciona de 2.ª a 6.ª feira, das 10h00 às 12h00 e das 16h00 às 18h00.',
+      'Recolha solidária de bens essenciais em articulação com o Mar Solidário e a Conferência Vicentina.'
+    ],
+    destaques: 'Agrupamento 1246 (Luz da Paz de Belém — exemplo) e preparação litúrgica das celebrações com os Acólitos e Ministros da Palavra.'
+  },
+  {
+    id: 'boletim-demo-2',
+    edicao: 'Edição de demonstração n.º 2 (Exemplo)',
+    data: '2026-12-13',
+    titulo: 'Alegria do serviço próximo na nossa paróquia (Exemplo)',
+    reflexao: 'A alegria cristã cresce quando se partilha. Agradecemos a todos os movimentos e voluntários que sustentam discretamente a vida diária da paróquia ao longo de todo o ano.',
+    avisos: [
+      'Lausperene de 2.ª feira a domingo nos horários habituais na Igreja Paroquial.',
+      'Pedidos de intenção de Missa e informações sobre Sacramentos disponíveis no Cartório e no formulário de demonstração.'
+    ],
+    destaques: 'Catequese Paroquial (encontro com encarregados de educação — exemplo) e acompanhamento de famílias pela Conferência Vicentina.'
+  },
+  {
+    id: 'boletim-demo-1',
+    edicao: 'Edição de demonstração n.º 1 (Exemplo)',
+    data: '2026-12-06',
+    titulo: 'Caminhar juntos rumo à Visita Pastoral (Exemplo)',
+    reflexao: 'A Visita Pastoral é um tempo de escuta e renovação para todas as comunidades — São Pedro, São João, Areias, Atibá, Livramento e Galiza — reunindo gerações à volta da mesma mesa.',
+    avisos: [
+      'Missa do 1.º sábado do mês às 10h00 na Igreja Paroquial.',
+      'Missa quinzenal na Capela de N.ª Sr.ª do Livramento ao domingo às 10h30 (confirmar calendário no Cartório).'
+    ],
+    destaques: 'Equipa da Visita Pastoral e representantes de todos os movimentos e núcleos paroquiais.'
+  }
+];
+
+export const ROTAS_REENCAMINHAMENTO = {
+  missa: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial'
+  },
+  batizado: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial'
+  },
+  casamento: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial'
+  },
+  crisma: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial (Crisma)'
+  },
+  catequese: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial (Catequese)'
+  },
+  uncao: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    ccUrgente: EMAIL_GERAL,
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial (Unção dos Doentes)'
+  },
+  certidao: {
+    para: EMAIL_CARTORIO,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Cartório Paroquial'
+  },
+  funeral: {
+    para: EMAIL_CARTORIO,
+    cc: EMAIL_GERAL,
+    prioridade: 'alta',
+    rotaLabel: 'Cartório Paroquial e Pároco (Urgente)'
+  },
+  acolhimento: {
+    para: EMAIL_GERAL,
+    cc: '',
+    prioridade: 'normal',
+    rotaLabel: 'Acolhimento / Contacto Geral'
+  },
+  movimento: {
+    para: EMAIL_GERAL,
+    cc: '',
+    ccQuandoProprio: EMAIL_GERAL,
+    prioridade: 'normal',
+    rotaLabel: 'Movimento / Contacto Geral'
+  }
+};
