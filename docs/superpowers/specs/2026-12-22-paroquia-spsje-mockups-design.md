@@ -137,7 +137,7 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
      - Sábado: `19h00` *(Missa vespertina)*
      - Domingo: `10h00`, `11h30` e `19h00`
    - **Capela de Nossa Senhora do Livramento:**
-     - Domingo `10h30` *(de 15 em 15 dias)*. Em vez de adivinhar uma data-âncora arbitrária, o cálculo automático da **«Próxima Missa»** usa o horário semanal determinístico da Igreja Paroquial e apresenta a Capela do Livramento em destaque dedicado com um interruptor editável no Painel do Cartório (**«Há Missa na Capela do Livramento este domingo — 10h30»**, ligado/desligado em 1 clique).
+     - Domingo `10h30` *(de 15 em 15 dias)*. Em vez de adivinhar uma data-âncora arbitrária, o cálculo automático da **«Próxima Missa»** usa o horário semanal determinístico da Igreja Paroquial e apresenta a Capela do Livramento em destaque dedicado com um interruptor editável no Painel do Cartório (ligado/desligado em 1 clique). Enquanto o Cartório não confirmar em que domingos há Missa, o site diz apenas *«Domingo às 10h30, de 15 em 15 dias»* e pede confirmação; só mostra uma data para avisar que nesse domingo **não** há.
    - **Lausperene (Adoração ao Santíssimo):**
      - Segunda-feira: `10h00–13h00` e `17h00–18h45`
      - Terça, Quarta e Quinta-feira: `10h40–18h45`
@@ -268,7 +268,7 @@ A equipa pastoral pode experimentar e comparar os dois modos diretamente no Pain
   - A folha impressa traz só a intenção e o tipo. Não inclui contactos nem observações internas.
 - **Separador 3 — Gestão de Conteúdos sem Código (Demo):**
   - **Aviso de destaque no topo do site** (ligar/desligar + texto).
-  - **Edição estruturada de horários em tempo real:** alterar horários de Missa de um dia da semana, ligar/desligar o aviso *«Há Missa na Capela do Livramento este domingo (10h30)»*, editar horário de atendimento do Cartório e criar **horários especiais** por data (Natal, Páscoa, feriados e dias santos) — recalculando automaticamente a tabela pública, o indicador **«Próxima Missa»**, o estado **«Cartório aberto/fechado»** e os horários disponíveis no formulário de Marcação de Missa em `index.html` e nas 4 propostas!
+  - **Edição estruturada de horários em tempo real:** alterar horários de Missa de um dia da semana, desligar a Missa da Capela do Livramento num domingo em que não haja (*«Pode haver Missa na Capela… Desligue se não houver»*), editar horário de atendimento do Cartório e criar **horários especiais** por data (Natal, Páscoa, feriados e dias santos) — recalculando automaticamente a tabela pública, o indicador **«Próxima Missa»**, o estado **«Cartório aberto/fechado»** e os horários disponíveis no formulário de Marcação de Missa em `index.html` e nas 4 propostas!
   - **Boletim Pastoral da semana** (título, resumo/reflexão e avisos).
   - **Movimentos** (editar resumo de um movimento existente ou adicionar um novo movimento de teste).
   - **Reencaminhamento de emails (novo acordeão):** seletor de modo RGPD (`resumo_estruturado` vs. `aviso_minimo`, reservado ao papel *Pároco / Coordenação*), consulta da tabela de destinos por tipo/movimento e registo dos **últimos emails reencaminhados (demo)**.
@@ -344,6 +344,7 @@ As maquetes podem avançar sem estas respostas, usando textos de exemplo assinal
 - [ ] Modo de reencaminhamento de emails preferido para produção (*Resumo estruturado seguro* vs. *Aviso mínimo sem dados no email*).
 
 **Com o Cartório**
+- [ ] Em que domingos há Missa na Capela do Livramento (de 15 em 15 dias, a partir de que data).
 - [ ] Que certidões se pedem mais e que dados são necessários para as encontrar.
 - [ ] Como se tratam hoje os pedidos de funeral, do primeiro contacto à celebração.
 - [ ] Prazo razoável para responder a um pedido.

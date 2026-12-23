@@ -85,6 +85,30 @@ describe('horários vivos', { concurrency: 4 }, () => {
     await indice.goto(BASE, { waitUntil: 'networkidle' });
     assert.deepEqual([...new Set(await indice.locator('[data-hoje="capela"]').allTextContents())], ['Sem Missa em dom. 27/12 (quinzenal)']);
   }));
+
+  test('o índice não promete Missa na Capela numa data por confirmar', () => comPagina({}, async (p) => {
+    assert.deepEqual([...new Set(await p.locator('[data-hoje="capela"]').allTextContents())], ['Dom. às 10h30, de 15 em 15 dias']);
+  }));
+
+  for (const caminho of PROPOSTAS) {
+    test(`${caminho}: não promete Missa na Capela numa data por confirmar`, () => comPagina({ caminho }, async (p) => {
+      const cartoes = p.locator('.hoje-cartao, .horarios-capela-box').filter({ hasText: 'Livramento' });
+      const textos = [...await cartoes.allTextContents(), ...await p.locator('[data-vivo="capela"]').allTextContents()];
+      assert.ok(textos.length >= 2);
+      for (const texto of textos) {
+        assert.match(texto, /de 15 em 15 dias/i);
+        assert.doesNotMatch(texto, /27\/12|27 de|Com Missa/);
+      }
+      await p.fill('#pedido-data', '2026-12-27');
+      assert.match(await p.locator('#pedido-hora').textContent(), /Livramento \(quinzenal, a confirmar\)/);
+    }));
+  }
+
+  test('o Painel do Cartório também mostra a Missa da Capela como por confirmar', () => comPagina({ caminho: 'cartorio/index.html' }, async (p) => {
+    await p.click('#tab-conteudos');
+    assert.match(await p.locator('#capela-texto').textContent(), /^Pode haver Missa na Capela.*27.*Desligue se não houver\.$/);
+    assert.match(await p.locator('#previa').textContent(), /10h30 \(Capela, a confirmar\)/);
+  }));
 });
 
 describe('formulário de pedidos', { concurrency: 4 }, () => {
