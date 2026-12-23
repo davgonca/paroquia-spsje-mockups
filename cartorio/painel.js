@@ -1,8 +1,14 @@
 /* Interface do Painel do Cartório. As regras estão em shared/motor-paroquia.js. */
 import * as motor from '../shared/motor-paroquia.js';
-import { CAPELA } from '../shared/paroquia-data.js';
+import {
+  CAPELA,
+  CATEGORIAS_MOVIMENTOS,
+  EMAIL_GERAL,
+  ROTAS_REENCAMINHAMENTO
+} from '../shared/paroquia-data.js';
+import { criarTransporte } from '../shared/transporte.js';
 
-const { TIPOS, ESTADOS, INTENCOES, EQUIPA, PAPEIS } = motor;
+const { TIPOS, ESTADOS, INTENCOES, EQUIPA, PAPEIS, MODOS_EMAIL } = motor;
 const $ = (id) => document.getElementById(id);
 const agora = () => new Date();
 const hoje = () => motor.hojeEmLisboa(agora());
@@ -12,15 +18,44 @@ const armazem = motor.criarArmazem({
   setItem: (chave, valor) => window.localStorage.setItem(chave, valor)
 }, agora);
 
+const transporte = criarTransporte({ modo: 'demo', armazem, agora });
+
+const PROPOSTAS_ORIGEM = {
+  'luz-e-presenca': { nome: 'Luz e Presença', href: '../propostas/luz-e-presenca/index.html' },
+  'casa-comum': { nome: 'Casa Comum', href: '../propostas/casa-comum/index.html' },
+  'caminho-e-comunidade': { nome: 'Caminho e Comunidade', href: '../propostas/caminho-e-comunidade/index.html' },
+  'traco-paroquial': { nome: 'Traço Paroquial', href: '../propostas/traco-paroquial/index.html' }
+};
+
+function lerPropostaDeOrigem() {
+  const slug = new URLSearchParams(window.location.search).get('de') ?? '';
+  return Object.hasOwn(PROPOSTAS_ORIGEM, slug) ? { slug, ...PROPOSTAS_ORIGEM[slug] } : null;
+}
+
+const origemProposta = lerPropostaDeOrigem();
+
 let estado = armazem.ler();
 const vista = { papel: 'secretariado', mostrar: 'todos', tipo: '', meus: false, pedido: null };
 const rascunhos = new Map();
+const fichasEmailAbertas = new Set();
+const emailsHistoricoAbertos = new Set();
 
 /* ---------- Texto e datas ---------- */
 
 const CHEGOU = { site: 'pelo site', telefone: 'por telefone', balcao: 'ao balcão' };
 const DIAS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const HISTORICO = { registo: '', estado: '', responsavel: '', missa: '', nota: 'Nota interna: ', resposta: 'Resposta: ' };
+const PRIORIDADE_TEXTO = { alta: 'Alta (Urgente)', normal: 'Normal' };
+const MODO_RESUMO = {
+  resumo_estruturado: {
+    titulo: 'Resumo estruturado seguro',
+    descricao: 'Envia os campos mínimos necessários para responder por email, com aviso de confidencialidade RGPD (art. 9.º).'
+  },
+  aviso_minimo: {
+    titulo: 'Aviso mínimo RGPD',
+    descricao: 'Envia apenas código, tipo e prioridade — sem nome, contacto, intenção nem pormenores no corpo do email. Os dados ficam só no Painel do Cartório.'
+  }
+};
 
 const formato = (opcoes, timeZone) => {
   const f = new Intl.DateTimeFormat('pt-PT', { ...opcoes, timeZone });
@@ -39,6 +74,7 @@ const deMissaValor = (valor) => {
   const [hora = '', local = ''] = valor.split('|');
   return { hora, local };
 };
+const nomeMovimento = (id) => estado.movimentos.find((m) => m.id === id)?.nome ?? '';
 
 /* ---------- Construção da página: só texto, nunca HTML ---------- */
 
@@ -84,16 +120,35 @@ function limparErros(form) {
     if (resto.length) el.setAttribute('aria-describedby', resto.join(' '));
     else el.removeAttribute('aria-describedby');
   });
+  const resumo = form.querySelector('[data-erro-geral]');
+  if (resumo) {
+    resumo.textContent = '';
+    resumo.hidden = true;
+  }
 }
 
 function mostrarErros(form, falha) {
-  const errados = [...form.elements].filter((el) => el.name && falha.campos[el.name]);
-  errados.forEach((el) => {
-    const id = `erro-${el.id}`;
+  const errados = [];
+  const vistos = new Set();
+  const mensagens = [];
+  [...form.elements].forEach((el) => {
+    if (!el.name || vistos.has(el.name) || !falha.campos[el.name]) return;
+    vistos.add(el.name);
+    errados.push(el);
+    const id = el.id ? `erro-${el.id}` : `erro-${form.id || 'campo'}-${el.name}`;
+    const texto = falha.campos[el.name];
+    mensagens.push(texto);
     el.setAttribute('aria-invalid', 'true');
     el.setAttribute('aria-describedby', `${id} ${el.getAttribute('aria-describedby') ?? ''}`.trim());
-    (el.closest('.campo') ?? el.parentElement).append(h('p', { className: 'erro', id }, falha.campos[el.name]));
+    (el.closest('.campo, fieldset') ?? el.parentElement).append(h('p', { className: 'erro', id }, texto));
   });
+  const resumo = form.querySelector('[data-erro-geral]');
+  if (resumo) {
+    resumo.textContent = mensagens.length
+      ? `Verifique os campos assinalados: ${mensagens.join('; ')}.`
+      : falha.message;
+    resumo.hidden = false;
+  }
   if (errados.length) errados[0].focus();
   else anunciar(falha.message);
 }
@@ -158,6 +213,12 @@ function desenharLista() {
   const pedidos = motor.filtrarPedidos(estado, filtros, vista.papel, hoje());
   $('lista').replaceChildren(...pedidos.map((p) => {
     const [, ano, numero] = p.id.split('-');
+    const detalheTipo = p.tipo === 'movimento' && p.movimentoId
+      ? nomeMovimento(p.movimentoId)
+      : p.subtipo;
+    const etiquetaTipo = detalheTipo
+      ? `${TIPOS[p.tipo] ?? p.tipo} (${detalheTipo})`
+      : (TIPOS[p.tipo] ?? p.tipo);
     return h('li', {}, h('button', {
       type: 'button', id: `linha-${p.id}`, className: 'assento',
       'data-urgente': motor.eUrgente(p), 'aria-current': p.id === vista.pedido ? 'true' : undefined,
@@ -166,7 +227,7 @@ function desenharLista() {
     h('span', { className: 'assento-margem' }, h('span', { className: 'so-leitor' }, 'Pedido '), numero, h('small', {}, ano)),
     h('span', { className: 'assento-corpo' },
       h('strong', {}, p.nome),
-      h('span', {}, `${TIPOS[p.tipo]}, ${CHEGOU[p.origem]}, ${momentoDia(new Date(p.criadoEm))}`),
+      h('span', {}, `${etiquetaTipo}, ${CHEGOU[p.origem] ?? p.origem}, ${momentoDia(new Date(p.criadoEm))}`),
       alertasDe(p)),
     h('span', { className: 'estado', 'data-estado': p.estado }, ESTADOS[p.estado])));
   }));
@@ -185,7 +246,7 @@ function abrirPedido(id) {
   vista.pedido = id;
   mostrarDetalhe('pedido');
   desenhar();
-  $('pedido-nome').focus();
+  $('pedido-nome')?.focus();
 }
 
 /* O que se está a escrever não se perde quando a página se atualiza */
@@ -195,14 +256,46 @@ function caixaDeTexto(pedido, nome) {
 }
 
 function fichaDoPedido(p) {
+  const movNome = p.movimentoId ? nomeMovimento(p.movimentoId) : '';
   const linhas = [
-    ['Pedido', `${TIPOS[p.tipo]}, recebido ${CHEGOU[p.origem]} a ${momento(new Date(p.criadoEm))}`],
+    ['Pedido', `${TIPOS[p.tipo] ?? p.tipo}, recebido ${CHEGOU[p.origem] ?? p.origem} a ${momento(new Date(p.criadoEm))}`],
+    p.subtipo && ['Percurso / modalidade', p.subtipo],
+    p.movimentoId && ['Movimento', movNome || p.movimentoId],
+    p.tipo === 'uncao' && p.urgente && ['Urgência pastoral', 'Marcado como urgente — dar prioridade ao contacto telefónico'],
     p.tipo === 'missa' && ['Missa', `${diaTitulo(p.data)}, ${missaTexto(p)}`],
     p.tipo === 'missa' && ['Intenção', `${p.intencao} (${p.tipoIntencao.toLowerCase()})`],
     ['Contacto', p.contacto],
+    p.emailContacto && ['Email de resposta', p.emailContacto],
     p.pormenores && ['Pormenores', p.pormenores]
   ].filter(Boolean);
   return h('dl', {}, linhas.map(([termo, valor]) => h('div', {}, h('dt', {}, termo), h('dd', {}, valor))));
+}
+
+function cartaoReencaminhamentoDoPedido(p) {
+  const email = motor.reencaminharPedido(estado, p);
+  const modoInfo = MODO_RESUMO[email.modo];
+  const linhas = [
+    ['Para', `${email.para} (${email.rotaLabel})`],
+    email.cc && ['CC', email.cc],
+    ['Assunto', email.assunto],
+    email.responderA && ['Responder a', email.responderA],
+    ['Modo', modoInfo ? modoInfo.titulo : (MODOS_EMAIL[email.modo] ?? email.modo)],
+    ['Prioridade', PRIORIDADE_TEXTO[email.prioridade] ?? email.prioridade]
+  ].filter(Boolean);
+  return h('details', {
+    className: 'reencaminhamento-ficha',
+    open: fichasEmailAbertas.has(p.id),
+    ontoggle: (ev) => {
+      if (ev.currentTarget.open) fichasEmailAbertas.add(p.id);
+      else fichasEmailAbertas.delete(p.id);
+    }
+  },
+  h('summary', {}, `Reencaminhamento de email — ${email.para}`),
+  h('div', { className: 'reencaminhamento-ficha-corpo' },
+    h('dl', { className: 'reencaminhamento-dl' },
+      linhas.map(([termo, valor]) => h('div', {}, h('dt', {}, termo), h('dd', {}, valor)))),
+    h('pre', { className: 'email-corpo' }, email.corpo),
+    h('p', { className: 'dica' }, email.avisoRgpd)));
 }
 
 function formTratar(p) {
@@ -232,6 +325,7 @@ function formRemarcar(p) {
   const selecao = h('select', { name: 'hora' }, opcoesDeMissa(p.data));
   const data = h('input', { type: 'date', name: 'data', value: p.data, min: hoje(), oninput: () => selecao.replaceChildren(...opcoesDeMissa(data.value)) });
   const form = h('form', { id: 'form-remarcar', noValidate: true },
+    h('p', { className: 'erro-geral', 'data-erro-geral': '', role: 'alert', hidden: true }),
     h('p', {}, 'Esta Missa já não está no horário desse dia. Fale com quem pediu e escolha outra.'),
     h('div', { className: 'campo-duplo' }, campo('x-data', 'Dia', data), campo('x-hora', 'Missa', selecao)),
     h('button', { type: 'submit', id: 'x-guardar', className: 'botao botao--forte' }, 'Remarcar Missa'));
@@ -242,6 +336,7 @@ function formRemarcar(p) {
 
 function formTexto(p, { id, nome, rotulo, dica, botao, operacao, mensagem, reservada }) {
   const form = h('form', { id, noValidate: true },
+    h('p', { className: 'erro-geral', 'data-erro-geral': '', role: 'alert', hidden: true }),
     campo(`${id}-texto`, rotulo, caixaDeTexto(p, nome), dica),
     reservada && h('label', { className: 'opcao' }, h('input', { type: 'checkbox', name: 'reservada', id: `${id}-reservada` }), ' Reservada ao pároco'),
     h('button', { type: 'submit', id: `${id}-guardar`, className: 'botao' }, botao));
@@ -266,6 +361,7 @@ function desenharDetalhe() {
     h('h2', { id: 'pedido-nome', tabIndex: -1 }, p.nome),
     h('p', { className: 'alertas' }, alertasDe(p)),
     fichaDoPedido(p),
+    cartaoReencaminhamentoDoPedido(p),
     motor.perdeuMissa(estado, p, hoje()) && formRemarcar(p),
     formTratar(p),
     formTexto(p, {
@@ -287,11 +383,29 @@ function desenharDetalhe() {
 /* ---------- Separador 1: registo e simulação ---------- */
 
 const formRegisto = $('form-registo');
+let movimentosAssinatura = '';
+
+function preencherSelectMovimentosRegisto() {
+  const select = $('r-movimento');
+  if (!select) return;
+  const assinatura = estado.movimentos.map((m) => `${m.id}:${m.nome}`).join('|');
+  if (assinatura === movimentosAssinatura) return;
+  movimentosAssinatura = assinatura;
+  const atual = select.value;
+  select.replaceChildren(...opcoes([
+    ['', 'Por definir (encaminha para email geral)'],
+    ...estado.movimentos.map((m) => [m.id, m.nome])
+  ], atual));
+}
 
 function atualizarRegisto() {
   const tipo = formRegisto.elements.tipo.value;
   $('registo-missa').hidden = tipo !== 'missa';
   $('registo-funeral').hidden = tipo !== 'funeral';
+  $('registo-uncao').hidden = tipo !== 'uncao';
+  $('registo-crisma').hidden = tipo !== 'crisma';
+  $('registo-movimento').hidden = tipo !== 'movimento';
+  if (tipo === 'movimento') preencherSelectMovimentosRegisto();
 }
 
 function abrirRegisto() {
@@ -299,6 +413,7 @@ function abrirRegisto() {
   limparErros(formRegisto);
   formRegisto.elements.data.min = hoje();
   formRegisto.elements.hora.replaceChildren(...opcoesDeMissa(''));
+  preencherSelectMovimentosRegisto();
   atualizarRegisto();
   mostrarDetalhe('registo');
   $('registo-titulo').focus();
@@ -312,8 +427,25 @@ function fecharDetalhe() {
 }
 
 aoSubmeter(formRegisto, (dados) => {
+  const payload = {
+    origem: dados.origem,
+    tipo: dados.tipo,
+    nome: dados.nome,
+    contacto: dados.contacto,
+    emailContacto: dados.emailContacto,
+    pormenores: dados.pormenores,
+    ...(dados.tipo === 'missa' ? {
+      tipoIntencao: dados.tipoIntencao,
+      intencao: dados.intencao,
+      data: dados.data,
+      ...deMissaValor(dados.hora)
+    } : {}),
+    ...(dados.tipo === 'uncao' ? { urgente: dados.urgente === 'on' } : {}),
+    ...(dados.tipo === 'crisma' && dados.subtipo ? { subtipo: dados.subtipo } : {}),
+    ...(dados.tipo === 'movimento' && dados.movimentoId ? { movimentoId: dados.movimentoId } : {})
+  };
   const criado = executar(formRegisto,
-    (e) => motor.registarPedido(e, { ...dados, ...(dados.tipo === 'missa' && deMissaValor(dados.hora)) }, vista.papel, agora()));
+    (e) => motor.registarPedido(e, payload, vista.papel, agora()));
   if (!criado) return;
   const { id } = estado.pedidos.at(-1);
   Object.assign(vista, { mostrar: 'todos', tipo: '', meus: false });
@@ -321,20 +453,39 @@ aoSubmeter(formRegisto, (dados) => {
   anunciar(`Pedido ${id} registado`);
 });
 
-function simularPedidoDoSite() {
-  if (!executar(null, (e) => motor.registarPedido(e, motor.PEDIDO_DO_SITE, vista.papel, agora()))) return;
-  const pedido = estado.pedidos.at(-1);
-  const email = motor.emailDeAviso(pedido);
+async function simularPedidoDoSite() {
+  let resultado;
+  try {
+    resultado = await transporte.submeterPedido(motor.PEDIDO_DO_SITE, vista.papel);
+  } catch (falha) {
+    anunciar(falha.message);
+    return;
+  }
+  if (resultado.bloqueado || !resultado.pedido || !resultado.email) return;
+  estado = armazem.ler();
+  desenhar();
+  const { pedido, email } = resultado;
+  const modoInfo = MODO_RESUMO[email.modo];
+  const linhasEmail = [
+    ['Para', `${email.para}${email.rotaLabel ? ` (${email.rotaLabel})` : ''}`],
+    email.cc && ['CC', email.cc],
+    ['Assunto', email.assunto],
+    email.responderA && ['Responder a', email.responderA],
+    ['Prioridade', PRIORIDADE_TEXTO[email.prioridade] ?? email.prioridade],
+    ['Modo', modoInfo ? modoInfo.titulo : (MODOS_EMAIL[email.modo] ?? email.modo)],
+    ['Corpo', h('pre', { className: 'email-corpo' }, email.corpo)],
+    ['Aviso RGPD', email.avisoRgpd]
+  ].filter(Boolean);
   $('email-aviso').replaceChildren(
-    h('h2', { id: 'email-titulo', tabIndex: -1 }, 'Email que o Cartório receberia'),
-    h('p', { className: 'dica' }, 'Simulação: não foi enviado. O email não leva o nome nem o contacto de quem pede.'),
-    h('dl', {}, [['Para', email.para], ['Assunto', email.assunto], ['Texto', email.texto]]
-      .map(([t, v]) => h('div', {}, h('dt', {}, t), h('dd', {}, v)))),
+    h('h2', { id: 'email-titulo', tabIndex: -1 }, 'Email reencaminhado (simulação)'),
+    h('p', { className: 'dica' }, 'Demonstração: nenhum email foi enviado. O registo ficou guardado no separador Conteúdos → Reencaminhamento de emails.'),
+    h('dl', {}, linhasEmail.map(([t, v]) => h('div', {}, h('dt', {}, t), h('dd', {}, v)))),
     h('div', { className: 'acoes' },
       h('button', { type: 'button', id: 'email-ver', className: 'botao botao--forte', onclick: () => { $('email-aviso').hidden = true; abrirPedido(pedido.id); } }, 'Ver este pedido'),
       h('button', { type: 'button', id: 'email-fechar', className: 'botao', onclick: () => { $('email-aviso').hidden = true; $('btn-simular').focus(); } }, 'Fechar')));
   $('email-aviso').hidden = false;
   $('email-titulo').focus();
+  anunciar(`Pedido ${pedido.id} simulado e email registado`);
 }
 
 /* ---------- Separador 2: folha de intenções ---------- */
@@ -406,10 +557,147 @@ function desenharBoletim() {
     ...(!paroco && !delegado ? [h('button', { type: 'button', id: 'd-ver-paroco', className: 'botao', onclick: () => mudarPapel('paroco') }, 'Experimentar como pároco')] : []));
 }
 
+function regrasRota(tipo, rota) {
+  if (tipo === 'funeral') return 'Prioridade alta (urgente)';
+  if (tipo === 'uncao') return 'Prioridade alta se marcado como urgente';
+  if (tipo === 'movimento') return 'Usa o email próprio do movimento (se existir), com CC para o email geral';
+  return rota.rotaLabel;
+}
+
+function desenharReencaminhamento() {
+  const paroco = vista.papel === 'paroco';
+  const modoAtual = Object.hasOwn(MODOS_EMAIL, estado.reencaminhamento?.modoEmail)
+    ? estado.reencaminhamento.modoEmail
+    : 'resumo_estruturado';
+
+  $('reencaminhamento-modo').replaceChildren(
+    h('fieldset', { className: 'escolha-vertical' },
+      h('legend', {}, 'Modo de privacidade dos emails'),
+      ...Object.entries(MODO_RESUMO).map(([chave, info]) => {
+        const ativo = chave === modoAtual;
+        return h('label', {
+          className: 'opcao opcao--cartao',
+          htmlFor: `modo-email-${chave}`,
+          'data-ativo': ativo
+        },
+        h('input', {
+          type: 'radio',
+          id: `modo-email-${chave}`,
+          name: 'modoEmail',
+          value: chave,
+          checked: ativo,
+          disabled: !paroco,
+          onchange: () => {
+            if (!paroco) return;
+            executar(null, (e) => motor.mudarModoEmail(e, chave, vista.papel), `Modo de email alterado para ${info.titulo}`);
+          }
+        }),
+        h('span', { className: 'opcao-cartao-texto' },
+          h('strong', {}, info.titulo),
+          h('span', { className: 'dica' }, info.descricao)));
+      })),
+    ...(paroco
+      ? [h('p', { className: 'dica' }, 'A alteração aplica-se de imediato aos novos emails simulados e às pré-visualizações dos pedidos.')]
+      : [
+        h('p', { className: 'alerta' }, 'Só o pároco pode mudar o modo de privacidade dos emails.'),
+        h('button', {
+          type: 'button',
+          id: 'btn-modo-ver-paroco',
+          className: 'botao',
+          onclick: () => {
+            mudarPapel('paroco');
+            $(`modo-email-${estado.reencaminhamento?.modoEmail ?? 'resumo_estruturado'}`)?.focus();
+          }
+        }, 'Experimentar como pároco')
+      ]));
+
+  const linhasRotas = Object.entries(TIPOS).map(([tipo, nome]) => {
+    const rota = ROTAS_REENCAMINHAMENTO[tipo] ?? { para: EMAIL_GERAL, cc: '', rotaLabel: 'Contacto Geral' };
+    const destinoPartes = [rota.para];
+    if (rota.cc) destinoPartes.push(`CC: ${rota.cc}`);
+    if (rota.ccUrgente) destinoPartes.push(`CC se urgente: ${rota.ccUrgente}`);
+    return h('tr', {},
+      h('th', { scope: 'row' }, nome),
+      h('td', {}, destinoPartes.join(' · ')),
+      h('td', {}, regrasRota(tipo, rota)));
+  });
+
+  const movsComEmail = estado.movimentos.filter((m) => m.email);
+
+  $('reencaminhamento-rotas').replaceChildren(
+    h('h3', {}, 'Destinos por tipo de pedido'),
+    h('div', { className: 'tabela-envolta' },
+      h('table', { className: 'tabela-rotas' },
+        h('caption', { className: 'so-leitor' }, 'Endereços de reencaminhamento de emails por tipo de pedido'),
+        h('thead', {},
+          h('tr', {},
+            h('th', { scope: 'col' }, 'Tipo'),
+            h('th', { scope: 'col' }, 'Destino'),
+            h('th', { scope: 'col' }, 'Regras'))),
+        h('tbody', {}, linhasRotas))),
+    ...(movsComEmail.length
+      ? [
+        h('h4', {}, 'Movimentos com email próprio'),
+        h('ul', { className: 'lista-simples' }, movsComEmail.map((m) => h('li', {},
+          h('span', {},
+            h('strong', {}, m.nome),
+            h('span', {}, `${m.email}${m.email !== EMAIL_GERAL ? ` (CC: ${EMAIL_GERAL})` : ''}`)))))
+      ]
+      : []),
+    h('p', { className: 'dica' }, `Os restantes movimentos sem email próprio configurado reencaminham para ${EMAIL_GERAL}.`));
+
+  const emails = transporte.listarEmailsSimulados();
+  $('reencaminhamento-historico').replaceChildren(
+    h('h3', {}, 'Últimos emails reencaminhados (demo)'),
+    ...(emails.length
+      ? [h('ol', { className: 'emails-simulados' }, emails.map((item) => {
+        const chave = `${item.idPedido}|${item.enviadoEm}`;
+        const existePedido = estado.pedidos.some((p) => p.id === item.idPedido);
+        const modoInfo = MODO_RESUMO[item.modo];
+        const meta = [
+          ['Para', `${item.para}${item.rotaLabel ? ` (${item.rotaLabel})` : ''}`],
+          item.cc && ['CC', item.cc],
+          ['Assunto', item.assunto],
+          item.responderA && ['Responder a', item.responderA],
+          ['Prioridade', PRIORIDADE_TEXTO[item.prioridade] ?? item.prioridade],
+          ['Modo', modoInfo ? modoInfo.titulo : (MODOS_EMAIL[item.modo] ?? item.modo)],
+          ['Registado', momento(new Date(item.enviadoEm))]
+        ].filter(Boolean);
+        return h('li', {},
+          h('details', {
+            className: 'email-item',
+            open: emailsHistoricoAbertos.has(chave),
+            ontoggle: (ev) => {
+              if (ev.currentTarget.open) emailsHistoricoAbertos.add(chave);
+              else emailsHistoricoAbertos.delete(chave);
+            }
+          },
+          h('summary', {}, `${item.assunto} — ${item.para} (${momento(new Date(item.enviadoEm))})`),
+          h('div', { className: 'email-item-corpo' },
+            h('dl', { className: 'reencaminhamento-dl' },
+              meta.map(([termo, valor]) => h('div', {}, h('dt', {}, termo), h('dd', {}, valor)))),
+            h('pre', { className: 'email-corpo' }, item.corpo),
+            existePedido && h('button', {
+              type: 'button',
+              className: 'botao',
+              onclick: () => {
+                Object.assign(vista, { mostrar: 'todos', tipo: '', meus: false });
+                abrirSeparador('pedidos', { focar: false });
+                abrirPedido(item.idPedido);
+              }
+            }, `Abrir pedido ${item.idPedido}`))));
+      }))]
+      : [h('p', { className: 'vazio' }, 'Ainda não há emails reencaminhados nesta sessão. Experimente «Simular pedido do site» ou submeta um pedido numa das propostas.')]));
+}
+
 function desenharPrevia() {
   const semana = Array.from({ length: 7 }, (_, i) => motor.somarDias(hoje(), i));
   const { aviso, boletim } = estado;
   $('previa').replaceChildren(
+    ...(origemProposta
+      ? [h('p', { className: 'previa-acao' },
+        h('a', { href: origemProposta.href, className: 'botao' }, 'Voltar à proposta para ver alterações'))]
+      : []),
     ...(aviso.ativo ? [h('p', { className: 'previa-aviso' }, aviso.texto)] : []),
     ...motor.especiaisEmDestaque(estado, hoje()).map((e) => h('div', { className: 'previa-especial' },
       h('h3', {}, `Horário especial: ${e.nome}`),
@@ -431,7 +719,10 @@ function desenharPrevia() {
         h('p', { className: 'dica' }, `Publicado por ${boletim.publicado.por}, ${momento(new Date(boletim.publicado.em))}`)]
       : [h('p', {}, 'Ainda sem boletim publicado.')]),
     h('h3', {}, 'Movimentos'),
-    h('ul', { className: 'previa-movimentos' }, estado.movimentos.map((m) => h('li', {}, h('strong', {}, m.nome), h('span', {}, m.resumo)))));
+    h('ul', { className: 'previa-movimentos' }, estado.movimentos.map((m) => h('li', {},
+      h('strong', {}, m.nome, m.exemplo && h('span', { className: 'etiqueta-exemplo' }, ' (Exemplo a confirmar)')),
+      h('span', { className: 'dica' }, m.categoria, m.email && ` · ${m.email}`),
+      h('span', {}, m.resumo)))));
 }
 
 function preencherSemana() {
@@ -439,9 +730,13 @@ function preencherSemana() {
 }
 
 function preencherMovimento() {
+  limparErros($('form-movimento'));
   const m = estado.movimentos.find((x) => x.id === $('m-id').value);
   $('m-nome').value = m?.nome ?? '';
+  $('m-categoria').value = m?.categoria ?? CATEGORIAS_MOVIMENTOS[3];
   $('m-resumo').value = m?.resumo ?? '';
+  $('m-email').value = m?.email ?? '';
+  $('m-exemplo').checked = Boolean(m?.exemplo);
 }
 
 function preencherMovimentos(escolhido) {
@@ -492,7 +787,8 @@ function ligarFormularios() {
     }, publicar ? 'Boletim publicado' : 'Rascunho guardado');
   });
   aoSubmeter($('form-movimento'), (d) => {
-    if (!executar($('form-movimento'), (e) => motor.guardarMovimento(e, d), 'Movimento guardado')) return;
+    const dados = { ...d, exemplo: d.exemplo === 'on' };
+    if (!executar($('form-movimento'), (e) => motor.guardarMovimento(e, dados), 'Movimento guardado')) return;
     preencherMovimentos(d.id || estado.movimentos.at(-1).id);
   });
   $('capela').addEventListener('change', (e) => executar(null,
@@ -513,6 +809,8 @@ function desenhar() {
   desenharFolha();
   desenharEspeciais();
   desenharBoletim();
+  desenharReencaminhamento();
+  preencherSelectMovimentosRegisto();
   const domingo = domingoAtual();
   $('capela').checked = !estado.capelaSem.includes(domingo);
   $('capela-texto').textContent = `Há Missa na Capela do Livramento às 10h30, ${dia(domingo)}`;
@@ -529,7 +827,7 @@ function mudarPapel(papel) {
 
 const separadores = [...document.querySelectorAll('[role="tab"]')];
 
-function abrirSeparador(nome) {
+function abrirSeparador(nome, { focar = true } = {}) {
   document.body.dataset.separador = nome;
   separadores.forEach((tab) => {
     const ativo = tab.id === `tab-${nome}`;
@@ -538,7 +836,22 @@ function abrirSeparador(nome) {
     $(tab.getAttribute('aria-controls')).hidden = !ativo;
   });
   desenhar();
-  $(`tab-${nome}`).focus();
+  if (focar) $(`tab-${nome}`).focus();
+}
+
+function abrirPedidoDoHash({ reler = false } = {}) {
+  const match = window.location.hash.match(/^#pedido=(PED-\d{4}-\d+)$/);
+  if (!match) return false;
+  if (reler) estado = armazem.ler();
+  const id = match[1];
+  if (!estado.pedidos.some((p) => p.id === id)) {
+    anunciar(`Pedido ${id} não encontrado nesta demonstração.`);
+    return false;
+  }
+  Object.assign(vista, { mostrar: 'todos', tipo: '', meus: false });
+  abrirSeparador('pedidos', { focar: false });
+  abrirPedido(id);
+  return true;
 }
 
 separadores.forEach((tab, i) => {
@@ -563,7 +876,10 @@ $('btn-limpar').addEventListener('click', () => {
 });
 $('filtro-tipo').addEventListener('change', (e) => { vista.tipo = e.target.value; desenhar(); });
 $('filtro-meus').addEventListener('change', (e) => { vista.meus = e.target.checked; desenhar(); });
-formRegisto.elements.tipo.addEventListener('change', atualizarRegisto);
+formRegisto.elements.tipo.addEventListener('change', () => {
+  limparErros(formRegisto);
+  atualizarRegisto();
+});
 formRegisto.elements.data.addEventListener('input', (e) => formRegisto.elements.hora.replaceChildren(...opcoesDeMissa(e.target.value)));
 $('i-data').addEventListener('input', desenharFolha);
 $('i-missa').addEventListener('change', desenharFolha);
@@ -578,10 +894,14 @@ window.addEventListener('storage', (e) => {
   estado = armazem.ler();
   desenhar();
 });
+window.addEventListener('hashchange', () => { abrirPedidoDoHash({ reler: true }); });
 
 function iniciar(inicial, mensagem) {
   estado = inicial;
   rascunhos.clear();
+  fichasEmailAbertas.clear();
+  emailsHistoricoAbertos.clear();
+  movimentosAssinatura = '';
   Object.assign(vista, { mostrar: 'todos', tipo: '', meus: false, pedido: motor.ordenarPedidos(estado.pedidos)[0]?.id ?? null });
   $('email-aviso').hidden = true;
   mostrarDetalhe('lista');
@@ -591,10 +911,19 @@ function iniciar(inicial, mensagem) {
   if (mensagem) anunciar(mensagem);
 }
 
+if (origemProposta) {
+  const linkProposta = $('link-voltar-proposta');
+  if (linkProposta) {
+    linkProposta.href = origemProposta.href;
+    linkProposta.hidden = false;
+  }
+}
 $('filtro-tipo').append(...opcoes(Object.entries(TIPOS)));
 $('r-tipo').append(...opcoes(Object.entries(TIPOS)));
 $('r-tipo-intencao').append(...opcoes(INTENCOES.map((x) => [x, x])));
 $('s-dia').append(...opcoes([1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), DIAS[n]])));
+$('m-categoria').append(...opcoes(CATEGORIAS_MOVIMENTOS.map((c) => [c, c])));
 ligarFormularios();
 document.body.dataset.separador = 'pedidos';
 iniciar(estado);
+abrirPedidoDoHash();

@@ -83,7 +83,7 @@
           <form id="form-registo" class="ficha" novalidate hidden>
             <h2 id="registo-titulo" tabindex="-1">Registar pedido recebido</h2>
             <p>Para os pedidos que chegam por telefone ou ao balcão.</p>
-            <p class="erro-geral" data-erro-geral hidden></p>
+            <p class="erro-geral" data-erro-geral role="alert" hidden></p>
             <fieldset class="escolha">
               <legend>Como chegou</legend>
               <label class="opcao"><input type="radio" name="origem" value="telefone" checked> Por telefone</label>
@@ -94,6 +94,29 @@
               <select id="r-tipo" name="tipo"></select>
             </div>
             <p id="registo-funeral" class="alerta alerta--urgente" hidden>Um funeral fica no topo da lista, marcado como urgente.</p>
+            <div id="registo-uncao" class="grupo" hidden>
+              <p class="alerta">Em urgência ou perigo de vida, dê prioridade ao contacto telefónico. Por proteção de dados (RGPD), nunca escreva diagnósticos, sintomas nem dados clínicos.</p>
+              <label for="r-urgente" class="opcao opcao--larga">
+                <input type="checkbox" id="r-urgente" name="urgente">
+                <span>Pedido urgente (fica no topo da lista junto aos funerais)</span>
+              </label>
+            </div>
+            <div id="registo-crisma" class="grupo" hidden>
+              <div class="campo">
+                <label for="r-crisma-subtipo">Percurso de Crisma (facultativo)</label>
+                <select id="r-crisma-subtipo" name="subtipo">
+                  <option value="">Por definir</option>
+                  <option value="Jovens">Jovens</option>
+                  <option value="Adultos">Adultos</option>
+                </select>
+              </div>
+            </div>
+            <div id="registo-movimento" class="grupo" hidden>
+              <div class="campo">
+                <label for="r-movimento">Movimento (facultativo)</label>
+                <select id="r-movimento" name="movimentoId"></select>
+              </div>
+            </div>
             <div id="registo-missa" class="grupo">
               <div class="campo">
                 <label for="r-tipo-intencao">Tipo de intenção</label>
@@ -121,6 +144,11 @@
             <div class="campo">
               <label for="r-contacto">Telefone ou email</label>
               <input type="text" id="r-contacto" name="contacto" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="r-email-contacto">Email para resposta (facultativo)</label>
+              <input type="email" id="r-email-contacto" name="emailContacto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="r-email-contacto-dica">
+              <p id="r-email-contacto-dica" class="dica">Se indicado, fica como endereço «Responder a» no reencaminhamento.</p>
             </div>
             <div class="campo">
               <label for="r-pormenores">Pormenores (facultativo)</label>
@@ -163,6 +191,7 @@
             <p>Para o Natal, a Páscoa e outros dias diferentes. Nesse dia, substituem o horário habitual.</p>
             <ul id="especiais" class="lista-simples"></ul>
             <form id="form-especial" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo-duplo">
                 <div class="campo">
                   <label for="e-data">Dia</label>
@@ -176,7 +205,7 @@
               <div class="campo">
                 <label for="e-missas">Horas das Missas na Igreja Paroquial</label>
                 <input type="text" id="e-missas" name="missas" autocomplete="off" aria-describedby="e-missas-dica">
-                <p id="e-missas-dica" class="dica">Por exemplo: 10h00, 19h00. Deixe vazio se não houver Missa.</p>
+                <p id="e-missas-dica" class="dica">Por exemplo: 10h00, 19h00 (também aceita 10:00). Deixe vazio se não houver Missa.</p>
               </div>
               <div class="campo">
                 <label for="e-lausperene">Lausperene</label>
@@ -191,6 +220,7 @@
           <details>
             <summary>Horário habitual</summary>
             <form id="form-semana" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="s-dia">Dia da semana</label>
                 <select id="s-dia" name="dia"></select>
@@ -198,11 +228,12 @@
               <div class="campo">
                 <label for="s-missas">Horas das Missas na Igreja Paroquial</label>
                 <input type="text" id="s-missas" name="missas" autocomplete="off" aria-describedby="s-missas-dica">
-                <p id="s-missas-dica" class="dica">Por exemplo: 10h00, 19h00. No 1.º sábado do mês junta-se a Missa das 10h00.</p>
+                <p id="s-missas-dica" class="dica">Por exemplo: 10h00, 19h00 (também aceita 10:00). No 1.º sábado do mês junta-se a Missa das 10h00.</p>
               </div>
               <button type="submit" id="s-guardar" class="botao botao--forte">Guardar Missas</button>
             </form>
             <form id="form-cartorio" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="c-cartorio">Cartório, de segunda a sexta-feira</label>
                 <input type="text" id="c-cartorio" name="cartorio" autocomplete="off">
@@ -215,6 +246,7 @@
           <details>
             <summary>Aviso no topo do site</summary>
             <form id="form-aviso" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="a-texto">Texto do aviso</label>
                 <textarea id="a-texto" name="texto" rows="2"></textarea>
@@ -228,6 +260,7 @@
             <summary>Boletim da semana</summary>
             <div id="delegacao"></div>
             <form id="form-delegar" novalidate hidden>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="d-ate">Vai estar ausente? O Secretariado pode publicar até</label>
                 <input type="date" id="d-ate" name="ate">
@@ -235,6 +268,7 @@
               <button type="submit" id="d-guardar" class="botao">Autorizar o Secretariado</button>
             </form>
             <form id="form-boletim" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="b-titulo">Título</label>
                 <input type="text" id="b-titulo" name="titulo" autocomplete="off">
@@ -253,6 +287,7 @@
           <details>
             <summary>Movimentos</summary>
             <form id="form-movimento" novalidate>
+              <p class="erro-geral" data-erro-geral role="alert" hidden></p>
               <div class="campo">
                 <label for="m-id">Movimento</label>
                 <select id="m-id" name="id"></select>
@@ -262,11 +297,32 @@
                 <input type="text" id="m-nome" name="nome" autocomplete="off">
               </div>
               <div class="campo">
+                <label for="m-categoria">Área / categoria</label>
+                <select id="m-categoria" name="categoria"></select>
+              </div>
+              <div class="campo">
                 <label for="m-resumo">Resumo</label>
                 <textarea id="m-resumo" name="resumo" rows="2"></textarea>
               </div>
+              <div class="campo">
+                <label for="m-email">Email de contacto do movimento (facultativo)</label>
+                <input type="email" id="m-email" name="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="m-email-dica">
+                <p id="m-email-dica" class="dica">Se ficar vazio, os pedidos deste movimento reencaminham para o email geral da paróquia.</p>
+              </div>
+              <label for="m-exemplo" class="opcao opcao--larga">
+                <input type="checkbox" id="m-exemplo" name="exemplo">
+                <span>Marcar como exemplo por confirmar (desmarque quando confirmado)</span>
+              </label>
               <button type="submit" id="m-guardar" class="botao botao--forte">Guardar movimento</button>
             </form>
+          </details>
+
+          <details id="acordeao-reencaminhamento">
+            <summary>Reencaminhamento de emails</summary>
+            <p>Define como os pedidos vindos do site são encaminhados por email para o Cartório e para os movimentos, respeitando o RGPD (art. 9.º).</p>
+            <div id="reencaminhamento-modo" class="bloco-reencaminhamento"></div>
+            <div id="reencaminhamento-rotas" class="bloco-reencaminhamento"></div>
+            <div id="reencaminhamento-historico" class="bloco-reencaminhamento"></div>
           </details>
         </div>
 
@@ -281,6 +337,7 @@
   <footer class="rodape">
     <div class="largura acoes">
       <button type="button" id="btn-repor" class="botao">Repor os exemplos</button>
+      <a id="link-voltar-proposta" href="../index.html" class="botao botao--forte" hidden>Voltar à proposta para ver alterações</a>
       <a href="../index.html" class="botao">Ver as 4 propostas</a>
       <p>Na versão final, cada pessoa da equipa entra com a sua conta. Aqui, muda-se de papel com um clique.</p>
     </div>
