@@ -706,7 +706,7 @@ function desenharPrevia() {
     h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado; para mudar as Missas, como no Natal, é preciso criar um horário especial.'),
     h('ul', { className: 'previa-semana' }, semana.map((d) => {
       const horario = motor.horarioDoDia(estado, d);
-      const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela)' : ''));
+      const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela, a confirmar)' : ''));
       return h('li', { 'data-especial': Boolean(horario.especial) },
         h('strong', {}, diaTitulo(d) + (horario.especial ? `, ${horario.especial}` : '')),
         h('span', {}, `Missas: ${horasDe(missas)}`),
@@ -813,7 +813,7 @@ function desenhar() {
   preencherSelectMovimentosRegisto();
   const domingo = domingoAtual();
   $('capela').checked = !estado.capelaSem.includes(domingo);
-  $('capela-texto').textContent = `Há Missa na Capela do Livramento às 10h30, ${dia(domingo)}`;
+  $('capela-texto').textContent = `Pode haver Missa na Capela do Livramento às 10h30, ${dia(domingo)}. Desligue se não houver.`;
   desenharPrevia();
   if (foco && document.activeElement?.id !== foco) $(foco)?.focus();
 }

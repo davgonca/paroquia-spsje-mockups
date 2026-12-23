@@ -564,9 +564,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('h3', { className: 'hoje-cartao-valor' }, capela.estadoTexto),
             h('p', { className: 'hoje-cartao-detalhe' }, capela.detalhe),
             h('p', { className: 'hoje-cartao-rodape' },
-              h('span', {
-                className: `etiqueta ${capela.temMissa ? 'etiqueta--aberto' : 'etiqueta--ouro'}`
-              }, capela.temMissa ? 'Domingo com Missa na Capela' : 'Domingo sem Missa na Capela'))))
+              h('span', { className: 'etiqueta etiqueta--ouro' }, capela.etiqueta))))
       );
     });
   }
@@ -628,10 +626,9 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               h('p', {},
                 h('strong', {}, `Domingo às ${estado.semanal.capela?.[0] ?? '10h30'}`),
                 ' (de 15 em 15 dias).'),
-              h('p', {},
-                h('strong', {}, `${capela.rotuloDia}: `),
-                capela.estadoTexto,
-                '.'),
+              h('p', {}, capela.rotuloDia
+                ? [h('strong', {}, `${capela.rotuloDia}: `), capela.estadoTexto, '.']
+                : 'Antes de ir, confirme no Cartório se há Missa.'),
               h('p', { className: 'dica' }, CONTACTOS.moradaCapela))),
 
           /* Cartão Lausperene */
@@ -937,7 +934,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     } else {
       const pares = lista.map((m) => [
         missaValor(m),
-        missaTexto(m) + (m.local === CAPELA ? ' (quinzenal)' : '')
+        missaTexto(m) + (m.local === CAPELA ? ' (quinzenal, a confirmar)' : '')
       ]);
       const mantida = existeAinda ? valorAntes : (mesmaData ? '' : pares[0][0]);
       if (!mantida) pares.unshift(['', 'Escolha a Missa']);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../shared/motor-paroquia.js';
 import * as dados from '../shared/paroquia-data.js';
+import { estadoCapelaDomingo } from '../shared/horarios-texto.js';
 import { criarTransporte } from '../shared/transporte.js';
 
 const AGORA = new Date('2026-12-22T15:00:00Z'); // terça-feira, 15h00 em Lisboa
@@ -1178,4 +1179,17 @@ test('produção recusa enviar dados pessoais por http:// e não chega a contact
   assert.deepEqual(chamadas, []);
   await enviar('https://exemplo.invalid/api');
   assert.deepEqual(chamadas, ['https://exemplo.invalid/api']);
+});
+
+test('Capela do Livramento: sem calendário confirmado, os textos não prometem Missa numa data', () => {
+  const textos = (e, hoje) => Object.values(estadoCapelaDomingo(e, hoje)).join(' | ');
+  for (const hoje of [HOJE, '2026-12-27']) {
+    const texto = textos(novo(), hoje);
+    assert.match(texto, /10h30, de 15 em 15 dias/);
+    assert.match(texto, /confirme no Cartório/);
+    assert.doesNotMatch(texto, /27|dezembro|Hoje/);
+  }
+  const semMissa = m.mudarCapela(novo(), '2026-12-27', false);
+  assert.match(textos(semMissa, HOJE), /Sem Missa em dom\. 27\/12/);
+  assert.match(textos(semMissa, '2026-12-27'), /Sem Missa hoje/);
 });

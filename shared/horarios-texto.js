@@ -28,50 +28,44 @@ export function formatarProximaMissa(prox) {
   return `${prefixo} às ${prox.hora}${sufixo}`;
 }
 
-/* Missa na Capela do Livramento no domingo mais próximo (hoje, se for domingo) */
+/* Missa na Capela do Livramento no domingo mais próximo (hoje, se for domingo).
+   É de 15 em 15 dias e falta saber em que domingos: até haver calendário confirmado pelo Cartório,
+   só se dá uma data para dizer que não há Missa, nunca para prometer que há. */
 export function estadoCapelaDomingo(estado, hoje) {
   const domingo = proximoDia(somarDias(hoje, -1), 0);
-  const especial = estado.especiais.find((e) => e.data === domingo);
   const missaCapela = missasDoDia(estado, domingo).find((m) => m.local === CAPELA);
-  const eHoje = domingo === hoje;
-  const rotuloDia = eHoje ? 'Hoje (domingo)' : diaTitulo(domingo);
-
   if (missaCapela) {
     return {
-      temMissa: true,
-      domingo,
-      hora: missaCapela.hora,
-      rotuloDia,
-      resumoCurto: eHoje
-        ? `Hoje às ${missaCapela.hora} (quinzenal)`
-        : `Dom. ${dataCurta(domingo)} às ${missaCapela.hora} (quinzenal)`,
-      estadoTexto: `Com Missa às ${missaCapela.hora}`,
-      detalhe: `${rotuloDia} — celebração dominical de 15 em 15 dias.`
+      rotuloDia: '',
+      resumoCurto: `Dom. às ${missaCapela.hora}, de 15 em 15 dias`,
+      estadoTexto: `Domingo às ${missaCapela.hora}`,
+      detalhe: 'De 15 em 15 dias. Antes de ir, confirme no Cartório se há Missa.',
+      etiqueta: 'A confirmar no Cartório'
     };
   }
 
+  const especial = estado.especiais.find((e) => e.data === domingo);
+  const eHoje = domingo === hoje;
+  const rotuloDia = eHoje ? 'Hoje (domingo)' : diaTitulo(domingo);
+  const etiqueta = 'Domingo sem Missa na Capela';
   if (especial) {
     return {
-      temMissa: false,
-      domingo,
-      hora: '',
       rotuloDia,
       resumoCurto: `Horário especial em ${dataCurta(domingo)} (${especial.nome})`,
       estadoTexto: 'Sem Missa habitual neste domingo',
-      detalhe: `${rotuloDia}: vigora o horário especial «${especial.nome}».`
+      detalhe: `${rotuloDia}: vigora o horário especial «${especial.nome}».`,
+      etiqueta
     };
   }
 
   return {
-    temMissa: false,
-    domingo,
-    hora: '',
     rotuloDia,
     resumoCurto: eHoje
       ? 'Sem Missa hoje (quinzenal)'
       : `Sem Missa em dom. ${dataCurta(domingo)} (quinzenal)`,
     estadoTexto: 'Sem Missa neste domingo',
-    detalhe: `${rotuloDia} — celebração de 15 em 15 dias (confirmar próximo domingo no Cartório).`
+    detalhe: `${rotuloDia} — celebração de 15 em 15 dias (confirmar próximo domingo no Cartório).`,
+    etiqueta
   };
 }
 
