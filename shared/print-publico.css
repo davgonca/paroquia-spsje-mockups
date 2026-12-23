@@ -1,0 +1,134 @@
+/* Folha de impressão limpa para as 4 propostas públicas: horários, Boletim Pastoral e contactos oficiais */
+@page {
+  margin: 16mm;
+}
+
+/* Ocultar barra de pré-visualização, navegação interativa, formulários, filtros e botões */
+.barra-estudo,
+.saltar,
+.anuncio,
+.nav-principal,
+.hero-acoes,
+.barra-progresso,
+.portas-intencao,
+[data-bloco="pedidos"],
+.sacramentos-topo-acoes,
+.sacramento-acoes,
+.movimentos-filtros,
+.movimento-acoes,
+.boletim-arquivo,
+.boletim-acoes,
+.acolher-acoes,
+.rodape-barra-demo,
+.botao-copiar,
+[data-nao-imprimir],
+button {
+  display: none !important;
+}
+
+html,
+body {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+* {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+.largura {
+  max-width: none !important;
+  padding-inline: 0 !important;
+}
+
+/* Imagens ilustrativas e camadas decorativas não desperdiçam tinta */
+img[data-ilustrativa],
+.hero-fundo,
+.hero-velatura {
+  display: none !important;
+}
+
+section,
+article,
+header,
+footer,
+.hoje-cartao,
+.horarios-cartao,
+.sacramento-cartao,
+.movimento-cartao,
+.boletim-leitura,
+.area-cartao,
+.acolher-cartao,
+.acolher-urgencia,
+.nota-ordem,
+.cspspsje-cartao,
+.especiais-caixa,
+.aviso-paroquial-faixa,
+.rodape-mbway {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #444444 !important;
+}
+
+h1, h2, h3, h4,
+.bloco-titulo,
+.horarios-cartao-titulo,
+.sacramento-titulo,
+.boletim-titulo,
+.rodape-coluna-titulo,
+.hoje-cartao-valor {
+  color: #000000 !important;
+  break-after: avoid;
+}
+
+a {
+  color: #000000 !important;
+  text-decoration: underline;
+}
+
+a[href^="https://"]::after {
+  content: " (" attr(href) ")";
+  font-size: 9pt;
+  font-weight: 400;
+}
+
+.hoje-grelha,
+.horarios-grelha,
+.sacramentos-grelha,
+.movimentos-grelha,
+.areas-grelha,
+.acolher-grelha,
+.rodape-grelha,
+.boletim-layout {
+  display: block !important;
+}
+
+.hoje-cartao,
+.horarios-cartao,
+.sacramento-cartao,
+.movimento-cartao,
+.boletim-leitura,
+.area-cartao,
+.acolher-cartao,
+.acolher-urgencia,
+.nota-ordem,
+.cspspsje-cartao,
+.rodape-coluna {
+  margin-bottom: 10pt;
+  break-inside: avoid;
+}
+
+.tabela-horarios th,
+.tabela-horarios td {
+  border-bottom: 0.5pt solid #666666;
+  padding: 4pt 6pt;
+}
+
+.tabela-horarios tr {
+  break-inside: avoid;
+}
