@@ -31,6 +31,28 @@ export const SIMBOLOS = {
   pentecostes: {
     tempo: 'Pentecostes', nome: 'A pomba e o fogo', alt: 'Pomba a descer sobre sete chamas, pintada em azul e ocre',
     texto: 'O Espírito Santo desce como uma pomba e como línguas de fogo. As sete chamas lembram os seus sete dons.'
+  },
+
+  /* As festas com pintura própria. Quem diz em que dias aparecem é o calendário litúrgico */
+  'sao-joao': {
+    nome: 'A concha do Batismo', alt: 'Concha com três gotas de água a cair no rio e uma cruz de cana, pintadas em azul e ocre',
+    texto: 'João, nosso padroeiro, batizou Jesus no rio Jordão. Com a concha deita-se a água nos batismos, e a cruz de cana é a que João leva nas imagens antigas.'
+  },
+  'sao-pedro': {
+    nome: 'As chaves de Pedro', alt: 'Duas chaves cruzadas, uma dourada e outra azul, sobre uma rede de pesca, pintadas em azul e ocre',
+    texto: 'Jesus prometeu a Pedro, nosso padroeiro, as chaves do Reino dos Céus. A rede lembra o pescador que a deixou para O seguir. No mesmo dia celebramos São Paulo.'
+  },
+  'nossa-senhora': {
+    nome: 'A estrela e o lírio', alt: 'Estrela dourada sobre um lírio aberto entre dois botões, pintados em azul e ocre',
+    texto: 'O lírio fala do coração puro de Maria, que disse sim a Deus. E Estrela do Mar é um dos nomes mais antigos com que lhe rezamos.'
+  },
+  'corpo-de-deus': {
+    nome: 'O cálice e a hóstia', alt: 'Hóstia com raios sobre um cálice, entre espigas de trigo, pintados em azul e ocre',
+    texto: 'O trigo faz-se pão, e no pão e no vinho é Jesus que Se dá a nós. Por isso é costume levá-Lo em procissão pelas ruas.'
+  },
+  'santos-e-defuntos': {
+    nome: 'As velas acesas', alt: 'Cinco velas acesas, de alturas diferentes, com crisântemos em baixo, pintadas em azul e ocre',
+    texto: 'Nos dois primeiros dias de novembro lembramos todos os santos, também os que ninguém conhece, e rezamos por quem já partiu. Cada chama diz que a luz de Cristo vence a noite.'
   }
 };
 

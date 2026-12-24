@@ -107,6 +107,28 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     }));
   });
 
+  test('numa festa com pintura própria, a parede, o verso e a roda do ano mostram-na', async () => {
+    const dias = [
+      ['2027-06-24', 'sao-joao', /concha/i, 'Tempo Comum'], ['2027-06-29', 'sao-pedro', /chaves/i, 'Tempo Comum'],
+      ['2027-05-13', 'nossa-senhora', /lírio/i, 'Tempo Pascal'], ['2027-05-27', 'corpo-de-deus', /cálice/i, 'Tempo Comum'],
+      ['2026-12-08', 'nossa-senhora', /lírio/i, 'Advento'], ['2027-11-02', 'santos-e-defuntos', /velas/i, 'Tempo Comum']
+    ];
+    await emVarias(dias, ([dia, figura, nome, tempo]) => comPagina({ ...TELEMOVEL, agora: `${dia}T10:00:00Z` }, async (p) => {
+      const pintura = p.locator('#figura .pintura');
+      assert.match(await pintura.getAttribute('src'), new RegExp(`/${figura}\\.webp$`), dia);
+      assert.match(await pintura.getAttribute('alt'), nome, dia);
+      assert.ok(await pintura.evaluate((img) => img.decode().then(() => img.naturalWidth === 900)), dia);
+      /* As chamas soltas são da coroa e do círio: não ficam a pairar sobre outra pintura */
+      assert.equal(await p.locator('#figura .chama').count(), 0, dia);
+      await azulejo(p, 'ano').click();
+      assert.match(await verso(p).locator('h2').textContent(), nome, dia);
+      assert.match(await verso(p).textContent(), new RegExp(tempo), dia);
+      await verso(p).getByRole('link', { name: 'Rodar o ano' }).click();
+      assert.match(await p.locator('#roda-centro img').getAttribute('src'), new RegExp(`/${figura}\\.webp$`), dia);
+      assert.match(await p.locator('#roda-detalhe').textContent(), new RegExp(tempo), dia);
+    }));
+  });
+
   test('rodar o ano e ver o painel noutro dia; «Voltar a hoje» desfaz', () => comPagina(TELEMOVEL, async (p) => {
     await azulejo(p, 'ano').click();
     await verso(p).getByRole('link', { name: 'Rodar o ano' }).click();

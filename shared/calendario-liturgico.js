@@ -101,11 +101,11 @@ function doTempo(iso, a) {
 
   const comum = (nome, resto = {}) => ({ tempo: 'comum', nome, cor: 'verde', ...resto });
   const solene = { cor: 'branco', grau: 'solenidade', intocavel: true };
-  if (iso === somarDias(a.pentecostes, 1)) return comum('Virgem Santa Maria, Mãe da Igreja', { cor: 'branco', grau: 'memória' });
+  if (iso === somarDias(a.pentecostes, 1)) return comum('Virgem Santa Maria, Mãe da Igreja', { cor: 'branco', grau: 'memória', figura: 'nossa-senhora' });
   if (iso === a.trindade) return comum('Santíssima Trindade', solene);
-  if (iso === a.corpoDeDeus) return comum('Santíssimo Corpo e Sangue de Cristo', solene);
+  if (iso === a.corpoDeDeus) return comum('Santíssimo Corpo e Sangue de Cristo', { ...solene, figura: 'corpo-de-deus' });
   if (iso === a.coracaoDeJesus) return comum('Sagrado Coração de Jesus', solene);
-  if (iso === somarDias(a.coracaoDeJesus, 1)) return comum('Imaculado Coração da Virgem Santa Maria', { cor: 'branco', grau: 'festa' });
+  if (iso === somarDias(a.coracaoDeJesus, 1)) return comum('Imaculado Coração da Virgem Santa Maria', { cor: 'branco', grau: 'festa', figura: 'nossa-senhora' });
   if (iso === a.cristoRei) return comum('Nosso Senhor Jesus Cristo, Rei do Universo', solene);
   /* Até à Quaresma conta-se para a frente, a partir do Batismo; depois do Pentecostes conta-se para trás, a partir de Cristo Rei */
   const base = domingoAntes(iso);
@@ -132,7 +132,7 @@ function santosDe(iso, a) {
     .filter(([mesDia]) => (mudam.includes(mesDia) ? diaDaCelebracao(mesDia, a) === iso : mesDia === iso.slice(5)))
     .map(([, nome, letra, texto, extras = {}]) => ({
       nome, letra, texto, grau: GRAUS[letra], cor: letra === 'D' ? 'roxo' : (extras.v ? 'vermelho' : 'branco'),
-      senhor: Boolean(extras.senhor), padroeiro: Boolean(extras.padroeiro)
+      senhor: Boolean(extras.senhor), padroeiro: Boolean(extras.padroeiro), figura: extras.figura
     }))
     .sort((x, y) => PESO[x.letra] - PESO[y.letra]);
 }
@@ -146,7 +146,9 @@ export function diaLiturgico(iso) {
   const dia = {
     data: iso, ano: a.ano, ciclo: a.ciclo, ferial: a.ferial, velas: 0, domingo, santos,
     padroeiro: santos.some((s) => s.padroeiro), ...base,
-    grau: base.grau ?? (domingo ? 'domingo' : 'féria')
+    grau: base.grau ?? (domingo ? 'domingo' : 'féria'),
+    /* A pintura do dia: a da festa que dá nome ao dia, se a tiver, ou então a do tempo */
+    figura: base.figura ?? base.tempo
   };
   if (!primeiro) return dia;
 
@@ -154,7 +156,7 @@ export function diaLiturgico(iso) {
   /* A Imaculada Conceição, padroeira de Portugal, celebra-se cá mesmo que calhe num domingo do Advento */
   const passaAFrente = (solene && (!base.intocavel || iso.endsWith('-12-08')))
     || (primeiro.letra === 'F' && !base.intocavel && (!domingo || primeiro.senhor));
-  if (passaAFrente) return { ...dia, nome: primeiro.nome, grau: primeiro.grau, cor: primeiro.cor, tempoNome: base.nome };
+  if (passaAFrente) return { ...dia, nome: primeiro.nome, grau: primeiro.grau, cor: primeiro.cor, figura: primeiro.figura ?? base.tempo, tempoNome: base.nome };
   if (primeiro.letra === 'M' && !domingo && !base.intocavel && !base.forte && dia.grau === 'féria') return { ...dia, grau: 'memória', cor: primeiro.cor };
   return dia;
 }

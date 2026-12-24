@@ -109,11 +109,11 @@ function temCapela(iso) {
 /* ---------- O painel ---------- */
 
 function desenharFigura(lit) {
-  const simbolo = SIMBOLOS[lit.tempo];
-  const chamas = lit.tempo === 'advento' ? lit.velas : (lit.tempo === 'pascoa' ? 1 : 0);
+  const simbolo = SIMBOLOS[lit.figura];
+  const chamas = lit.figura === 'advento' ? lit.velas : (lit.figura === 'pascoa' ? 1 : 0);
   preencher($('figura'),
-    h('img', { className: 'pintura', src: `${PINTURAS}${lit.tempo}.webp`, alt: `${simbolo.nome}. ${simbolo.alt}.`, width: 900, height: 900 }),
-    Array.from({ length: chamas }, (_, i) => h('img', { className: 'chama', 'data-lugar': `${lit.tempo}-${i + 1}`, src: `${PINTURAS}chama.webp`, alt: '', width: 90, height: 150 })));
+    h('img', { className: 'pintura', src: `${PINTURAS}${lit.figura}.webp`, alt: `${simbolo.nome}. ${simbolo.alt}.`, width: 900, height: 900 }),
+    Array.from({ length: chamas }, (_, i) => h('img', { className: 'chama', 'data-lugar': `${lit.figura}-${i + 1}`, src: `${PINTURAS}chama.webp`, alt: '', width: 90, height: 150 })));
   raiz.setAttribute('data-tempo', lit.tempo);
   $('fita').setAttribute('data-cor', lit.cor);
 }
@@ -130,7 +130,7 @@ function desenharPainel() {
   $('viagem').hidden = iso === hoje();
   $('viagem-texto').textContent = iso.slice(0, 4) === hoje().slice(0, 4) ? 'Está a ver outro dia.' : `Está a ver um dia de ${iso.slice(0, 4)}.`;
 
-  const figura = `${lit.tempo}|${lit.velas}|${lit.cor}`;
+  const figura = `${lit.figura}|${lit.tempo}|${lit.velas}|${lit.cor}`;
   if (figura !== figuraAtual) {
     figuraAtual = figura;
     desenharFigura(lit);
@@ -159,12 +159,12 @@ function verDia(iso) {
 const VERSOS = {
   ano() {
     const lit = diaLiturgico(dia());
-    const simbolo = SIMBOLOS[lit.tempo];
+    const simbolo = SIMBOLOS[lit.figura];
     const festa = proximaFesta(dia());
     return [simbolo.nome,
       h('p', {}, simbolo.texto),
       linhas([
-        ['Tempo', simbolo.tempo],
+        ['Tempo', SIMBOLOS[lit.tempo].tempo],
         ['Cor', cor(lit.cor, { com: CORES[lit.cor].texto })],
         ['A seguir', `${festa.nome}, ${daquiA(festa.faltam)}`]
       ]),
@@ -452,18 +452,18 @@ function desenharRoda() {
   }
 
   const lit = diaLiturgico(roda.dia);
-  const simbolo = SIMBOLOS[lit.tempo];
+  const simbolo = SIMBOLOS[lit.figura];
   const posicao = diasEntre(a.advento, roda.dia);
   const barra = $('roda-dia');
   barra.value = String(posicao);
   barra.setAttribute('aria-valuetext', `${comAno(roda.dia)}, ${lit.nome}`);
   document.querySelectorAll('.semana').forEach((s) => s.toggleAttribute('data-atual', Number(s.dataset.semana) === Math.floor(posicao / 7)));
   document.querySelectorAll('.peca-festa[data-festa]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.festa === roda.dia)));
-  preencher($('roda-centro'), h('img', { src: `${PINTURAS}${lit.tempo}.webp`, alt: simbolo.alt, width: 900, height: 900 }));
+  preencher($('roda-centro'), h('img', { src: `${PINTURAS}${lit.figura}.webp`, alt: simbolo.alt, width: 900, height: 900 }));
   preencher($('roda-detalhe'),
     h('h2', {}, comAno(roda.dia)),
     h('p', { className: 'roda-nome' }, lit.nome),
-    linhas([['Tempo', simbolo.tempo], ['Cor', cor(lit.cor, { com: CORES[lit.cor].texto })]]),
+    linhas([['Tempo', SIMBOLOS[lit.tempo].tempo], ['Cor', cor(lit.cor, { com: CORES[lit.cor].texto })]]),
     h('h3', {}, simbolo.nome),
     h('p', {}, simbolo.texto),
     h('button', { type: 'button', className: 'botao botao--forte', onclick: () => { verDia(roda.dia); alturaDaParede = 0; irPara(''); } }, 'Ver o painel neste dia'));

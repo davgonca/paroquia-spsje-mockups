@@ -28,6 +28,43 @@ const vela = (x, topo, base, l) => [
   { p: [[x, topo], [x + 0.4, topo - 3.2]], l: 0.9, cor: 'noite', seco: 0.1, forca: 1, solto: 0 }
 ];
 
+/* Chama pintada, para as velas que não têm a chama solta por cima */
+const chamaPintada = (x, y, t = 1) => [
+  { p: [[x, y], [x - 2.6 * t, y - 4 * t], [x - 0.6 * t, y - 8.4 * t], [x + 0.8 * t, y - 12.5 * t]], l: 3.6 * t, cor: 'mel', seco: 0.1, forca: 1, pontas: [0.6, 0.05], solto: 0 },
+  { p: [[x, y], [x + 2.7 * t, y - 3.8 * t], [x + 2 * t, y - 7.6 * t], [x + 0.8 * t, y - 12.3 * t]], l: 3.2 * t, cor: 'mel', seco: 0.1, forca: 1, pontas: [0.6, 0.05], solto: 0 },
+  { p: [[x, y - 0.6 * t], [x, y - 4 * t], [x + 0.6 * t, y - 9 * t]], l: 3 * t, cor: 'palha', seco: 0.05, forca: 1, pontas: [0.8, 0.05], solto: 0 }
+];
+
+/* Espiga de trigo, da base à ponta */
+const espiga = (x, y, xp, yp, lado) => {
+  const eixo = (t) => [x + (xp - x) * t + lado * 5 * Math.sin(t * Math.PI), y + (yp - y) * t];
+  return [
+    { p: [eixo(0), eixo(0.35), eixo(0.7), eixo(1)], l: 1.5, cor: 'mel', seco: 0.1, forca: 1, solto: 0 },
+    ...varios(7, (i) => { const [a, b] = eixo(0.46 + i * 0.085); return [
+      { p: [[a, b], [a - 2.6, b - 2.6], [a - 2.4, b - 6.4]], l: 2.9, cor: i % 2 ? 'mel' : 'palha', seco: 0.15, forca: 1, pontas: [0.5, 0.1], solto: 0 },
+      { p: [[a, b], [a + 2.6, b - 2.6], [a + 2.4, b - 6.4]], l: 2.9, cor: i % 2 ? 'palha' : 'mel', seco: 0.15, forca: 1, pontas: [0.5, 0.1], solto: 0 }]; }),
+    { p: [eixo(1), [eixo(1)[0], eixo(1)[1] - 6.5]], l: 2.8, cor: 'mel', seco: 0.15, forca: 1, pontas: [0.7, 0.1], solto: 0 }
+  ];
+};
+
+/* Uma chave de pé, com a argola em baixo e o palhetão em cima, rodada em volta do ponto onde as duas se cruzam */
+const chave = (graus, cor, sombra, espelho) => {
+  const a = (graus * Math.PI) / 180;
+  const em = ([x, y]) => [50 + (x * espelho) * Math.cos(a) - y * Math.sin(a), 52 + (x * espelho) * Math.sin(a) + y * Math.cos(a)];
+  const linha = (p, l, c, resto = {}) => ({ p: p.map(em), l, cor: c, seco: 0.2, forca: 1, pontas: [0.9, 0.9], solto: 0, ...resto });
+  return [
+    linha([[0, 26], [0, 0], [0, -37]], 5.4, cor),
+    linha([[-2.4, 25], [-2.4, 0], [-2.4, -37]], 1.3, sombra, { seco: 0.3 }),
+    linha(arco(0, 34, 8.6, 8.6, -90, 268, 13), 5, cor),
+    linha(arco(0, 34, 11, 11, 80, 290, 10), 1.3, sombra, { seco: 0.3 }),
+    linha([[-4.6, 23], [4.6, 23]], 2.8, sombra),
+    linha([[1, -34.5], [14, -34.5]], 4.6, cor), linha([[1, -25.5], [14, -25.5]], 4.6, cor),
+    linha([[13, -37], [13, -31.5]], 3.4, cor), linha([[13, -28.4], [13, -23]], 3.4, cor),
+    linha([[3, -30], [8, -30]], 3, cor),
+    linha([[2, -21.8], [15.4, -21.8]], 1.2, sombra, { seco: 0.3 })
+  ];
+};
+
 export const FIGURAS = {
   /* ---------- As figuras grandes, uma por tempo litúrgico ---------- */
   advento: { lado: 900, traços: [
@@ -137,6 +174,93 @@ export const FIGURAS = {
       { p: [[x, y], [x - 4, y - 7], [x + 1, y - 17]], l: 4.6, cor: 'mel', seco: 0.25, forca: 0.95, pontas: [0.7, 0.05], solto: 0 },
       { p: [[x, y], [x + 4, y - 6], [x + 1, y - 16]], l: 3.6, cor: 'palha', seco: 0.25, forca: 0.95, pontas: [0.7, 0.05], solto: 0 },
       { p: [[x - 2.6, y - 0.6], [x - 5, y - 7], [x + 1, y - 18]], l: 1.2, cor: 'noite', seco: 0.2, forca: 0.9, solto: 0 }]; })
+  ] },
+
+  /* ---------- As festas com pintura própria ---------- */
+  'sao-joao': { lado: 900, traços: [
+    ...remoinho(50, 44, 42, { gira: -40 }),
+    /* A cruz de cana que João leva na mão */
+    { p: [[27, 90], [23, 50], [20, 8]], l: 2.6, cor: 'mel', seco: 0.2, forca: 1, solto: 0 },
+    { p: [[12, 20.5], [30, 18.5]], l: 2.4, cor: 'mel', seco: 0.2, forca: 1, solto: 0 },
+    /* A concha: sete gomos com a beira recortada, a charneira em baixo e três gotas a cair */
+    ...varios(7, (i) => {
+      const g = 204 + i * 22;
+      const beira = (graus, r) => arco(58, 50, 28 * r, 33 * r, g + graus, g + graus + 1, 2)[0];
+      const [x, y] = beira(0, 1.1);
+      return [
+        { p: [[58 + (i - 3) * 1.6, 49], [(58 + x) / 2 + (i - 3) * 0.6, (50 + y) / 2], [x, y]], l: 12.6, cor: ['agua', 'cobalto'][i % 2], seco: 0.2, forca: 0.9, pontas: [0.16, 1], solto: 0 },
+        { p: [beira(-11, 1), beira(-9, 1.09), beira(-4.5, 1.15), beira(0, 1.17), beira(4.5, 1.15), beira(9, 1.09), beira(11, 1)], l: 2.2, cor: 'noite', seco: 0.1, forca: 1, pontas: [0.8, 0.8], solto: 0 }];
+    }),
+    ...varios(8, (i) => { const g = 193 + i * 22; const [[x, y]] = arco(58, 50, 28, 33, g, g + 1, 2); return [{ p: [[58 + (i - 3.5) * 2.2, 48], [(58 + x) / 2 + (i - 3.5) * 0.6, (50 + y) / 2], [x, y]], l: 1.2, cor: 'noite', seco: 0.2, forca: 1, pontas: [0.4, 1], solto: 0 }]; }),
+    { p: [[43, 54.5], [50, 50.5], [58, 49], [66, 50.5], [73, 54.5]], l: 5, cor: 'mel', seco: 0.15, forca: 1, pontas: [0.6, 0.6], solto: 0 },
+    ...[[47, 59], [58, 62], [69, 59]].flatMap(([x, y]) => [
+      { p: [[x, y], [x - 0.4, y + 6], [x, y + 11]], l: 6, cor: 'nevoa', seco: 0.05, forca: 1, pontas: [0.05, 1], solto: 0 },
+      { p: [[x, y - 1], [x - 3.4, y + 8], [x, y + 13], [x + 3.4, y + 8], [x, y - 1]], l: 1.4, cor: 'cobalto', seco: 0.15, forca: 1, solto: 0 }]),
+    /* O Jordão */
+    { p: [[4, 82], [18, 78], [32, 84], [46, 79], [60, 84], [76, 78], [96, 83]], l: 6, cor: 'cobalto', seco: 0.5, forca: 0.9 },
+    { p: [[2, 89], [16, 85], [30, 91], [46, 86], [62, 92], [80, 86], [98, 91]], l: 6, cor: 'agua', seco: 0.55, forca: 0.9 },
+    { p: [[8, 96], [26, 93], [44, 98], [64, 94], [90, 98]], l: 5, cor: 'noite', seco: 0.6, forca: 0.75 }
+  ] },
+  'sao-pedro': { lado: 900, traços: [
+    ...remoinho(50, 46, 43, { gira: 25 }),
+    /* A rede, presa por boias */
+    ...varios(8, (i) => [{ p: [[4 + i * 8, 70 + Math.sin(i / 7 * Math.PI) * 6], [16 + i * 9, 84], [30 + i * 10, 97]], l: 1.2, cor: 'agua', seco: 0.3, forca: 1, solto: 0 }]),
+    ...varios(8, (i) => [{ p: [[96 - i * 8, 70 + Math.sin(i / 7 * Math.PI) * 6], [84 - i * 9, 84], [70 - i * 10, 97]], l: 1.2, cor: 'agua', seco: 0.3, forca: 1, solto: 0 }]),
+    { p: [[3, 69], [24, 76], [50, 78.5], [76, 76], [97, 69]], l: 2.2, cor: 'noite', seco: 0.2, forca: 1, solto: 0 },
+    ...varios(7, (i) => { const x = 8 + i * 14; const y = 78.4 - ((x - 50) ** 2) / 236; return [{ p: arco(x, y, 1.5, 1.5, 0, 340, 7), l: 2.8, cor: 'mel', seco: 0.05, forca: 1, solto: 0 }]; }),
+    ...chave(-42, 'agua', 'noite', -1),
+    ...chave(42, 'mel', 'noite', 1)
+  ] },
+  'nossa-senhora': { lado: 900, traços: [
+    ...remoinho(50, 48, 43, { gira: 70 }),
+    ...varios(8, (i) => [{ p: raio(50, 17, 2, i % 2 ? 7.5 : 14, i * 45 - 90), l: i % 2 ? 2.4 : 3.8, cor: i % 2 ? 'cobalto' : 'mel', seco: 0.15, forca: 1, pontas: [1, 0.05], solto: 0 }]),
+    { p: [[50, 97], [48.5, 80], [50, 60]], l: 3, cor: 'cobalto', seco: 0.15, forca: 1, solto: 0 },
+    { p: [[49, 88], [32, 84], [18, 68]], l: 7, cor: 'cobalto', seco: 0.3, forca: 1, pontas: [0.3, 0.05] },
+    { p: [[49, 92], [68, 86], [83, 71]], l: 7, cor: 'noite', seco: 0.3, forca: 1, pontas: [0.3, 0.05] },
+    /* Os botões */
+    { p: [[49, 78], [37, 68], [30, 54]], l: 1.8, cor: 'cobalto', seco: 0.15, forca: 1, solto: 0 },
+    { p: [[30, 55], [26, 47], [28, 37]], l: 7, cor: 'nevoa', seco: 0.1, forca: 1, pontas: [0.6, 0.1], solto: 0 },
+    { p: [[30, 55], [25, 47], [28, 36]], l: 1.4, cor: 'noite', seco: 0.2, forca: 1, solto: 0 }, { p: [[31, 55], [32, 46], [28, 36]], l: 1.4, cor: 'cobalto', seco: 0.2, forca: 1, solto: 0 },
+    { p: [[50, 74], [62, 66], [71, 54]], l: 1.8, cor: 'cobalto', seco: 0.15, forca: 1, solto: 0 },
+    { p: [[71, 55], [75, 47], [74, 37]], l: 7, cor: 'nevoa', seco: 0.1, forca: 1, pontas: [0.6, 0.1], solto: 0 },
+    { p: [[71, 55], [76.4, 47], [74, 36]], l: 1.4, cor: 'noite', seco: 0.2, forca: 1, solto: 0 }, { p: [[70, 55], [70, 46], [74, 36]], l: 1.4, cor: 'cobalto', seco: 0.2, forca: 1, solto: 0 },
+    /* A flor aberta, com as pétalas a dobrar para fora */
+    ...[[-1, 27, 47, 52], [1, 73, 47, 52], [-1, 34, 32, 38], [1, 66, 32, 38]].flatMap(([lado, x, topo, y], i) => [
+      { p: [[50, 65], [50 + lado * 8, 54], [50 + lado * (i > 1 ? 10 : 15), topo + 2], [x, y]], l: 8.6, cor: i > 1 ? 'nevoa' : 'agua', seco: 0.15, forca: 1, pontas: [0.4, 0.05], solto: 0 },
+      { p: [[50, 65], [50 + lado * 8.6, 55], [50 + lado * (i > 1 ? 11 : 16), topo + 3], [x, y]], l: 1.3, cor: 'noite', seco: 0.2, forca: 1, solto: 0 },
+      { p: [[50 + lado * 2, 60], [50 + lado * (i > 1 ? 6 : 10), topo + 8], [50 + lado * (i > 1 ? 9 : 17), topo - 1.6], [x, y]], l: 1.2, cor: 'cobalto', seco: 0.3, forca: 1, solto: 0 }]),
+    { p: [[50, 65], [49.6, 50], [50, 34]], l: 10, cor: 'nevoa', seco: 0.1, forca: 1, pontas: [0.4, 0.05], solto: 0 },
+    { p: [[49, 64], [44.6, 50], [50, 33]], l: 1.4, cor: 'cobalto', seco: 0.2, forca: 1, solto: 0 }, { p: [[51, 64], [55.4, 50], [50, 33]], l: 1.4, cor: 'cobalto', seco: 0.2, forca: 1, solto: 0 },
+    ...[41, 46, 54, 59].flatMap((x) => [
+      { p: [[50, 62], [(50 + x) / 2, 54], [x, 47]], l: 1.1, cor: 'mel', seco: 0, forca: 1, solto: 0 },
+      { p: [[x - 1.6, 46.6], [x + 1.6, 45.6]], l: 2, cor: 'mel', seco: 0, forca: 1, solto: 0 }])
+  ] },
+  'corpo-de-deus': { lado: 900, traços: [
+    ...remoinho(50, 48, 43, { gira: 130 }),
+    ...varios(20, (i) => [{ p: raio(50, 28, 17, i % 2 ? 22 : 26.5, i * 18, 4), l: i % 2 ? 2 : 3, cor: i % 2 ? 'palha' : 'mel', seco: 0.35, forca: 0.95, pontas: [1, 0.1], solto: 0 }]),
+    ...espiga(27, 95, 14, 44, -1), ...espiga(34, 97, 27, 58, -1),
+    ...espiga(73, 95, 86, 44, 1), ...espiga(66, 97, 73, 58, 1),
+    { p: arco(50, 28, 7, 7, 60, 424, 14), l: 15, cor: 'nevoa', seco: 0, forca: 1, pontas: [1, 1], solto: 0 },
+    { p: arco(50, 28, 14.4, 14.4, 60, 424, 18), l: 2, cor: 'noite', seco: 0.05, forca: 1, solto: 0 },
+    { p: [[50, 19], [50, 37]], l: 2.6, cor: 'mel', seco: 0.15, forca: 1, solto: 0 }, { p: [[41.5, 26.5], [58.5, 26.5]], l: 2.6, cor: 'mel', seco: 0.15, forca: 1, solto: 0 },
+    { p: [[31.5, 48], [34, 60], [50, 68], [66, 60], [68.5, 48]], l: 9, cor: 'cobalto', seco: 0.25, forca: 1, solto: 0.1 },
+    { p: [[36, 51], [50, 60], [64, 51]], l: 12, cor: 'cobalto', seco: 0.45, forca: 0.9 },
+    { p: [[40, 52], [50, 57], [60, 52]], l: 5, cor: 'agua', seco: 0.5, forca: 0.8 },
+    { p: arco(50, 47, 20, 3.4, 0, 356, 16), l: 2.4, cor: 'noite', seco: 0.15, forca: 1, solto: 0 },
+    { p: [[50, 67], [50, 88]], l: 5, cor: 'noite', seco: 0.15, forca: 1, solto: 0 },
+    { p: arco(50, 76, 3.4, 2.6, 0, 340, 9), l: 4, cor: 'mel', seco: 0.1, forca: 1, solto: 0 },
+    { p: [[34, 93], [50, 88], [66, 93]], l: 6, cor: 'noite', seco: 0.2, forca: 1, solto: 0 }
+  ] },
+  'santos-e-defuntos': { lado: 900, traços: [
+    ...remoinho(50, 42, 42, { gira: 10 }),
+    ...[[62, 24, 9], [31, 36, 9], [83, 47, 8], [14, 54, 7], [46.5, 51, 8]].map(([x, y, r]) => ({ p: arco(x, y - 7, r, r, 0, 350, 11), l: 6, cor: 'palha', seco: 0.75, forca: 0.6 })),
+    ...vela(31, 41, 88, 8.6), ...vela(62, 29, 86, 9), ...vela(14, 59, 88, 7.4), ...vela(83, 52, 88, 8), ...vela(46.5, 56, 90, 8),
+    ...chamaPintada(31.4, 38.6), ...chamaPintada(62.4, 26.6, 1.1), ...chamaPintada(14.4, 56.6, 0.85), ...chamaPintada(83.4, 49.6, 0.95), ...chamaPintada(46.9, 53.6, 0.9),
+    { p: [[3, 92], [28, 87], [52, 89], [76, 87], [97, 92]], l: 6, cor: 'cobalto', seco: 0.5, forca: 0.85 },
+    /* Crisântemos, as flores que se levam ao cemitério */
+    ...[[10, 90, 7], [28, 93, 8], [50, 92, 9], [72, 93, 8], [90, 90, 7]].flatMap(([x, y, r], k) => [
+      ...varios(14, (i) => [{ p: raio(x, y, 1, r * (i % 2 ? 0.75 : 1), i * 25.7 + k * 9, 12), l: 2.3, cor: k % 2 ? (i % 2 ? 'agua' : 'nevoa') : (i % 2 ? 'mel' : 'palha'), seco: 0.15, forca: 1, pontas: [0.4, 0.8], solto: 0 }]),
+      { p: arco(x, y, 1.2, 1.2, 0, 340, 7), l: 2.2, cor: k % 2 ? 'noite' : 'cobalto', seco: 0.05, forca: 1, solto: 0 }])
   ] },
 
   /* ---------- Os azulejos pequenos, um por tema ---------- */

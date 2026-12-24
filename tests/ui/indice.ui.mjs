@@ -55,4 +55,11 @@ describe('página inicial', { concurrency: 4 }, () => {
     await p.locator('#opiniao-estado', { hasText: 'Não foi possível' }).waitFor();
     assert.equal(await p.evaluate(() => document.activeElement.id), 'opiniao-texto');
   }));
+
+  test('a miniatura da proposta 5 mostra a pintura do dia, também nas festas', async () => {
+    await Promise.all([['2027-06-24', 'sao-joao'], ['2027-06-30', 'comum']].map(([dia, figura]) => comPagina({ agora: `${dia}T10:00:00Z` }, async (p) => {
+      const fontes = await p.locator('[data-figura-do-tempo]').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')));
+      assert.deepEqual([...new Set(fontes)], [`img/painel/${figura}.webp`], dia);
+    })));
+  });
 });

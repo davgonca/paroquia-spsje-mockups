@@ -165,7 +165,7 @@ function atualizarEstadoVivo() {
     }
   });
   document.querySelectorAll('[data-figura-do-tempo]').forEach((img) => {
-    img.src = `img/painel/${diaLiturgico(hoje).tempo}.webp`;
+    img.src = `img/painel/${diaLiturgico(hoje).figura}.webp`;
   });
 
   atualizarHorarios(estado);

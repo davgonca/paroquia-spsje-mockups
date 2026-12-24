@@ -87,6 +87,31 @@ describe('tempo, nome e cor de cada dia', () => {
   });
 });
 
+describe('pintura do dia', () => {
+  test('as festas com pintura própria mostram-na, e só no seu dia', () => {
+    const figura = (iso) => diaLiturgico(iso).figura;
+    for (const [iso, esperada] of [
+      ['2027-06-24', 'sao-joao'], ['2033-06-23', 'sao-joao'], ['2033-06-24', 'comum'],
+      ['2027-06-29', 'sao-pedro'], ['2027-05-27', 'corpo-de-deus'],
+      ['2027-11-01', 'santos-e-defuntos'], ['2027-11-02', 'santos-e-defuntos'],
+      ['2027-04-05', 'nossa-senhora'], ['2027-05-13', 'nossa-senhora'], ['2027-05-17', 'nossa-senhora'],
+      ['2027-05-31', 'nossa-senhora'], ['2027-06-05', 'nossa-senhora'], ['2027-08-15', 'nossa-senhora'],
+      ['2027-09-08', 'nossa-senhora'], ['2026-12-08', 'nossa-senhora']
+    ]) {
+      assert.equal(figura(iso), esperada, iso);
+    }
+    /* Um domingo do Tempo Comum passa à frente da Natividade da Virgem Santa Maria */
+    assert.equal(figura('2030-09-08'), 'comum');
+  });
+
+  test('nos outros dias a pintura é a do tempo, também na Oitava do Natal e nas memórias', () => {
+    for (const iso of ['2026-12-23', '2027-01-01', '2027-02-10', '2027-03-28', '2027-05-14', '2027-05-16', '2027-06-23', '2027-06-30', '2027-10-07']) {
+      const d = diaLiturgico(iso);
+      assert.equal(d.figura, d.tempo, iso);
+    }
+  });
+});
+
 describe('velas da coroa do Advento', () => {
   test('acende-se mais uma em cada domingo', () => {
     assert.deepEqual(['2026-11-29', '2026-12-05', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-24'].map((d) => diaLiturgico(d).velas), [1, 1, 2, 3, 4, 4]);
