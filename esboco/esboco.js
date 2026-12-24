@@ -63,6 +63,10 @@ function formatarLausperene(infoHoje) {
 function formatarCartorio(cart, hoje) {
   if (cart.aberto) return `Aberto agora (${cart.horarioHoje})`;
   if (cart.porConfirmar) return cart.horarioHoje;
+  if (cart.proximoHorario === 'a confirmar') {
+    if (cart.proximoDia === somarDias(hoje, 1)) return 'Fechado · amanhã: a confirmar';
+    if (cart.proximoDia) return `Fechado · ${diaSemanaCurto(cart.proximoDia)}: a confirmar`;
+  }
   if (cart.proximoDia === hoje) return `Fechado · hoje ${cart.proximoHorario}`;
   if (cart.proximoDia === somarDias(hoje, 1)) return `Fechado · amanhã ${cart.proximoHorario}`;
   if (cart.proximoDia) return `Fechado · ${diaSemanaCurto(cart.proximoDia)} ${cart.proximoHorario}`;
@@ -113,7 +117,7 @@ function atualizarEspeciais(estado, hoje) {
     const partes = [];
     if (esp.porConfirmar) partes.push(textoPorConfirmar(esp.semMissa));
     else if (!esp.missas.length) partes.push('Sem Missa');
-    else partes.push(`${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${esp.missas.join(', ')}`);
+    else partes.push(`${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${listar(esp.missas)}`);
     if (esp.lausperene) partes.push(`Lausperene ${esp.lausperene}`);
     if (esp.cartorioFechado) partes.push('Cartório fechado');
 

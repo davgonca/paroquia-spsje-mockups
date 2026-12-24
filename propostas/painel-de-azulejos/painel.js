@@ -721,11 +721,28 @@ $('vela-intencoes').addEventListener('change', desenharVela);
 window.addEventListener('paroquia:conforto', () => {
   if (semMovimento()) document.getAnimations().filter((a) => a.effect?.target === carta || salas.includes(a.effect?.target)).forEach((a) => a.finish());
 });
+let ultimoHoje = hoje();
+function atualizarNoTempo() {
+  const agoraHoje = hoje();
+  if (agoraHoje === ultimoHoje) {
+    desenharPainel();
+    return;
+  }
+  ultimoHoje = agoraHoje;
+  if (!diaEscolhido) {
+    calendario.escolhido = agoraHoje;
+    calendario.mes = agoraHoje.slice(0, 7);
+    roda.dia = agoraHoje;
+    desenharRoda();
+  }
+  desenharTudo();
+}
+
 window.addEventListener('storage', (evento) => {
   if (evento.key === null || evento.key === CHAVE || evento.key === CHAVE_VELA) desenharTudo();
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) desenharPainel(); });
-window.setInterval(desenharPainel, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarNoTempo(); });
+window.setInterval(atualizarNoTempo, 60000);
 
 preencher($('vela-intencoes'), ORACOES.map((o, i) => h('label', { className: 'intencao' },
   h('input', { type: 'radio', name: 'intencao', value: o.intencao, checked: i === 0 }),

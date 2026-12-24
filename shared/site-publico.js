@@ -215,6 +215,10 @@ function descreverEspecial(esp) {
 function formatarCartorioResumo(cart, hoje) {
   if (cart.aberto) return `Aberto agora (${cart.horarioHoje})`;
   if (cart.porConfirmar) return cart.horarioHoje;
+  if (cart.proximoHorario === 'a confirmar') {
+    if (cart.proximoDia === motor.somarDias(hoje, 1)) return 'Fechado · amanhã: horário a confirmar';
+    if (cart.proximoDia) return `Fechado · ${diaSemanaCurto(cart.proximoDia)}: horário a confirmar`;
+  }
   if (cart.proximoDia === hoje) return `Fechado · abre hoje (${cart.proximoHorario})`;
   if (cart.proximoDia === motor.somarDias(hoje, 1)) return `Fechado · abre amanhã (${cart.proximoHorario})`;
   if (cart.proximoDia) return `Fechado · abre ${diaSemanaCurto(cart.proximoDia)} (${cart.proximoHorario})`;
@@ -393,6 +397,8 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     });
   }
 
+  const relogiosCopiar = new WeakMap();
+
   async function copiarTexto(texto, mensagemSucesso, mensagemFalha) {
     try {
       if (navigator.clipboard?.writeText) {
@@ -526,6 +532,10 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const textoProximoCartorio = (() => {
       if (cart.porConfirmar) return 'Antes de ir, confirme por telefone.';
       if (cart.aberto) return `Hoje: ${cart.horarioHoje}`;
+      if (cart.proximoHorario === 'a confirmar') {
+        if (cart.proximoDia === motor.somarDias(diaHoje, 1)) return 'Amanhã: horário a confirmar com a paróquia.';
+        if (cart.proximoDia) return `${diaTitulo(cart.proximoDia)}: horário a confirmar com a paróquia.`;
+      }
       if (cart.proximoDia === diaHoje) return `Próxima abertura: hoje, ${cart.proximoHorario}.`;
       if (cart.proximoDia === motor.somarDias(diaHoje, 1)) return `Próxima abertura: amanhã, ${cart.proximoHorario}.`;
       if (cart.proximoDia) return `Próxima abertura: ${diaTitulo(cart.proximoDia)}, ${cart.proximoHorario}.`;
@@ -2043,6 +2053,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
                   className: 'botao botao--pequeno botao-copiar',
                   onclick: (ev) => {
                     const btn = ev.currentTarget;
+                    window.clearTimeout(relogiosCopiar.get(btn));
                     copiarTexto(
                       mbwayLimpo,
                       `Número MBWAY (${CONTACTOS.mbway}) copiado.`,
@@ -2050,7 +2061,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
                     ).then((ok) => {
                       if (!ok) return;
                       btn.textContent = 'MBWAY copiado';
-                      window.setTimeout(() => { btn.textContent = 'Copiar MBWAY'; }, 3500);
+                      relogiosCopiar.set(btn, window.setTimeout(() => { btn.textContent = 'Copiar MBWAY'; }, 3500));
                     });
                   }
                 }, 'Copiar MBWAY')))),

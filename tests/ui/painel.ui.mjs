@@ -308,6 +308,21 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     assert.equal(await azulejo(p, 'missas').isVisible(), true);
   }));
 
+  test('à passagem da meia-noite todas as salas (leituras, calendário e vela) mudam para o novo dia sem recarregar', () => comPagina({
+    ...TELEMOVEL, agora: '2026-12-23T23:55:00Z'
+  }, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-vela'; });
+    await p.click('#vela-botao');
+    assert.equal(await p.getAttribute('#vela-botao', 'aria-pressed'), 'true');
+    await p.clock.setFixedTime(new Date('2026-12-24T00:05:00Z'));
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await p.getAttribute('#vela-botao', 'aria-pressed'), 'false');
+    await p.evaluate(() => { window.location.hash = 'sala-leituras'; });
+    assert.match(await p.locator('#leituras-corpo h2').first().textContent(), /24 de dezembro/);
+    await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
+    assert.match(await p.locator('#dia-detalhe h2').first().textContent(), /24 de dezembro/);
+  }));
+
   test('o painel inteiro cabe no ecrã de um computador comum', () => comPagina({ caminho, largura: 1280, altura: 844 }, async (p) => {
     const fundo = await p.locator('.parede').evaluate((e) => e.getBoundingClientRect().bottom);
     assert.ok(fundo <= 844, `a parede acaba a ${fundo}px`);

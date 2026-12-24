@@ -248,8 +248,15 @@ function mostrarDetalhe(oQue) {
   $('detalhe').hidden = oQue === 'registo';
 }
 
+function sincronizarHashPedido(id) {
+  if (!window.location.hash.startsWith('#pedido=')) return;
+  const destino = id ? `#pedido=${id}` : window.location.pathname + window.location.search;
+  window.history.replaceState(null, '', destino);
+}
+
 function abrirPedido(id) {
   vista.pedido = id;
+  sincronizarHashPedido(id);
   mostrarDetalhe('pedido');
   desenhar();
   $('pedido-nome')?.focus();
@@ -305,31 +312,65 @@ function cartaoReencaminhamentoDoPedido(p) {
 }
 
 function formTratar(p) {
+  const chaveEstado = `${vista.papel} ${p.id} tratar-estado`;
+  const chaveResp = `${vista.papel} ${p.id} tratar-responsavel`;
+  const estadoAtual = rascunhos.get(chaveEstado) ?? p.estado;
+  const respAtual = rascunhos.get(chaveResp) ?? p.responsavel;
   const form = h('form', { id: 'form-tratar', noValidate: true },
     h('div', { className: 'campo-duplo' },
-      campo('t-estado', 'Estado', h('select', { name: 'estado' }, opcoes(Object.entries(ESTADOS), p.estado))),
-      campo('t-responsavel', 'Responsável', h('select', { name: 'responsavel' },
-        opcoes([['', 'Ninguém'], ...EQUIPA.map((nome) => [nome, nome])], p.responsavel)))),
+      campo('t-estado', 'Estado', h('select', {
+        name: 'estado',
+        onchange: (e) => rascunhos.set(chaveEstado, e.target.value)
+      }, opcoes(Object.entries(ESTADOS), estadoAtual))),
+      campo('t-responsavel', 'Responsável', h('select', {
+        name: 'responsavel',
+        onchange: (e) => rascunhos.set(chaveResp, e.target.value)
+      }, opcoes([['', 'Ninguém'], ...EQUIPA.map((nome) => [nome, nome])], respAtual)))),
     h('button', { type: 'submit', id: 't-guardar', className: 'botao botao--forte' }, 'Guardar'));
   aoSubmeter(form, (dados) => {
     const atual = estado.pedidos.find((x) => x.id === p.id);
     if (dados.estado === atual.estado && dados.responsavel === atual.responsavel) {
+      rascunhos.delete(chaveEstado);
+      rascunhos.delete(chaveResp);
       anunciar('Não havia nada para mudar');
       return;
     }
-    executar(form, (e) => {
+    rascunhos.delete(chaveEstado);
+    rascunhos.delete(chaveResp);
+    const guardado = executar(form, (e) => {
       let novo = e;
       if (dados.estado !== atual.estado) novo = motor.mudarEstado(novo, p.id, dados.estado, vista.papel, agora());
       if (dados.responsavel !== atual.responsavel) novo = motor.atribuir(novo, p.id, dados.responsavel, vista.papel, agora());
       return novo;
     }, 'Pedido guardado');
+    if (!guardado) {
+      rascunhos.set(chaveEstado, dados.estado);
+      rascunhos.set(chaveResp, dados.responsavel);
+    }
   });
   return form;
 }
 
 function formRemarcar(p) {
-  const selecao = h('select', { name: 'hora' }, opcoesDeMissa(p.data));
-  const data = h('input', { type: 'date', name: 'data', value: p.data, min: hoje(), oninput: () => selecao.replaceChildren(...opcoesDeMissa(data.value)) });
+  const chaveData = `${vista.papel} ${p.id} remarcar-data`;
+  const chaveHora = `${vista.papel} ${p.id} remarcar-hora`;
+  const dataAtual = rascunhos.get(chaveData) ?? p.data;
+  const horaAtual = rascunhos.get(chaveHora) ?? '';
+  const selecao = h('select', {
+    name: 'hora',
+    onchange: (e) => rascunhos.set(chaveHora, e.target.value)
+  }, opcoesDeMissa(dataAtual, horaAtual));
+  const data = h('input', {
+    type: 'date',
+    name: 'data',
+    value: dataAtual,
+    min: hoje(),
+    oninput: () => {
+      rascunhos.set(chaveData, data.value);
+      rascunhos.delete(chaveHora);
+      selecao.replaceChildren(...opcoesDeMissa(data.value));
+    }
+  });
   const form = h('form', { id: 'form-remarcar', noValidate: true },
     h('p', { className: 'erro-geral', 'data-erro-geral': '', role: 'alert', hidden: true }),
     h('p', {}, motor.diaPorConfirmar(estado, p.data) && !motor.celebracaoSemMissa(estado, p.data)
@@ -337,8 +378,16 @@ function formRemarcar(p) {
       : 'Esta Missa já não está no horário desse dia. Fale com quem pediu e escolha outra.'),
     h('div', { className: 'campo-duplo' }, campo('x-data', 'Dia', data), campo('x-hora', 'Missa', selecao)),
     h('button', { type: 'submit', id: 'x-guardar', className: 'botao botao--forte' }, 'Remarcar Missa'));
-  aoSubmeter(form, (dados) => executar(form,
-    (e) => motor.remarcarMissa(e, p.id, { data: dados.data, ...deMissaValor(dados.hora) }, vista.papel, agora()), 'Missa remarcada'));
+  aoSubmeter(form, (dados) => {
+    rascunhos.delete(chaveData);
+    rascunhos.delete(chaveHora);
+    const ok = executar(form,
+      (e) => motor.remarcarMissa(e, p.id, { data: dados.data, ...deMissaValor(dados.hora) }, vista.papel, agora()), 'Missa remarcada');
+    if (!ok) {
+      rascunhos.set(chaveData, dados.data);
+      rascunhos.set(chaveHora, dados.hora);
+    }
+  });
   return form;
 }
 
@@ -430,6 +479,7 @@ function abrirRegisto() {
 function fecharDetalhe() {
   const linha = $(`linha-${vista.pedido}`);
   const focar = formRegisto.hidden && linha ? linha : $('btn-registar');
+  sincronizarHashPedido('');
   mostrarDetalhe('lista');
   focar.focus();
 }
@@ -712,7 +762,7 @@ function desenharPrevia() {
         ? `${diaTitulo(e.data)}. ${textoPorConfirmar(e.semMissa)}. Para o publicar, crie um horário especial para este dia.`
         : `${diaTitulo(e.data)}. Missas: ${horasDe(e.missas)}. Lausperene: ${e.lausperene || 'não há'}.${e.cartorioFechado ? ' Cartório fechado.' : ''}`))),
     h('h3', {}, 'Próximos 7 dias'),
-    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado. No Natal, no Ano Novo e nas vésperas, o site diz que o horário está por confirmar até criar um horário especial para esses dias.'),
+    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado. No Natal, no Ano Novo, nas vésperas e no Tríduo Pascal, o site diz que o horário está por confirmar até criar um horário especial para esses dias.'),
     h('ul', { className: 'previa-semana' }, semana.map((d) => {
       const horario = motor.horarioDoDia(estado, d);
       const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela, a confirmar)' : ''));
@@ -899,12 +949,24 @@ $('dialogo-repor').addEventListener('close', () => {
   if ($('dialogo-repor').returnValue === 'repor') iniciar(armazem.repor(), 'Exemplos repostos');
   $('dialogo-repor').returnValue = '';
 });
+let ultimoHoje = hoje();
+function atualizarSeMudouDia() {
+  const agoraHoje = hoje();
+  if (agoraHoje === ultimoHoje) return;
+  ultimoHoje = agoraHoje;
+  $('e-data').min = agoraHoje;
+  formRegisto.elements.data.min = agoraHoje;
+  desenhar();
+}
+
 window.addEventListener('storage', (e) => {
   if (e.key !== null && e.key !== motor.CHAVE) return;
   estado = armazem.ler();
   desenhar();
 });
 window.addEventListener('hashchange', () => { abrirPedidoDoHash({ reler: true }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarSeMudouDia(); });
+window.setInterval(atualizarSeMudouDia, 60000);
 
 function iniciar(inicial, mensagem) {
   estado = inicial;

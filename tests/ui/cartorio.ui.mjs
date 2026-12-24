@@ -184,6 +184,19 @@ describe('Painel do Cartório', { concurrency: 4 }, () => {
     assert.match(await texto(outra, '#linha-PED-2026-004'), /Concluído/);
   });
 
+  cartorio('uma mudança noutro separador não apaga uma seleção por guardar e o hash #pedido acompanha o pedido aberto', async (p, ctx) => {
+    await p.goto(`${p.url()}#pedido=PED-2026-006`, { waitUntil: 'networkidle' });
+    await p.selectOption('#t-estado', 'confirmado');
+    const outra = await ctx.newPage();
+    await outra.goto(p.url().split('#')[0]);
+    await outra.locator('.assento').first().waitFor();
+    await mudarEstado(outra, 'PED-2026-004', 'concluido');
+    await p.locator('#linha-PED-2026-004', { hasText: 'Concluído' }).waitFor();
+    assert.equal(await p.inputValue('#t-estado'), 'confirmado');
+    await p.click('#linha-PED-2026-004');
+    assert.equal(new URL(p.url()).hash, '#pedido=PED-2026-004');
+  });
+
   cartorio('os separadores usam-se só com o teclado', async (p) => {
     await p.focus('#tab-pedidos');
     for (const [tecla, separador] of [['ArrowRight', 'tab-intencoes'], ['End', 'tab-conteudos'], ['ArrowRight', 'tab-pedidos'], ['ArrowLeft', 'tab-conteudos'], ['Home', 'tab-pedidos']]) {

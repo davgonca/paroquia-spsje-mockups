@@ -1359,3 +1359,45 @@ test('um ano a meio de escrever, ou só com dois algarismos, não rebenta as pá
     assert.throws(() => m.registarPedido(base, missa({ data: dia, hora: '10h00' }), 'secretariado', AGORA), (e) => /a partir de hoje/.test(e.campos.data));
   }
 });
+
+test('datas impossíveis no calendário (ex.: 31 de fevereiro ou 31 de abril) são recusadas', () => {
+  const base = novo();
+  for (const invalida of ['2027-02-31', '2027-04-31', '2027-02-29']) {
+    assert.throws(() => m.guardarEspecial(base, { data: invalida, nome: 'Teste', missas: '10h00' }), /data/, invalida);
+    assert.throws(() => m.delegar(base, invalida, 'paroco', AGORA), /data/, invalida);
+    assert.throws(() => m.registarPedido(base, missa({ data: invalida, hora: '10h00' }), 'secretariado', AGORA), (e) => /a partir de hoje/.test(e.campos.data), invalida);
+  }
+  assert.doesNotThrow(() => m.guardarEspecial(base, { data: '2028-02-29', nome: 'Ano bissexto', missas: '10h00' }));
+});
+
+test('armazém rejeita estado semanal incompleto em localStorage e proximoCodigo ignora códigos malformados', () => {
+  const estragado = {
+    getItem: () => JSON.stringify({
+      versao: 2,
+      pedidos: [],
+      especiais: [],
+      capelaSem: [],
+      movimentos: [],
+      semanal: { missas: [[], [], [], [], [], [], []] },
+      aviso: { ativo: false, texto: '' },
+      boletim: { rascunho: { titulo: '', texto: '' }, publicado: null, delegadoAte: '' },
+      reencaminhamento: { modoEmail: 'resumo_estruturado' },
+      emailsSimulados: []
+    }),
+    setItem: () => {}
+  };
+  const lido = m.criarArmazem(estragado, () => AGORA).ler();
+  assert.doesNotThrow(() => m.horarioDoDia(lido, '2026-12-22'));
+  assert.equal(lido.semanal.lausperene.length, 7);
+
+  const comIdEstranho = novo();
+  comIdEstranho.pedidos.push({ ...comIdEstranho.pedidos[0], id: 'PED-2026-ABC' });
+  const depois = m.registarPedido(
+    comIdEstranho,
+    { tipo: 'certidao', origem: 'balcao', nome: 'Teste (Exemplo)', contacto: '000 000 099' },
+    'secretariado',
+    AGORA
+  );
+  assert.match(depois.pedidos.at(-1).id, /^PED-2026-\d{3}$/);
+});
+
