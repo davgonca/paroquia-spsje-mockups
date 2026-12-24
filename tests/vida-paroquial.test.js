@@ -112,15 +112,19 @@ describe('agenda', () => {
 });
 
 describe('conteúdos', () => {
-  test('cada tempo litúrgico tem símbolo, explicação e pintura', () => {
+  test('cada tempo e cada festa com pintura têm símbolo, explicação e imagem', () => {
+    const vistas = new Set();
     for (let iso = '2026-11-29'; iso < '2027-11-28'; iso = somarDias(iso, 1)) {
-      const { tempo, cor } = diaLiturgico(iso);
-      assert.ok(SIMBOLOS[tempo], tempo);
+      const { tempo, figura, cor } = diaLiturgico(iso);
+      assert.ok(SIMBOLOS[tempo].tempo, tempo);
+      assert.ok(SIMBOLOS[figura], figura);
       assert.ok(CORES[cor].texto, cor);
+      vistas.add(tempo).add(figura);
     }
-    for (const [tempo, s] of Object.entries(SIMBOLOS)) {
-      assert.ok(existsSync(join(RAIZ, 'img', 'painel', `${tempo}.webp`)), tempo);
-      assert.ok(s.nome && s.alt && s.texto.length > 60 && s.tempo, tempo);
+    assert.deepEqual([...vistas].sort(), Object.keys(SIMBOLOS).sort());
+    for (const [figura, s] of Object.entries(SIMBOLOS)) {
+      assert.ok(existsSync(join(RAIZ, 'img', 'painel', `${figura}.webp`)), figura);
+      assert.ok(s.nome && s.alt && s.texto.length > 60, figura);
     }
   });
 
