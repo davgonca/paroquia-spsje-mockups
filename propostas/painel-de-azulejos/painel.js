@@ -7,7 +7,9 @@ import {
   anoLiturgicoDe, celebracoesDoMes, diaLiturgico, FESTAS_DO_ANO, proximaFesta
 } from '../../shared/calendario-liturgico.js';
 import { diaTitulo, formatarProximaMissa, listar, textoPorConfirmar } from '../../shared/horarios-texto.js';
-import { comReferenciasPorExtenso, leiturasDoDia, ligacaoOficial, referenciaPorExtenso } from '../../shared/leituras.js';
+import {
+  comReferenciasPorExtenso, leiturasDoDia, ligacaoOficial, ligacaoPassoARezar, referenciaPorExtenso
+} from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
 import { h, preencher } from '../../shared/site-publico.js';
 import {
@@ -520,6 +522,8 @@ function desenharLeituras() {
       l.pergunta && h('p', { className: 'leituras-pergunta' }, h('span', { 'data-ouvir': '' }, l.pergunta))
     ] : h('p', { className: 'leituras-resumo' }, 'As leituras deste dia ainda não estão nesta maquete. Estão sempre na página oficial.'),
     h('p', {}, h('a', { href: ligacaoOficial(iso), className: 'botao botao--forte', rel: 'noopener' }, 'Ler os textos completos em liturgia.pt')),
+    /* As orações são publicadas com poucas semanas de avanço: mais à frente a página estaria vazia */
+    iso <= somarDias(hoje(), 7) && h('p', {}, h('a', { href: ligacaoPassoARezar(iso), className: 'botao', rel: 'noopener' }, 'Rezar com o Passo a Rezar (áudio)')),
     h('p', { className: 'nota' }, `${lit.domingo ? `Domingos do Ano ${lit.ciclo}` : `Dias da semana do ano ${lit.ferial === 'I' ? 'ímpar' : 'par'}`}. Resumos de exemplo, a rever com o pároco.`));
 }
 

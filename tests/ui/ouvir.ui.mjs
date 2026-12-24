@@ -98,6 +98,15 @@ describe('ouvir as leituras', { concurrency: 4 }, () => {
     assert.equal(await p.evaluate(() => window.vozFalsa.calada()), false);
   }));
 
+  test('a oração em áudio do Passo a Rezar aparece no seu dia, mas não em dias ainda por publicar', () => comPagina(NATAL, async (p) => {
+    const oracao = p.locator('#leituras-corpo').getByRole('link', { name: /Passo a Rezar/ });
+    assert.equal(await oracao.getAttribute('href'), 'https://passo-a-rezar.net/reprodutor/2026-12-24');
+    for (let i = 0; i < 7; i += 1) await p.click('#leituras-depois');
+    assert.equal(await oracao.getAttribute('href'), 'https://passo-a-rezar.net/reprodutor/2026-12-31');
+    await p.click('#leituras-depois');
+    assert.equal(await oracao.count(), 0);
+  }));
+
   test('sem voz portuguesa explica-se; sem leituras ou sem suporte não há botão', async () => {
     await Promise.all([
       comPagina({ ...NATAL, preparar: comVozes('en-GB') }, async (p) => {

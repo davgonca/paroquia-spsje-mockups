@@ -232,6 +232,9 @@ export function ligacaoOficial(iso) {
   return `https://www.liturgia.pt/liturgiadiaria/dia.php?data=${ano}-${mes}-${d}`;
 }
 
+/* Oração diária em áudio, com vozes portuguesas, inspirada no Evangelho */
+export const ligacaoPassoARezar = (iso) => `https://passo-a-rezar.net/reprodutor/${iso}`;
+
 /* ---------- As referências, para serem ouvidas ---------- */
 
 const LIVROS = {
