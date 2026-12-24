@@ -7,6 +7,7 @@ import {
   EMAIL_GERAL,
   ROTAS_REENCAMINHAMENTO
 } from '../shared/paroquia-data.js';
+import { HORARIO_A_CONFIRMAR } from '../shared/horarios-texto.js';
 import { criarTransporte } from '../shared/transporte.js';
 
 const { TIPOS, ESTADOS, INTENCOES, EQUIPA, PAPEIS, MODOS_EMAIL } = motor;
@@ -101,6 +102,8 @@ function campo(id, rotulo, controlo, dica) {
 
 function opcoesDeMissa(data, escolhida, lista = motor.missasDisponiveis(estado, data, agora())) {
   if (!data) return opcoes([['', 'Escolha primeiro o dia']]);
+  const porConfirmar = motor.diaPorConfirmar(estado, data);
+  if (porConfirmar) return opcoes([['', `${porConfirmar}: horário a confirmar`]]);
   if (!lista.length) return opcoes([['', 'Não há Missa neste dia']]);
   return opcoes(lista.map((m) => [missaValor(m), missaTexto(m) + (m.local === CAPELA ? ' (de 15 em 15 dias)' : '')]), escolhida);
 }
@@ -202,7 +205,8 @@ function alertasDe(pedido) {
     motor.eUrgente(pedido) && h('span', { className: 'alerta alerta--urgente' }, 'Urgente'),
     motor.estaSemResposta(estado, pedido, hoje()) && h('span', { className: 'alerta' },
       `Sem resposta há ${motor.diasUteisDesde(estado, criado, hoje())} dias úteis`),
-    motor.perdeuMissa(estado, pedido, hoje()) && h('span', { className: 'alerta' }, 'A Missa mudou')
+    motor.perdeuMissa(estado, pedido, hoje()) && h('span', { className: 'alerta' },
+      motor.diaPorConfirmar(estado, pedido.data) ? 'Horário a confirmar' : 'A Missa mudou')
   ].filter(Boolean);
 }
 
@@ -328,7 +332,9 @@ function formRemarcar(p) {
   const data = h('input', { type: 'date', name: 'data', value: p.data, min: hoje(), oninput: () => selecao.replaceChildren(...opcoesDeMissa(data.value)) });
   const form = h('form', { id: 'form-remarcar', noValidate: true },
     h('p', { className: 'erro-geral', 'data-erro-geral': '', role: 'alert', hidden: true }),
-    h('p', {}, 'Esta Missa já não está no horário desse dia. Fale com quem pediu e escolha outra.'),
+    h('p', {}, motor.diaPorConfirmar(estado, p.data)
+      ? `O horário de ${motor.diaPorConfirmar(estado, p.data)} ainda está por confirmar. Crie o horário especial desse dia ou escolha outra Missa.`
+      : 'Esta Missa já não está no horário desse dia. Fale com quem pediu e escolha outra.'),
     h('div', { className: 'campo-duplo' }, campo('x-data', 'Dia', data), campo('x-hora', 'Missa', selecao)),
     h('button', { type: 'submit', id: 'x-guardar', className: 'botao botao--forte' }, 'Remarcar Missa'));
   aoSubmeter(form, (dados) => executar(form,
@@ -702,16 +708,19 @@ function desenharPrevia() {
     ...(aviso.ativo ? [h('p', { className: 'previa-aviso' }, aviso.texto)] : []),
     ...motor.especiaisEmDestaque(estado, hoje()).map((e) => h('div', { className: 'previa-especial' },
       h('h3', {}, `Horário especial: ${e.nome}`),
-      h('p', {}, `${diaTitulo(e.data)}. Missas: ${horasDe(e.missas)}. Lausperene: ${e.lausperene || 'não há'}.${e.cartorioFechado ? ' Cartório fechado.' : ''}`))),
+      h('p', {}, e.porConfirmar
+        ? `${diaTitulo(e.data)}. ${HORARIO_A_CONFIRMAR}. Para o publicar, crie um horário especial para este dia.`
+        : `${diaTitulo(e.data)}. Missas: ${horasDe(e.missas)}. Lausperene: ${e.lausperene || 'não há'}.${e.cartorioFechado ? ' Cartório fechado.' : ''}`))),
     h('h3', {}, 'Próximos 7 dias'),
-    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado; para mudar as Missas, como no Natal, é preciso criar um horário especial.'),
+    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado. No Natal e no Ano Novo, o site diz que o horário está por confirmar até criar um horário especial para esses dias.'),
     h('ul', { className: 'previa-semana' }, semana.map((d) => {
       const horario = motor.horarioDoDia(estado, d);
       const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela, a confirmar)' : ''));
-      return h('li', { 'data-especial': Boolean(horario.especial) },
-        h('strong', {}, diaTitulo(d) + (horario.especial ? `, ${horario.especial}` : '')),
-        h('span', {}, `Missas: ${horasDe(missas)}`),
-        h('span', {}, `Lausperene: ${horario.lausperene || 'não há'}`),
+      const nome = horario.especial || horario.porConfirmar;
+      return h('li', { 'data-especial': Boolean(nome) },
+        h('strong', {}, diaTitulo(d) + (nome ? `, ${nome}` : '')),
+        h('span', {}, `Missas: ${horario.porConfirmar ? 'a confirmar' : horasDe(missas)}`),
+        h('span', {}, `Lausperene: ${horario.porConfirmar ? 'a confirmar' : horario.lausperene || 'não há'}`),
         h('span', {}, `Cartório: ${horario.cartorio.toLowerCase()}`));
     })),
     h('h3', {}, 'Boletim da semana'),

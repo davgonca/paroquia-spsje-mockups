@@ -3,6 +3,7 @@
 import {
   CAPELA,
   CATEGORIAS_MOVIMENTOS,
+  DIAS_POR_CONFIRMAR,
   EMAIL_CARTORIO,
   EMAIL_GERAL,
   FERIADOS_FIXOS,
@@ -16,6 +17,7 @@ import {
 export const CHAVE = 'paroquia_spsje_demo_v1';
 export const DIAS_SEM_RESPOSTA = 3;
 export const DIAS_DESTAQUE = 15;
+export const A_CONFIRMAR = 'A confirmar com a paróquia';
 
 export const TIPOS = {
   missa: 'Missa',
@@ -150,9 +152,15 @@ function analisarPeriodos(texto) {
 
 const especialDe = (estado, dia) => estado.especiais.find((e) => e.data === dia);
 
+/* «Natal», «Ano Novo» ou '': o nome do dia, se tiver horário próprio que o Cartório ainda não criou */
+export function diaPorConfirmar(estado, dia) {
+  return especialDe(estado, dia) ? '' : DIAS_POR_CONFIRMAR[dia.slice(5)] ?? '';
+}
+
 export function missasDoDia(estado, dia) {
   const especial = especialDe(estado, dia);
   if (especial) return especial.missas.map((hora) => ({ hora, local: IGREJA }));
+  if (diaPorConfirmar(estado, dia)) return [];
 
   const { missas, primeiroSabado, capela } = estado.semanal;
   const semana = diaDaSemana(dia);
@@ -174,20 +182,28 @@ export function missasDisponiveis(estado, dia, agora) {
 
 export function horarioDoDia(estado, dia) {
   const especial = especialDe(estado, dia);
+  const porConfirmar = diaPorConfirmar(estado, dia);
   const fechado = eDiaDeDescanso(dia) || Boolean(especial?.cartorioFechado);
+  const lausperene = porConfirmar ? A_CONFIRMAR : estado.semanal.lausperene[diaDaSemana(dia)];
   return {
     especial: especial?.nome ?? '',
+    porConfirmar,
     missas: missasDoDia(estado, dia),
-    lausperene: especial ? especial.lausperene : estado.semanal.lausperene[diaDaSemana(dia)],
+    lausperene: especial ? especial.lausperene : lausperene,
     cartorio: fechado ? 'Fechado' : estado.semanal.cartorio
   };
 }
 
-/* Próxima Missa da Igreja Paroquial (até 14 dias à frente; Capela do Livramento é mostrada à parte) */
-export function proximaMissa(estado, agora) {
+/* Próxima Missa da Igreja Paroquial (até 14 dias à frente; Capela do Livramento é mostrada à parte).
+   Um dia por confirmar é anunciado sem hora, a não ser que se peçam só as Missas confirmadas. */
+export function proximaMissa(estado, agora, { soConfirmadas = false } = {}) {
   const hoje = hojeEmLisboa(agora);
   for (let offset = 0; offset <= 14; offset += 1) {
     const data = somarDias(hoje, offset);
+    const porConfirmar = diaPorConfirmar(estado, data);
+    if (porConfirmar && !soConfirmadas) {
+      return { data, hora: '', local: IGREJA, hoje: offset === 0, amanha: offset === 1, especial: '', porConfirmar };
+    }
     const candidatas = (offset === 0 ? missasDisponiveis(estado, data, agora) : missasDoDia(estado, data))
       .filter((m) => m.local === IGREJA);
     if (candidatas.length) {
@@ -296,9 +312,17 @@ export function mudarCapela(estado, domingo, haMissa) {
   });
 }
 
+/* Horários especiais dos próximos dias, com os dias que ainda estão por confirmar (porConfirmar: true) */
 export function especiaisEmDestaque(estado, hoje) {
   const limite = somarDias(hoje, DIAS_DESTAQUE);
-  return estado.especiais.filter((e) => e.data >= hoje && e.data <= limite);
+  const porConfirmar = Array.from({ length: DIAS_DESTAQUE + 1 }, (_, i) => somarDias(hoje, i))
+    .filter((data) => diaPorConfirmar(estado, data))
+    .map((data) => ({
+      data, nome: diaPorConfirmar(estado, data), porConfirmar: true,
+      missas: [], lausperene: '', cartorioFechado: horarioDoDia(estado, data).cartorio === 'Fechado'
+    }));
+  return [...estado.especiais.filter((e) => e.data >= hoje && e.data <= limite), ...porConfirmar]
+    .sort((a, b) => a.data.localeCompare(b.data));
 }
 
 /* ---------- Pedidos ---------- */
@@ -355,6 +379,8 @@ function proximoCodigo(pedidos, ano) {
 
 function validarMissa(estado, { data, hora, local }, agora) {
   if (!eData(limpo(data)) || data < hojeEmLisboa(agora)) return { data: 'Escolha uma data a partir de hoje' };
+  const porConfirmar = diaPorConfirmar(estado, data);
+  if (porConfirmar) return { data: `O horário de ${porConfirmar} ainda está por confirmar. Escolha outro dia.` };
   const existe = missasDisponiveis(estado, data, agora).some((m) => m.hora === hora && m.local === local);
   return existe ? {} : { hora: 'Escolha uma das Missas desse dia' };
 }

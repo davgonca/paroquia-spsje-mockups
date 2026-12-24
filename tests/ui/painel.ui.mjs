@@ -173,6 +173,17 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     assert.match(await p.locator('#dia-detalhe').textContent(), /a indicar pela paróquia/);
   }));
 
+  test('o calendário não promete horas de Missa no Natal nem no Ano Novo', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
+    for (const dia of ['2026-12-25', '2027-01-01']) {
+      if (dia.startsWith('2027')) await p.click('#mes-depois');
+      await p.click(`[data-dia="${dia}"]`);
+      const detalhe = await p.locator('#dia-detalhe').textContent();
+      assert.match(detalhe, /MissasHorário a confirmar com a paróquia/, dia);
+      assert.doesNotMatch(detalhe, /\dh\d\d/, dia);
+    }
+  }));
+
   test('pedir uma intenção no verso das Missas abre o formulário já no tipo certo', () => comPagina(TELEMOVEL, async (p) => {
     await azulejo(p, 'missas').click();
     await verso(p).getByRole('button', { name: 'Pedir uma intenção' }).click();
