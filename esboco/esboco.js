@@ -15,11 +15,11 @@ import {
   diaTitulo,
   estadoCapelaDomingo,
   formatarProximaMissa,
-  HORARIO_A_CONFIRMAR,
   linhasCapela,
   linhasLausperene,
   linhasMissas,
-  listar
+  listar,
+  textoPorConfirmar
 } from '../shared/horarios-texto.js';
 
 const root = document.documentElement;
@@ -111,7 +111,7 @@ function atualizarEspeciais(estado, hoje) {
     titulo.textContent = `${esp.nome} (${diaSemanaCurto(esp.data)} ${dataCurta(esp.data)}): `;
 
     const partes = [];
-    if (esp.porConfirmar) partes.push(HORARIO_A_CONFIRMAR);
+    if (esp.porConfirmar) partes.push(textoPorConfirmar(esp.semMissa));
     else if (!esp.missas.length) partes.push('Sem Missa');
     else partes.push(`${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${esp.missas.join(', ')}`);
     if (esp.lausperene) partes.push(`Lausperene ${esp.lausperene}`);

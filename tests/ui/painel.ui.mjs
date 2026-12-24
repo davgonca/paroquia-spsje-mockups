@@ -172,7 +172,7 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     assert.match(await p.locator('[data-mostra="missas"]').textContent(), /horário a confirmar/i);
     await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
     const detalheSexta = await p.locator('#dia-detalhe').textContent();
-    assert.match(detalheSexta, /MissasHorário a confirmar com a paróquia/);
+    assert.match(detalheSexta, /MissasNão há Missa\. Celebração da Paixão a confirmar com a paróquia/);
     assert.doesNotMatch(detalheSexta, /\dh\d\d/);
 
     await p.evaluate(async () => {
@@ -261,6 +261,24 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     await verso(p).waitFor({ state: 'detached' });
     await p.evaluate(() => { window.location.hash = 'sala-movimentos'; });
     assert.match(await p.locator('#encontros').textContent(), /Conferência Vicentina Renovada/);
+  }));
+
+  test('um Boletim comprido aparece no verso em resumo, com os avisos em linhas separadas e o botão à vista', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(async () => {
+      const { estadoInicial, guardarRascunho, publicarBoletim } = await import('../../shared/motor-paroquia.js');
+      const agora = new Date('2026-12-22T15:00:00Z');
+      const texto = `Primeiro aviso (Exemplo).\nSegundo aviso (Exemplo).\n${'Texto comprido de exemplo. '.repeat(60)}`;
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(
+        publicarBoletim(guardarRascunho(estadoInicial(agora), { titulo: 'Boletim comprido (Exemplo)', texto }), 'paroco', agora)));
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    await azulejo(p, 'noticias').click();
+    assert.match(await verso(p).innerText(), /Primeiro aviso \(Exemplo\)\.\nSegundo aviso \(Exemplo\)\./);
+    const botao = verso(p).getByRole('link', { name: 'Ler as notícias e o Boletim' });
+    const { y, height } = await botao.boundingBox();
+    assert.ok(y + height <= TELEMOVEL.altura, `o botão acaba a ${y + height}px`);
+    await botao.click();
+    assert.match(await p.locator('#sala-noticias [data-bloco="boletim"]').textContent(), /(Texto comprido de exemplo\. ){59}/);
   }));
 
   test('um endereço com hash inválido não impede o Painel de abrir', () => comPagina({ ...TELEMOVEL, caminho: `${caminho}#%E0` }, async (p) => {

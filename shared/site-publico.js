@@ -22,11 +22,11 @@ import {
   diaTitulo,
   estadoCapelaDomingo,
   formatarProximaMissa,
-  HORARIO_A_CONFIRMAR,
   linhasCapela,
   linhasLausperene,
   linhasMissas,
-  listar
+  listar,
+  textoPorConfirmar
 } from './horarios-texto.js';
 import { criarTransporte } from './transporte.js';
 
@@ -206,7 +206,7 @@ function formatarMissasFrase(horas) {
 function descreverEspecial(esp) {
   return [
     ...(esp.porConfirmar
-      ? [HORARIO_A_CONFIRMAR]
+      ? [textoPorConfirmar(esp.semMissa)]
       : [formatarMissasFrase(esp.missas), esp.lausperene ? `Lausperene: ${esp.lausperene}` : 'Sem Lausperene']),
     esp.cartorioFechado ? 'Cartório fechado' : ''
   ].filter(Boolean).join(' · ');
@@ -516,6 +516,13 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       .filter((m) => m.local === IGREJA)
       .map((m) => m.hora);
 
+    const textoMissasDeHoje = (() => {
+      if (infoHoje.semMissa) return `Hoje não há Missa. ${infoHoje.semMissa} a confirmar com a paróquia.`;
+      if (infoHoje.porConfirmar) return 'Antes de ir, confirme com a paróquia.';
+      if (missasHojeIgreja.length) return `Hoje na Igreja Paroquial: ${formatarMissasFrase(missasHojeIgreja)}.`;
+      return 'Sem Missas na Igreja Paroquial hoje.';
+    })();
+
     const textoProximoCartorio = (() => {
       if (cart.porConfirmar) return 'Antes de ir, confirme por telefone.';
       if (cart.aberto) return `Hoje: ${cart.horarioHoje}`;
@@ -537,12 +544,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
           h('article', { className: 'hoje-cartao' },
             h('p', { className: 'hoje-cartao-etiqueta' }, 'Próxima Missa · Igreja'),
             h('h3', { className: 'hoje-cartao-valor' }, formatarProximaMissa(prox)),
-            h('p', { className: 'hoje-cartao-detalhe' },
-              infoHoje.porConfirmar
-                ? 'Antes de ir, confirme com a paróquia.'
-                : (missasHojeIgreja.length
-                  ? `Hoje na Igreja Paroquial: ${formatarMissasFrase(missasHojeIgreja)}.`
-                  : 'Sem Missas na Igreja Paroquial hoje.')),
+            h('p', { className: 'hoje-cartao-detalhe' }, textoMissasDeHoje),
             prox?.especial && h('p', { className: 'hoje-cartao-rodape' },
               h('span', { className: 'etiqueta etiqueta--ouro' }, `Horário especial: ${prox.especial}`))),
 
@@ -925,6 +927,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     const lista = dataEscolhida ? motor.missasDisponiveis(estado, dataEscolhida, agora()) : [];
     const especial = dataEscolhida ? estado.especiais.find((e) => e.data === dataEscolhida) : null;
     const porConfirmar = dataEscolhida ? motor.diaPorConfirmar(estado, dataEscolhida) : '';
+    const semMissa = dataEscolhida ? motor.celebracaoSemMissa(estado, dataEscolhida) : '';
     const assinatura = JSON.stringify({ diaHoje, dataEscolhida, lista, especial, porConfirmar });
     if (assinatura === assinaturaOpcoesMissa && selectHora.options.length > 0) return;
     assinaturaOpcoesMissa = assinatura;
@@ -940,7 +943,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     if (!dataEscolhida) {
       preencher(selectHora, ...opcoes([['', 'Escolha primeiro a data']], ''));
     } else if (porConfirmar) {
-      preencher(selectHora, ...opcoes([['', `${porConfirmar}: horário a confirmar`]], ''));
+      preencher(selectHora, ...opcoes([['', `${porConfirmar}: ${semMissa ? 'não há Missa' : 'horário a confirmar'}`]], ''));
     } else if (!lista.length) {
       preencher(selectHora, ...opcoes([['', 'Não há Missas disponíveis neste dia']], ''));
     } else {
@@ -957,7 +960,8 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       const partes = [
         avisoMudanca,
         especial && `Horário especial em vigor (${especial.nome}): ${formatarMissasFrase(especial.missas)}.`,
-        porConfirmar && `O horário deste dia (${porConfirmar}) ainda está por confirmar. Escolha outro dia ou fale com o Cartório: ${CONTACTOS.telefone}.`,
+        semMissa && `Na ${porConfirmar} não há Missa. Escolha outro dia ou fale com o Cartório: ${CONTACTOS.telefone}.`,
+        porConfirmar && !semMissa && `O horário deste dia (${porConfirmar}) ainda está por confirmar. Escolha outro dia ou fale com o Cartório: ${CONTACTOS.telefone}.`,
         !especial && !porConfirmar && dataEscolhida && !lista.length
           && 'Não existem horários disponíveis para marcação nesta data (ou as Missas de hoje já começaram). Escolha outro dia.'
       ].filter(Boolean);

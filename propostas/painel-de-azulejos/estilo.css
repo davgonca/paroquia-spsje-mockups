@@ -552,6 +552,15 @@ html[data-sem-movimento] .verso::backdrop {
   font-size: 1.0625rem;
 }
 
+/* No verso cabe só o começo do Boletim; o texto inteiro está na sala das notícias */
+.verso-boletim {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+
 .verso-acoes {
   display: flex;
   flex-wrap: wrap;

@@ -1,12 +1,12 @@
 /* Proposta 5, «Painel de Azulejos»: virar os azulejos, mergulhar nas salas e mudar o painel com o ano litúrgico.
    Os horários, formulários, Boletim e movimentos vêm dos blocos partilhados (shared/site-publico.js). */
 import {
-  CHAVE, criarArmazem, diaPorConfirmar, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
+  celebracaoSemMissa, CHAVE, criarArmazem, diaPorConfirmar, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
 } from '../../shared/motor-paroquia.js';
 import {
   anoLiturgicoDe, celebracoesDoMes, diaLiturgico, FESTAS_DO_ANO, proximaFesta
 } from '../../shared/calendario-liturgico.js';
-import { diaTitulo, formatarProximaMissa, HORARIO_A_CONFIRMAR, listar } from '../../shared/horarios-texto.js';
+import { diaTitulo, formatarProximaMissa, listar, textoPorConfirmar } from '../../shared/horarios-texto.js';
 import { leiturasDoDia, ligacaoOficial } from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
 import { h, preencher } from '../../shared/site-publico.js';
@@ -91,8 +91,10 @@ const encontro = (a) => h('li', { className: 'encontro' },
 const listaDeEncontros = (lista) => h('ul', { className: 'encontros', role: 'list' }, lista.map(encontro));
 
 /* No Tríduo Pascal, no Natal, no Ano Novo e nas vésperas o motor devolve diaPorConfirmar até haver horário especial */
-function missasEm(iso) {
-  if (diaPorConfirmar(estado, iso)) return HORARIO_A_CONFIRMAR;
+function missasEm(iso, { curto = false } = {}) {
+  const semMissa = celebracaoSemMissa(estado, iso);
+  if (semMissa && curto) return 'Não há Missa';
+  if (diaPorConfirmar(estado, iso)) return textoPorConfirmar(semMissa);
   const horas = missasDoDia(estado, iso).filter((m) => m.local === IGREJA).map((m) => m.hora);
   return horas.length ? listar(horas) : 'Sem Missa na igreja';
 }
@@ -135,7 +137,7 @@ function desenharPainel() {
   }
 
   const mostra = {
-    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date()), { curto: true }) : missasEm(iso),
+    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date()), { curto: true }) : missasEm(iso, { curto: true }),
     leituras: leituras?.evangelho ?? 'do dia',
     santo: lit.santos[0]?.nome ?? 'do mês',
     vela: velaAcesa() ? 'Acesa' : 'Acender',
@@ -226,7 +228,8 @@ const VERSOS = {
     if (pub) {
       return ['Boletim da semana',
         h('p', { className: 'grau' }, 'Publicado ao vivo no Cartório'),
-        h('p', {}, h('strong', {}, `${pub.titulo}. `), pub.texto),
+        h('p', {}, h('strong', {}, pub.titulo)),
+        h('p', { className: 'boletim-texto verso-boletim' }, pub.texto),
         botaoSala('noticias', 'Ler as notícias e o Boletim')];
     }
     const [primeira] = NOTICIAS;

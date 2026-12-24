@@ -19,7 +19,12 @@ export const dataCurta = (iso) => {
   return `${dia}/${mes}`;
 };
 
-export const HORARIO_A_CONFIRMAR = 'Horário a confirmar com a paróquia';
+const HORARIO_A_CONFIRMAR = 'Horário a confirmar com a paróquia';
+
+/* Um dia por confirmar. semMissa: a celebração própria de um dia em que não há Missa (Sexta-feira Santa) */
+export const textoPorConfirmar = (semMissa) => (semMissa
+  ? `Não há Missa. ${semMissa} a confirmar com a paróquia`
+  : HORARIO_A_CONFIRMAR);
 
 /* curto: sem o nome do dia especial, para sítios pequenos como o azulejo das Missas */
 export function formatarProximaMissa(prox, { curto = false } = {}) {
