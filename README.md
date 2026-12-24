@@ -24,11 +24,11 @@ Repositório de estudo e pré-visualização (**GitHub Pages**) para o **Conselh
   - `transporte.js` (adaptador `demo` em `localStorage` + contrato HTTP `producao` com honeypot silencioso);
   - `horarios-texto.js` (textos dos horários, iguais no índice e nas 5 propostas);
   - `site-publico.js`, `site-base.css`, `print-publico.css` (controlador e estilos base das 5 propostas);
-  - `calendario-liturgico.js` e `santos.js` (tempo, cor, ciclo, festas móveis e santos de cada dia), `leituras.js` (referências, resumos de exemplo e ligação aos textos oficiais) e `vida-paroquial.js` (símbolos, orações, notícias, encontros e formas de ajudar, de exemplo);
+  - `calendario-liturgico.js` e `santos.js` (tempo, cor, ciclo, festas móveis e santos de cada dia), `leituras.js` (referências, resumos de exemplo e ligação aos textos oficiais), `voz.js` (botão «Ouvir», com a voz do próprio aparelho) e `vida-paroquial.js` (símbolos, orações, notícias, encontros e formas de ajudar, de exemplo);
   - `tokens.css` (paleta e tipografia oficiais) e `conforto.js` («Texto maior (A+)» e «Pausar movimento» sincronizados entre todas as páginas).
 - [`img/`](img/) — Logótipo oficial vetorizado (`logo-paroquia.svg` e `logo-paroquia-traco.svg`) e ativos ilustrativos de azulejos sem pessoas (`azulejo-*.webp`); `img/painel/` tem as pinturas digitais originais da proposta 5.
 - [`ferramentas/`](ferramentas/) — `node ferramentas/pintar-azulejos.mjs [nome…]` volta a pintar as imagens de `img/painel/` a partir de `figuras.mjs`.
-- [`docs/`](docs/) — Especificação (`docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md`), plano de implementação (`docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md`) e blueprint de passagem a produção (`docs/arquitetura-producao-reencaminhamento.md`).
+- [`docs/`](docs/) — Especificação (`docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md`), plano de implementação (`docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md`), blueprint de passagem a produção (`docs/arquitetura-producao-reencaminhamento.md`) e pedido de autorização para publicar as leituras (`docs/pedido-autorizacao-leituras.md`).
 - [`tests/`](tests/) e [`.github/workflows/qualidade.yml`](.github/workflows/qualidade.yml) — Validação HTML (`html-validate`), testes unitários do motor e transporte, verificação automática das regras do projeto (`tests/regras-paginas.test.js`) e suíte Playwright + `@axe-core/playwright` (`tests/ui/`, incluindo os 4 percursos E2E do piloto).
 
 ## Privacidade e RGPD

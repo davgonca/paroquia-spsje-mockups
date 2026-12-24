@@ -184,7 +184,16 @@
           <button type="button" class="botao" id="leituras-antes">Dia anterior</button>
           <button type="button" class="botao" id="leituras-depois">Dia seguinte</button>
         </div>
-        <article id="leituras-corpo" class="leituras"></article>
+        <div>
+          <div id="ouvir" class="ouvir" role="group" aria-label="Ouvir as leituras" data-estado="parado" data-nao-imprimir hidden>
+            <button type="button" class="botao botao--forte" data-voz="tocar">Ouvir</button>
+            <button type="button" class="botao" data-voz="parar" hidden>Parar</button>
+            <button type="button" class="botao" data-voz="devagar" aria-pressed="false">Mais devagar</button>
+            <p id="ouvir-aviso" class="ouvir-aviso" data-voz="aviso" role="status"></p>
+          </div>
+          <p id="ouvir-nota" class="nota ouvir-nota" data-nao-imprimir hidden></p>
+          <article id="leituras-corpo" class="leituras"></article>
+        </div>
       </div>
     </section>
 

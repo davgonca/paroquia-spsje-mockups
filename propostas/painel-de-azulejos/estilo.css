@@ -855,6 +855,86 @@ html[data-sem-movimento] .verso::backdrop {
   color: var(--ouro-tinta);
 }
 
+/* Ouvir as leituras: enquanto a voz lê, os botões acompanham a página para a pessoa a poder calar */
+.ouvir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  background: var(--esmalte);
+}
+
+.ouvir[hidden] {
+  display: none;
+}
+
+.ouvir .botao {
+  min-height: 52px;
+  padding-inline: 0.75rem;
+  font-size: 1.125rem;
+}
+
+.ouvir [data-voz='tocar'] {
+  min-width: 7.25rem;
+}
+
+.ouvir [data-voz='tocar']::before {
+  content: '';
+  width: 0.85em;
+  height: 0.95em;
+  background: currentColor;
+  clip-path: polygon(8% 0, 100% 50%, 8% 100%);
+}
+
+.ouvir[data-estado='a-ler'] [data-voz='tocar']::before {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.ouvir [aria-pressed='true'] {
+  border-color: var(--ouro-tinta);
+  background: var(--ouro-suave);
+  color: var(--ouro-tinta);
+}
+
+/* Vazio continua na página, sem altura: só assim os leitores de ecrã dizem o aviso quando chega */
+.ouvir-aviso {
+  flex-basis: 100%;
+  padding-right: max(0px, 100% - 42rem);
+}
+
+.ouvir-nota {
+  max-width: 42rem;
+  margin-top: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ouvir:not([data-estado='parado']) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--junta-forte);
+}
+
+@media (min-width: 64rem) {
+  .ouvir:not([data-estado='parado']) {
+    top: 4rem;
+  }
+}
+
+/* Azul da névoa a toda a volta das letras, e um contorno que só aparece em modo de alto contraste */
+.leituras [data-a-ler] {
+  border-radius: 3px;
+  outline: 2px solid transparent;
+  background: var(--azul-nevoa);
+  box-shadow: 0 0 0 0.3rem var(--azul-nevoa);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.leituras a {
+  scroll-margin-top: 9rem;
+}
+
 /* Vela */
 .sala--noite,
 .sala--noite .sala-topo {
