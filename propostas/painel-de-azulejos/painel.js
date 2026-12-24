@@ -7,12 +7,13 @@ import {
   anoLiturgicoDe, celebracoesDoMes, diaLiturgico, FESTAS_DO_ANO, proximaFesta
 } from '../../shared/calendario-liturgico.js';
 import { diaTitulo, formatarProximaMissa, listar, textoPorConfirmar } from '../../shared/horarios-texto.js';
-import { leiturasDoDia, ligacaoOficial } from '../../shared/leituras.js';
+import { comReferenciasPorExtenso, leiturasDoDia, ligacaoOficial, referenciaPorExtenso } from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
 import { h, preencher } from '../../shared/site-publico.js';
 import {
   acontecimentosDoDia, AJUDAS, CORES, NOTICIAS, ORACOES, proximosAcontecimentos, SIMBOLOS
 } from '../../shared/vida-paroquial.js';
+import { emFrases, ligarVoz, podeOuvir } from '../../shared/voz.js';
 
 const CHAVE_VELA = 'paroquia_spsje_vela';
 const PINTURAS = '../../img/painel/';
@@ -64,7 +65,7 @@ const cor = (nome, { com = '' } = {}) => h('span', { className: 'cor' },
 const botaoSala = (sala, texto) => h('a', { href: `#sala-${sala}`, className: 'botao botao--forte' }, texto);
 
 const linhas = (pares) => h('dl', { className: 'factos' },
-  pares.filter(Boolean).map(([nome, valor]) => h('div', {}, h('dt', {}, nome), h('dd', {}, valor))));
+  pares.filter(Boolean).map(([nome, valor, dito]) => h('div', { 'data-ouvir': dito }, h('dt', {}, nome), h('dd', {}, valor))));
 
 const anuncios = new WeakMap();
 function anunciar(mensagem, id = 'anuncio') {
@@ -361,6 +362,7 @@ function mostrarSala(sala, desde) {
   painel.setAttribute('data-fechado', '');
   salas.forEach((s) => s.toggleAttribute('data-aberta', s === sala));
   if (antes === sala.id) return;
+  voz?.parar();
   window.scrollTo({ top: 0, behavior: 'instant' });
   sala.querySelector('h1').focus({ preventScroll: true });
   if (!desde || semMovimento()) return;
@@ -371,6 +373,7 @@ function mostrarSala(sala, desde) {
 
 function mostrarParede() {
   if (!salaAberta) return;
+  voz?.parar();
   const nome = salaAberta.replace('sala-', '');
   salaAberta = '';
   salas.forEach((s) => s.removeAttribute('data-aberta'));
@@ -480,23 +483,41 @@ function rodarPara(iso, { anunciarMudanca = false } = {}) {
 
 /* ---------- Sala: leituras ---------- */
 
+const voz = podeOuvir() ? ligarVoz($('ouvir'), $('leituras-corpo')) : null;
+
+/* Vê-se «Lc 1, 57-66» e ouve-se «Evangelho segundo São Lucas, capítulo 1…» */
+function linhaDaLeitura(nome, referencia) {
+  const dita = referenciaPorExtenso(referencia);
+  return [nome, referencia, dita.startsWith(nome) ? dita : `${nome}: ${dita}`];
+}
+
+let leiturasDesenhadas = '';
 function desenharLeituras() {
   const iso = dia();
+  /* O que muda noutro separador não mexe nas leituras: quem está a ouvir não perde o lugar */
+  if (iso === leiturasDesenhadas) return;
+  leiturasDesenhadas = iso;
+  voz?.parar();
   const lit = diaLiturgico(iso);
   const l = leiturasDoDia(iso);
+  $('ouvir').hidden = !l || !voz;
+  $('ouvir-nota').hidden = !l;
+  $('ouvir-nota').textContent = voz
+    ? 'A voz do seu aparelho lê as referências, o resumo e a pergunta. Os textos completos estão na página oficial.'
+    : 'Este navegador não consegue ler em voz alta.';
   preencher($('leituras-corpo'),
-    h('h2', {}, diaTitulo(iso)),
-    h('p', { className: 'leituras-dia' }, lit.nome),
+    h('h2', { 'data-ouvir': '' }, diaTitulo(iso)),
+    h('p', { className: 'leituras-dia', 'data-ouvir': '' }, lit.nome),
     l ? [
       linhas([
-        ['Primeira leitura', l.primeira],
-        ['Salmo', l.salmo],
-        l.segunda && ['Segunda leitura', l.segunda],
-        ['Evangelho', l.evangelho]
+        linhaDaLeitura('Primeira leitura', l.primeira),
+        linhaDaLeitura('Salmo', l.salmo),
+        l.segunda && linhaDaLeitura('Segunda leitura', l.segunda),
+        linhaDaLeitura('Evangelho', l.evangelho)
       ]),
-      h('h3', {}, 'Em poucas palavras'),
-      h('p', { className: 'leituras-resumo' }, l.resumo),
-      l.pergunta && h('p', { className: 'leituras-pergunta' }, l.pergunta)
+      h('h3', { 'data-ouvir': '' }, 'Em poucas palavras'),
+      h('p', { className: 'leituras-resumo' }, emFrases(l.resumo).map((f) => h('span', { 'data-ouvir': comReferenciasPorExtenso(f) }, f))),
+      l.pergunta && h('p', { className: 'leituras-pergunta' }, h('span', { 'data-ouvir': '' }, l.pergunta))
     ] : h('p', { className: 'leituras-resumo' }, 'As leituras deste dia ainda não estão nesta maquete. Estão sempre na página oficial.'),
     h('p', {}, h('a', { href: ligacaoOficial(iso), className: 'botao botao--forte', rel: 'noopener' }, 'Ler os textos completos em liturgia.pt')),
     h('p', { className: 'nota' }, `${lit.domingo ? `Domingos do Ano ${lit.ciclo}` : `Dias da semana do ano ${lit.ferial === 'I' ? 'ímpar' : 'par'}`}. Resumos de exemplo, a rever com o pároco.`));
