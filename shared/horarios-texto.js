@@ -21,13 +21,14 @@ export const dataCurta = (iso) => {
 
 export const HORARIO_A_CONFIRMAR = 'Horário a confirmar com a paróquia';
 
-export function formatarProximaMissa(prox) {
+/* curto: sem o nome do dia especial, para sítios pequenos como o azulejo das Missas */
+export function formatarProximaMissa(prox, { curto = false } = {}) {
   if (!prox) return 'Sem Missa prevista nos próximos dias';
   const prefixo = prox.hoje
     ? 'Hoje'
     : (prox.amanha ? 'Amanhã' : `${diaSemanaCurto(prox.data)} ${dataCurta(prox.data)}`);
-  if (prox.porConfirmar) return `${prefixo}, ${prox.porConfirmar}: horário a confirmar`;
-  const sufixo = prox.especial ? ` (${prox.especial})` : '';
+  if (prox.porConfirmar) return `${prefixo}${curto ? '' : `, ${prox.porConfirmar}`}: horário a confirmar`;
+  const sufixo = prox.especial && !curto ? ` (${prox.especial})` : '';
   return `${prefixo} às ${prox.hora}${sufixo}`;
 }
 

@@ -219,7 +219,7 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
 
   test('nas peças, a legenda nunca sai do azulejo, mesmo com nomes compridos', async () => {
     const vistas = [[320, false], [320, true], [360, false], [390, true], [768, false], [768, true], [1024, false], [1024, true], [1280, true]];
-    for (const agora of ['2027-05-13T10:00:00Z', '2026-12-23T20:00:00Z']) await emVarias(vistas, ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora }, async (p) => {
+    for (const agora of ['2027-05-13T10:00:00Z', '2026-12-23T20:00:00Z', '2026-12-30T20:00:00Z', '2027-03-26T09:00:00Z']) await emVarias(vistas, ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora }, async (p) => {
       if (maior) await p.click('#btn-texto');
       const saem = await p.locator('.azulejo .legenda').evaluateAll((todas) => todas.filter((l) => {
         const [dentro, fora] = [l.getBoundingClientRect(), l.parentElement.getBoundingClientRect()];

@@ -116,7 +116,7 @@ function desenharPainel() {
   }
 
   const mostra = {
-    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date())) : missasEm(iso),
+    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date()), { curto: true }) : missasEm(iso),
     leituras: leituras?.evangelho ?? 'do dia',
     santo: lit.santos[0]?.nome ?? 'do mês',
     vela: velaAcesa() ? 'Acesa' : 'Acender',

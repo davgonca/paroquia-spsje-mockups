@@ -1236,6 +1236,13 @@ test('a próxima Missa anuncia o Natal por confirmar em vez de o saltar', () => 
   assert.equal(texto('2026-12-26T00:10:00Z'), 'Hoje às 19h00');
   assert.equal(texto('2027-01-01T09:00:00Z'), 'Hoje, Ano Novo: horário a confirmar');
   assert.equal(m.proximaMissa(base, new Date('2026-12-24T20:00:00Z'), { soConfirmadas: true }).data, '2026-12-26');
+
+  /* Versão curta, para o azulejo: sem o nome do dia, que pode ser comprido */
+  const curto = (estado, instante) => formatarProximaMissa(m.proximaMissa(estado, new Date(instante)), { curto: true });
+  assert.equal(curto(base, '2026-12-30T20:00:00Z'), 'Amanhã: horário a confirmar');
+  assert.equal(curto(base, '2026-12-23T12:00:00Z'), 'Hoje às 19h00');
+  const festa = m.guardarEspecial(base, { data: '2027-02-02', nome: 'Festa com um nome muito comprido (Exemplo)', missas: '12h00' });
+  assert.equal(curto(festa, '2027-02-02T09:00:00Z'), 'Hoje às 12h00');
 });
 
 test('os dias por confirmar aparecem nos avisos desde 15 dias antes e saem depois da data', () => {
