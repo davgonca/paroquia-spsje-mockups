@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../shared/motor-paroquia.js';
 import * as dados from '../shared/paroquia-data.js';
-import { estadoCapelaDomingo, formatarProximaMissa } from '../shared/horarios-texto.js';
+import { estadoCapelaDomingo, formatarProximaMissa, textoPorConfirmar } from '../shared/horarios-texto.js';
 import { criarTransporte } from '../shared/transporte.js';
 
 const AGORA = new Date('2026-12-22T15:00:00Z'); // terça-feira, 15h00 em Lisboa
@@ -44,11 +44,11 @@ test('horário especial recusa horas mal escritas e data em falta', () => {
 });
 
 test('horários especiais aparecem desde 15 dias antes e saem depois da data', () => {
-  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-03-20', nome: 'A', missas: '10h00' });
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-04').length, 0);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-05').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-20').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-21').length, 0);
+  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-05-20', nome: 'A', missas: '10h00' });
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-04').length, 0);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-05').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-20').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-21').length, 0);
 });
 
 test('dias úteis não contam fins de semana nem dias com o Cartório fechado', () => {
@@ -1282,4 +1282,80 @@ test('num domingo por confirmar, a Capela não aparece como «sem Missa»', () =
   const base = { ...novo(), especiais: [] };
   assert.equal(estadoCapelaDomingo(base, '2028-12-22').etiqueta, 'A confirmar no Cartório');
   assert.equal(estadoCapelaDomingo(m.mudarCapela(base, '2028-12-24', false), '2028-12-22').etiqueta, 'Domingo sem Missa na Capela');
+});
+
+test('Tríduo Pascal (Quinta, Sexta e Sábado Santo) está por confirmar no motor até haver horário especial', () => {
+  const base = { ...novo(), especiais: [] };
+  /* Em 2027, a Páscoa é a 28 de março */
+  for (const [dia, nome, cartorioEsperado] of [
+    ['2027-03-25', 'Quinta-feira Santa', 'A confirmar com a paróquia'],
+    ['2027-03-26', 'Sexta-feira Santa', 'Fechado'],
+    ['2027-03-27', 'Sábado Santo', 'Fechado']
+  ]) {
+    assert.equal(m.diaPorConfirmar(base, dia), nome, dia);
+    assert.deepEqual(m.missasDoDia(base, dia), [], dia);
+    assert.equal(m.horarioDoDia(base, dia).lausperene, 'A confirmar com a paróquia', dia);
+    assert.equal(m.horarioDoDia(base, dia).cartorio, cartorioEsperado, dia);
+  }
+  /* Não se marca intenção de Missa em Sexta-feira Santa sem horário especial */
+  assert.throws(
+    () => m.registarPedido(base, missa({ data: '2027-03-26', hora: '10h00' }), 'secretariado', new Date('2027-03-20T10:00:00Z')),
+    (e) => /Sexta-feira Santa/.test(e.campos.data)
+  );
+  /* Criar horário especial para a Vigília Pascal substitui o aviso */
+  const vigilia = m.guardarEspecial(base, { data: '2027-03-27', nome: 'Vigília Pascal', missas: '21h30', lausperene: '', cartorioFechado: true });
+  assert.equal(m.diaPorConfirmar(vigilia, '2027-03-27'), '');
+  assert.deepEqual(m.missasDoDia(vigilia, '2027-03-27').map((x) => x.hora), ['21h30']);
+});
+
+test('estadoInicial nunca cria pedidos sem Missa nem sobrescreve dias por confirmar (2026–2033)', () => {
+  const semEspeciais = { especiais: [] };
+  for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2034, 0, 1); t += 86400000) {
+    const agora = new Date(t + 12 * 3600000);
+    const hoje = m.hojeEmLisboa(agora);
+    const e = m.estadoInicial(agora);
+    assert.deepEqual(
+      e.pedidos.filter((p) => m.perdeuMissa(e, p, hoje)),
+      [],
+      `pedido inicial sem Missa em ${hoje}`
+    );
+    assert.equal(
+      m.diaPorConfirmar(semEspeciais, e.especiais[0].data),
+      '',
+      `especial de exemplo sobrescreve dia por confirmar em ${hoje} (${e.especiais[0].data})`
+    );
+  }
+});
+
+test('na Sexta-feira Santa diz-se que não há Missa, em vez de prometer um horário', () => {
+  const base = { ...novo(), especiais: [] };
+  assert.equal(m.celebracaoSemMissa(base, '2027-03-26'), 'Celebração da Paixão');
+  for (const dia of ['2027-03-25', '2027-03-27', '2026-12-25', '2027-03-24']) assert.equal(m.celebracaoSemMissa(base, dia), '', dia);
+  assert.equal(textoPorConfirmar(m.horarioDoDia(base, '2027-03-26').semMissa), 'Não há Missa. Celebração da Paixão a confirmar com a paróquia');
+  assert.equal(textoPorConfirmar(m.horarioDoDia(base, '2027-03-27').semMissa), 'Horário a confirmar com a paróquia');
+  assert.deepEqual(m.especiaisEmDestaque(base, '2027-03-25').map((x) => x.semMissa), ['', 'Celebração da Paixão', '']);
+
+  /* A próxima Missa salta a Sexta-feira e anuncia o Sábado Santo */
+  const texto = (instante) => formatarProximaMissa(m.proximaMissa(base, new Date(instante)));
+  assert.equal(texto('2027-03-25T12:00:00Z'), 'Hoje, Quinta-feira Santa: horário a confirmar');
+  assert.equal(texto('2027-03-26T09:00:00Z'), 'Amanhã, Sábado Santo: horário a confirmar');
+  assert.throws(
+    () => m.registarPedido(base, missa({ data: '2027-03-26', hora: '10h00' }), 'secretariado', new Date('2027-03-20T10:00:00Z')),
+    (e) => /Sexta-feira Santa\) não há Missa/.test(e.campos.data)
+  );
+
+  /* O horário especial do Cartório tem sempre a última palavra */
+  const paixao = m.guardarEspecial(base, { data: '2027-03-26', nome: 'Paixão do Senhor', missas: '', lausperene: '', cartorioFechado: true });
+  assert.equal(m.celebracaoSemMissa(paixao, '2027-03-26'), '');
+});
+
+test('um ano a meio de escrever, ou só com dois algarismos, não rebenta as páginas', () => {
+  const base = { ...novo(), especiais: [] };
+  assert.match(m.pascoa(27), /^0027-0[34]-\d\d$/);
+  for (const dia of ['0002-12-02', '0020-05-26', '0027-12-02', '0202-01-10']) {
+    assert.equal(m.diaPorConfirmar(base, dia), '', dia);
+    assert.doesNotThrow(() => m.missasDoDia(base, dia), dia);
+    assert.doesNotThrow(() => m.horarioDoDia(base, dia), dia);
+    assert.throws(() => m.registarPedido(base, missa({ data: dia, hora: '10h00' }), 'secretariado', AGORA), (e) => /a partir de hoje/.test(e.campos.data));
+  }
 });

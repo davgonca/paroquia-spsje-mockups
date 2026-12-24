@@ -133,6 +133,16 @@ describe('santos e solenidades', () => {
     assert.equal(diaLiturgico('2028-03-20').nome, 'São José, esposo da Virgem Santa Maria');
   });
 
+  test('São João Batista passa para 23 de junho quando coincide com o Sagrado Coração ou Corpo de Deus', () => {
+    /* 2033: Sagrado Coração de Jesus cai a 24 de junho */
+    assert.equal(diaLiturgico('2033-06-24').nome, 'Sagrado Coração de Jesus');
+    assert.equal(diaLiturgico('2033-06-23').nome, 'Nascimento de São João Batista');
+    assert.equal(diaLiturgico('2033-06-23').padroeiro, true);
+    /* 2038: Corpo de Deus cai a 24 de junho */
+    assert.equal(diaLiturgico('2038-06-24').nome, 'Santíssimo Corpo e Sangue de Cristo');
+    assert.equal(diaLiturgico('2038-06-23').nome, 'Nascimento de São João Batista');
+  });
+
   test('cada santo tem uma frase que se percebe', () => {
     for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += 86400000) {
       for (const santo of diaLiturgico(new Date(t).toISOString().slice(0, 10)).santos) {

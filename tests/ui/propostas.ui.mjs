@@ -57,6 +57,15 @@ describe('horários vivos', { concurrency: 4 }, () => {
         assert.doesNotMatch(texto, /Hoje às|Hoje na Igreja Paroquial: Missa|\(Hoje\)|Aberto agora|Fechado (?:agora|neste momento|· abre)/);
         assert.match(texto, /Véspera de Natal \([^)]*24[^)]*\): ?Horário a confirmar com a paróquia/);
         assert.match(texto, /Natal \([^)]*25[^)]*\): ?Horário a confirmar com a paróquia/);
+        const etiquetaCartorio = p.locator('[data-bloco="hoje"] .etiqueta', { hasText: 'Horário a confirmar' });
+        if (await etiquetaCartorio.count()) {
+          assert.match(await etiquetaCartorio.first().getAttribute('class'), /etiqueta--ouro/);
+          assert.doesNotMatch(await etiquetaCartorio.first().getAttribute('class'), /etiqueta--fechado/);
+        }
+        const estadoVivo = p.locator('[data-vivo="cartorio-estado"]');
+        if (await estadoVivo.count()) {
+          assert.equal(await estadoVivo.first().getAttribute('data-aberto'), 'por-confirmar');
+        }
       });
       await comPagina({ caminho, agora: '2026-12-25T09:00:00Z' }, async (p) => {
         const texto = await p.locator('body').textContent();
@@ -65,6 +74,53 @@ describe('horários vivos', { concurrency: 4 }, () => {
       });
     });
   }
+
+  for (const caminho of ['index.html', ...PROPOSTAS]) {
+    test(`${caminho}: na Sexta-feira Santa diz que não há Missa e não a anuncia como próxima`, () => comPagina({ caminho, agora: '2027-03-26T09:00:00Z' }, async (p) => {
+      const texto = await p.locator('body').textContent();
+      assert.match(texto, /Sexta-feira Santa \([^)]*26[^)]*\): ?Não há Missa\. Celebração da Paixão a confirmar com a paróquia/);
+      assert.match(texto, /Amanhã, Sábado Santo: horário a confirmar/);
+      assert.doesNotMatch(texto, /Hoje, Sexta-feira Santa|Hoje às|Hoje na Igreja Paroquial: Missa/);
+    }));
+  }
+
+  test('na Sexta-feira Santa nem o formulário nem o Cartório deixam marcar uma Missa', async () => {
+    await comPagina({ caminho: CASA, agora: '2027-03-22T09:00:00Z' }, async (p) => {
+      await p.fill('#pedido-data', '2027-03-26');
+      assert.match(await p.locator('#pedido-hora').textContent(), /Sexta-feira Santa: não há Missa/);
+      await p.locator('.pedido-alerta--info', { hasText: 'Na Sexta-feira Santa não há Missa' }).waitFor();
+    });
+    await comPagina({ caminho: 'cartorio/index.html', agora: '2027-03-22T09:00:00Z' }, async (p) => {
+      await p.evaluate(() => {
+        const data = document.getElementById('i-data');
+        data.value = '2027-03-26';
+        data.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      assert.match(await p.locator('#i-missa').textContent(), /Sexta-feira Santa: não há Missa/);
+      assert.match(await p.locator('.previa-semana').textContent(), /Sexta-feira SantaMissas: não há/);
+    });
+  });
+
+  test('um ano escrito só com dois algarismos não rebenta o formulário nem o Cartório', async () => {
+    const escrever = (p, id) => p.evaluate((campo) => {
+      const data = document.getElementById(campo);
+      data.value = '0027-12-02';
+      data.dispatchEvent(new Event('input', { bubbles: true }));
+    }, id);
+    await comPagina({ caminho: CASA }, async (p) => {
+      await escrever(p, 'pedido-data');
+      assert.match(await p.locator('#pedido-hora').textContent(), /Não há Missas disponíveis neste dia/);
+    });
+    await comPagina({ caminho: 'cartorio/index.html' }, async (p) => {
+      await escrever(p, 'i-data');
+      await p.evaluate(() => {
+        const capela = document.getElementById('capela');
+        capela.checked = false;
+        capela.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await p.locator('[role="status"]', { hasText: 'Missa na Capela atualizada' }).waitFor({ state: 'attached', timeout: 5000 });
+    });
+  });
 
   test('o formulário não deixa marcar no dia de Natal e começa num dia com Missa', () => comPagina({ caminho: CASA, agora: '2026-12-25T09:00:00Z' }, async (p) => {
     assert.equal(await p.inputValue('#pedido-data'), '2026-12-26');

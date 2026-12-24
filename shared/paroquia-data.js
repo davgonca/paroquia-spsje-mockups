@@ -42,6 +42,14 @@ export const DIAS_POR_CONFIRMAR = {
   '01-01': 'Ano Novo'
 };
 
+/* Tríduo Pascal (dias relativos à Páscoa): celebrações próprias que variam de ano para ano.
+   O terceiro valor é a celebração de um dia em que nunca há Missa. */
+export const DIAS_MOVEIS_POR_CONFIRMAR = [
+  [-3, 'Quinta-feira Santa'],
+  [-2, 'Sexta-feira Santa', 'Celebração da Paixão'],
+  [-1, 'Sábado Santo']
+];
+
 export const EMAIL_CARTORIO = 'cartorio@paroquiaspedroesjoao.pt';
 export const EMAIL_GERAL = 'geral@paroquiaspedroesjoao.pt';
 

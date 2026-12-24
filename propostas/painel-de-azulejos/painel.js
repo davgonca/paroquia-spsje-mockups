@@ -1,12 +1,12 @@
 /* Proposta 5, «Painel de Azulejos»: virar os azulejos, mergulhar nas salas e mudar o painel com o ano litúrgico.
    Os horários, formulários, Boletim e movimentos vêm dos blocos partilhados (shared/site-publico.js). */
 import {
-  CHAVE, criarArmazem, diaPorConfirmar, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
+  celebracaoSemMissa, CHAVE, criarArmazem, diaPorConfirmar, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
 } from '../../shared/motor-paroquia.js';
 import {
   anoLiturgicoDe, celebracoesDoMes, diaLiturgico, FESTAS_DO_ANO, proximaFesta
 } from '../../shared/calendario-liturgico.js';
-import { diaTitulo, formatarProximaMissa, HORARIO_A_CONFIRMAR, listar } from '../../shared/horarios-texto.js';
+import { diaTitulo, formatarProximaMissa, listar, textoPorConfirmar } from '../../shared/horarios-texto.js';
 import { leiturasDoDia, ligacaoOficial } from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
 import { h, preencher } from '../../shared/site-publico.js';
@@ -66,7 +66,22 @@ const botaoSala = (sala, texto) => h('a', { href: `#sala-${sala}`, className: 'b
 const linhas = (pares) => h('dl', { className: 'factos' },
   pares.filter(Boolean).map(([nome, valor]) => h('div', {}, h('dt', {}, nome), h('dd', {}, valor))));
 
-const nomeDoMovimento = (id) => MOVIMENTOS.find((m) => m.id === id)?.nome ?? '';
+const anuncios = new WeakMap();
+function anunciar(mensagem, id = 'anuncio') {
+  const alvo = $(id);
+  if (!alvo || !mensagem) return;
+  const anterior = anuncios.get(alvo) ?? { relogio: 0, ultimo: '' };
+  const texto = mensagem === anterior.ultimo ? `${mensagem}\u00A0` : mensagem;
+  alvo.textContent = '';
+  window.requestAnimationFrame(() => { alvo.textContent = texto; });
+  window.clearTimeout(anterior.relogio);
+  const relogio = window.setTimeout(() => {
+    if (alvo.textContent === texto) alvo.textContent = '';
+  }, 5000);
+  anuncios.set(alvo, { relogio, ultimo: mensagem });
+}
+
+const nomeDoMovimento = (id) => (estado.movimentos ?? MOVIMENTOS).find((m) => m.id === id)?.nome ?? '';
 
 const encontro = (a) => h('li', { className: 'encontro' },
   h('p', { className: 'encontro-quando' }, h('strong', {}, diaTitulo(a.data)), ` às ${a.hora}`),
@@ -75,15 +90,21 @@ const encontro = (a) => h('li', { className: 'encontro' },
 
 const listaDeEncontros = (lista) => h('ul', { className: 'encontros', role: 'list' }, lista.map(encontro));
 
-/* No Tríduo Pascal, no Natal, no Ano Novo e nas vésperas não vigora o horário da semana: não se promete o que ainda não está marcado */
-function missasEm(iso) {
-  const a = anoLiturgicoDe(iso);
-  if (iso >= somarDias(a.pascoa, -3) && iso < a.pascoa) return 'Celebrações próprias deste dia, a indicar pela paróquia';
-  if (diaPorConfirmar(estado, iso)) return HORARIO_A_CONFIRMAR;
+/* No Tríduo Pascal, no Natal, no Ano Novo e nas vésperas o motor devolve diaPorConfirmar até haver horário especial */
+function missasEm(iso, { curto = false } = {}) {
+  const semMissa = celebracaoSemMissa(estado, iso);
+  if (semMissa && curto) return 'Não há Missa';
+  if (diaPorConfirmar(estado, iso)) return textoPorConfirmar(semMissa);
   const horas = missasDoDia(estado, iso).filter((m) => m.local === IGREJA).map((m) => m.hora);
   return horas.length ? listar(horas) : 'Sem Missa na igreja';
 }
-const temCapela = (iso) => missasDoDia(estado, iso).some((m) => m.local === CAPELA);
+
+function temCapela(iso) {
+  if (missasDoDia(estado, iso).some((m) => m.local === CAPELA)) return true;
+  const semana = new Date(`${iso}T00:00:00Z`).getUTCDay();
+  return semana === 0 && Boolean(diaPorConfirmar(estado, iso))
+    && !estado.capelaSem.includes(iso) && estado.semanal.capela.length > 0;
+}
 
 /* ---------- O painel ---------- */
 
@@ -116,7 +137,7 @@ function desenharPainel() {
   }
 
   const mostra = {
-    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date()), { curto: true }) : missasEm(iso),
+    missas: iso === hoje() ? formatarProximaMissa(proximaMissa(estado, new Date()), { curto: true }) : missasEm(iso, { curto: true }),
     leituras: leituras?.evangelho ?? 'do dia',
     santo: lit.santos[0]?.nome ?? 'do mês',
     vela: velaAcesa() ? 'Acesa' : 'Acender',
@@ -203,6 +224,14 @@ const VERSOS = {
       botaoSala('calendario', 'Abrir o calendário')];
   },
   noticias() {
+    const pub = estado.boletim?.publicado;
+    if (pub) {
+      return ['Boletim da semana',
+        h('p', { className: 'grau' }, 'Publicado ao vivo no Cartório'),
+        h('p', {}, h('strong', {}, pub.titulo)),
+        h('p', { className: 'boletim-texto verso-boletim' }, pub.texto),
+        botaoSala('noticias', 'Ler as notícias e o Boletim')];
+    }
     const [primeira] = NOTICIAS;
     return ['Notícias da paróquia',
       h('p', { className: 'grau' }, diaEMes(primeira.data)),
@@ -237,19 +266,23 @@ const VERSOS = {
   }
 };
 
+const relogiosCopiar = new WeakMap();
 function botaoCopiarMbway() {
   return h('button', {
     type: 'button',
     className: 'botao',
     onclick: async (evento) => {
       const botao = evento.currentTarget;
+      window.clearTimeout(relogiosCopiar.get(botao));
       try {
         await navigator.clipboard.writeText(CONTACTOS.mbway.replace(/\s/g, ''));
         botao.textContent = 'Número copiado';
+        anunciar(`Número MB WAY (${CONTACTOS.mbway}) copiado.`);
       } catch {
         botao.textContent = 'Copie o número à mão';
+        anunciar(`Número MB WAY para donativos: ${CONTACTOS.mbway}.`);
       }
-      window.setTimeout(() => { botao.textContent = 'Copiar o número MB WAY'; }, 4000);
+      relogiosCopiar.set(botao, window.setTimeout(() => { botao.textContent = 'Copiar o número MB WAY'; }, 4000));
     }
   }, 'Copiar o número MB WAY');
 }
@@ -280,6 +313,9 @@ function animarCarta(origem, sentido) {
 function mostrarVerso(id) {
   const origem = azulejos.get(id);
   const [titulo, ...corpo] = VERSOS[id]();
+  carta.getAnimations().forEach((a) => a.cancel());
+  verso.removeAttribute('data-a-fechar');
+  azulejos.forEach((b) => { if (b !== origem) b.removeAttribute('data-fora'); });
   abertoEm = id;
   $('verso-titulo').textContent = titulo;
   const acoes = corpo.flat().filter((n) => n && n.classList?.contains('botao'));
@@ -300,17 +336,17 @@ async function guardarVerso({ mergulhar = false } = {}) {
   if (!verso.open) return;
   const origem = azulejos.get(abertoEm);
   abertoEm = '';
-  if (!mergulhar && origem.checkVisibility()) {
+  if (!mergulhar && origem?.checkVisibility()) {
     const animacao = animarCarta(origem, -1);
     verso.setAttribute('data-a-fechar', '');
     await animacao?.finished.catch(() => {});
     animacao?.cancel();
     verso.removeAttribute('data-a-fechar');
   }
-  origem.removeAttribute('data-fora');
+  origem?.removeAttribute('data-fora');
   if (abertoEm) return;
   verso.close();
-  if (!mergulhar) origem.focus({ preventScroll: true });
+  if (!mergulhar) origem?.focus({ preventScroll: true });
 }
 
 /* ---------- Mergulhar numa sala ---------- */
@@ -346,7 +382,8 @@ function mostrarParede() {
 /* O endereço diz onde estamos (#missas é o verso, #sala-missas é a sala):
    assim o botão «voltar» do telemóvel fecha o que está aberto, em vez de sair do site */
 function seguirEndereco() {
-  const alvo = decodeURIComponent(window.location.hash.slice(1));
+  let alvo = '';
+  try { alvo = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
   const sala = salas.find((s) => s.id === alvo);
   if (sala) {
     const desde = verso.open ? carta.getBoundingClientRect() : null;
@@ -410,8 +447,8 @@ function desenharRoda() {
     preencher($('roda-anel'), svg);
     $('roda-dia').max = String(total - 1);
     preencher($('roda-festas'), FESTAS_DO_ANO.map((f) => h('button', {
-      type: 'button', className: 'peca-festa', 'data-festa': f.data(a.ano), onclick: () => rodarPara(f.data(a.ano))
-    }, f.nome)), h('button', { type: 'button', className: 'peca-festa', onclick: () => rodarPara(hoje()) }, 'Hoje'));
+      type: 'button', className: 'peca-festa', 'data-festa': f.data(a.ano), onclick: () => rodarPara(f.data(a.ano), { anunciarMudanca: true })
+    }, f.nome)), h('button', { type: 'button', className: 'peca-festa', onclick: () => rodarPara(hoje(), { anunciarMudanca: true }) }, 'Hoje'));
   }
 
   const lit = diaLiturgico(roda.dia);
@@ -432,9 +469,13 @@ function desenharRoda() {
     h('button', { type: 'button', className: 'botao botao--forte', onclick: () => { verDia(roda.dia); alturaDaParede = 0; irPara(''); } }, 'Ver o painel neste dia'));
 }
 
-function rodarPara(iso) {
+function rodarPara(iso, { anunciarMudanca = false } = {}) {
   roda.dia = iso;
   desenharRoda();
+  if (anunciarMudanca) {
+    const lit = diaLiturgico(roda.dia);
+    anunciar(`${comAno(roda.dia)}: ${lit.nome}`, 'roda-anuncio');
+  }
 }
 
 /* ---------- Sala: leituras ---------- */
