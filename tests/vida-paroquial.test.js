@@ -11,24 +11,49 @@ import { MOVIMENTOS } from '../shared/paroquia-data.js';
 import { somarDias } from '../shared/motor-paroquia.js';
 
 describe('leituras', () => {
-  test('todos os dias de 23 de dezembro a 31 de janeiro têm leituras, resumo e pergunta', () => {
-    for (let iso = '2026-12-23'; iso <= '2027-01-31'; iso = somarDias(iso, 1)) {
+  test('todos os dias de 23 de dezembro a 30 de junho têm leituras, resumo e pergunta', () => {
+    for (let iso = '2026-12-23'; iso <= '2027-06-30'; iso = somarDias(iso, 1)) {
       const l = leiturasDoDia(iso);
       assert.ok(l?.primeira && l.salmo && l.evangelho, iso);
       assert.ok(l.resumo.length > 40 && l.pergunta.endsWith('?'), iso);
     }
   });
 
-  test('todos os domingos até ao fim de junho têm leituras', () => {
-    for (let iso = '2026-12-27'; iso < '2027-07-01'; iso = somarDias(iso, 7)) {
+  test('todos os domingos e grandes dias têm leituras até ao fim do ano litúrgico', () => {
+    for (let iso = '2026-12-27'; iso < '2027-11-28'; iso = somarDias(iso, 7)) {
       assert.ok(leiturasDoDia(iso)?.segunda, iso);
+    }
+    for (const iso of ['2027-08-06', '2027-08-15', '2027-09-14', '2027-11-01', '2027-11-02']) assert.ok(leiturasDoDia(iso), iso);
+  });
+
+  test('cada dia está na ordem certa, com um resumo e uma pergunta que não se repetem', () => {
+    const datas = Object.keys(LEITURAS);
+    assert.deepEqual(datas, [...datas].sort());
+    for (const campo of ['resumo', 'pergunta']) {
+      const vistos = new Map();
+      for (const [iso, l] of Object.entries(LEITURAS)) {
+        assert.ok(l[campo], `${iso} sem ${campo}`);
+        assert.equal(vistos.get(l[campo]), undefined, `${campo} de ${iso} repetido`);
+        vistos.set(l[campo], iso);
+      }
+    }
+  });
+
+  test('na Páscoa lê-se todos os dias os Atos dos Apóstolos, e nas férias só há uma leitura antes do Evangelho', () => {
+    for (let iso = '2027-03-29'; iso < '2027-05-16'; iso = somarDias(iso, 1)) {
+      const { grau } = diaLiturgico(iso);
+      if (['féria', 'memória', 'domingo'].includes(grau)) assert.match(leiturasDoDia(iso).primeira, /^At /, iso);
+    }
+    for (let iso = '2027-02-01'; iso <= '2027-06-30'; iso = somarDias(iso, 1)) {
+      const { grau, nome } = diaLiturgico(iso);
+      if (['féria', 'memória'].includes(grau) && !/Cinzas$|Ceia|Paixão|Sábado Santo/.test(nome)) assert.equal(leiturasDoDia(iso).segunda, '', iso);
     }
   });
 
   test('as referências têm a forma de uma citação bíblica portuguesa', () => {
     const citacao = /^(?:[1-3] )?[A-Z][a-z]{0,2} \d+(?:, ?\d[\d a-c.;,–-]*)?/;
     for (const [iso, l] of Object.entries(LEITURAS)) {
-      assert.match(l.salmo, /^(?:Sl \d+|Is 12|Lc 1)/, iso);
+      assert.match(l.salmo, /^(?:Sl \d+|Is 12|Lc 1|Dn 3|Jr 31|1 Sm 2)/, iso);
       assert.match(l.evangelho, /^(?:Mt|Mc|Lc|Jo) \d+, /, iso);
       for (const parte of [l.primeira, l.segunda].filter(Boolean)) assert.match(parte, citacao, iso);
     }
@@ -37,6 +62,15 @@ describe('leituras', () => {
   test('ao domingo do Ano B, o Evangelho é o do domingo certo', () => {
     assert.match(leiturasDoDia('2027-01-24').evangelho, /^Mc 1, 14-20/);
     assert.match(leiturasDoDia('2027-06-29').evangelho, /^Mt 16, 13-19/);
+    assert.match(leiturasDoDia('2027-08-08').evangelho, /^Jo 6, 41-51/);
+    assert.match(leiturasDoDia('2027-11-21').evangelho, /^Jo 18, 33b-37/);
+  });
+
+  test('nas festas próprias de Portugal, as leituras são as do Lecionário português', () => {
+    const so = (iso) => { const { primeira, salmo, evangelho } = leiturasDoDia(iso); return [primeira, salmo, evangelho]; };
+    assert.deepEqual(so('2027-05-13'), ['Ap 11, 19a; 12, 1-6a.10ab', 'Sl 44', 'Lc 11, 27-28']);
+    assert.deepEqual(so('2027-06-05'), ['Is 61, 9-11', '1 Sm 2, 1.4-8', 'Lc 2, 41-51']);
+    assert.deepEqual(so('2027-06-10'), ['Dn 10, 2a.5-6.12-14ab', 'Sl 90', 'Lc 2, 8-14']);
   });
 
   test('um dia sem leituras carregadas devolve null, e a ligação oficial leva a data', () => {

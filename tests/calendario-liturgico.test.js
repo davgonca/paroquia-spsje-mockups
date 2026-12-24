@@ -115,6 +115,13 @@ describe('santos e solenidades', () => {
     assert.deepEqual([diaLiturgico('2027-01-22').nome, diaLiturgico('2027-01-22').grau], ['São Vicente, diácono e mártir', 'solenidade']);
   });
 
+  test('o Imaculado Coração da Virgem Santa Maria é festa em Portugal', () => {
+    const d = diaLiturgico('2027-06-05');
+    assert.deepEqual([d.nome, d.cor, d.grau], ['Imaculado Coração da Virgem Santa Maria', 'branco', 'festa']);
+    /* Uma solenidade no mesmo dia continua a ter precedência */
+    assert.equal(diaLiturgico('2030-06-29').nome, 'São Pedro e São Paulo, Apóstolos');
+  });
+
   test('ao domingo, uma memória cede o lugar ao domingo mas continua visível', () => {
     const d = diaLiturgico('2027-01-24');
     assert.equal(d.nome, '3.º Domingo do Tempo Comum');
