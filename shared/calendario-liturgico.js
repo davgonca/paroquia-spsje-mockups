@@ -115,9 +115,11 @@ function doTempo(iso, a) {
   return comum(daSemana(n, 'do Tempo Comum'));
 }
 
-/* Duas solenidades mudam de dia quando calham num domingo da Quaresma, na Semana Santa ou na Oitava da Páscoa */
+/* Três solenidades mudam de dia quando coincidem com celebrações de maior precedência:
+   São José e Anunciação (Quaresma, Semana Santa e Oitava da Páscoa) e São João Batista (Corpo de Deus / Sagrado Coração) */
 function diaDaCelebracao(mesDia, a) {
   const dia = `${mesDia >= '12-01' && `${a.ano - 1}-${mesDia}` >= a.advento ? a.ano - 1 : a.ano}-${mesDia}`;
+  if (mesDia === '06-24' && (dia === a.coracaoDeJesus || dia === a.corpoDeDeus)) return somarDias(dia, -1);
   if (mesDia === '03-25' && dia >= a.ramos && dia <= somarDias(a.pascoa, 7)) return somarDias(a.pascoa, 8);
   if (mesDia === '03-19' && dia >= a.ramos) return somarDias(a.ramos, -1);
   if ((mesDia === '03-19' || mesDia === '03-25') && semanaDe(dia) === 0) return somarDias(dia, 1);
@@ -125,7 +127,7 @@ function diaDaCelebracao(mesDia, a) {
 }
 
 function santosDe(iso, a) {
-  const mudam = ['03-19', '03-25'];
+  const mudam = ['03-19', '03-25', '06-24'];
   return SANTOS
     .filter(([mesDia]) => (mudam.includes(mesDia) ? diaDaCelebracao(mesDia, a) === iso : mesDia === iso.slice(5)))
     .map(([, nome, letra, texto, extras = {}]) => ({

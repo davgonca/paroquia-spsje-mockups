@@ -437,7 +437,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       if (Object.hasOwn(mapa, chave)) {
         el.textContent = mapa[chave];
         if (chave === 'cartorio-estado') {
-          el.setAttribute('data-aberto', String(cart.aberto));
+          el.setAttribute('data-aberto', cart.porConfirmar ? 'por-confirmar' : String(cart.aberto));
         }
       }
     });
@@ -560,7 +560,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('p', { className: 'hoje-cartao-etiqueta' }, 'Cartório Paroquial'),
             h('h3', { className: 'hoje-cartao-valor' },
               h('span', {
-                className: `etiqueta ${cart.aberto ? 'etiqueta--aberto' : 'etiqueta--fechado'}`
+                className: `etiqueta ${cart.porConfirmar ? 'etiqueta--ouro' : (cart.aberto ? 'etiqueta--aberto' : 'etiqueta--fechado')}`
               }, cart.porConfirmar ? 'Horário a confirmar' : (cart.aberto ? 'Aberto agora' : 'Fechado neste momento'))),
             h('p', { className: 'hoje-cartao-detalhe' }, textoProximoCartorio),
             h('p', { className: 'hoje-cartao-rodape' },

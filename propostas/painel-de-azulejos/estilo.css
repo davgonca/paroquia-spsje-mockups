@@ -256,6 +256,15 @@
   color: var(--tinta-principal);
 }
 
+/* Nomes compridos de santos (ex.: 18 nov, 5 dez) ficam em 2 linhas na parede; o nome completo abre no verso */
+.peca:not(.peca--larga, .peca--figura) .legenda-vivo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
 .peca--larga .azulejo {
   text-align: left;
 }
@@ -1177,10 +1186,6 @@ html[data-sem-movimento] .verso::backdrop {
 
 .rodape-painel :where(h2, h3, h4) {
   color: var(--ouro-claro);
-}
-
-.rodape-painel :focus-visible {
-  outline-color: var(--ouro-claro);
 }
 
 .rodape-painel-nota {

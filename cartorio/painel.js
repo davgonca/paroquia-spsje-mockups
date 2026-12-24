@@ -105,7 +105,7 @@ function opcoesDeMissa(data, escolhida, lista = motor.missasDisponiveis(estado, 
   const porConfirmar = motor.diaPorConfirmar(estado, data);
   if (porConfirmar) return opcoes([['', `${porConfirmar}: horário a confirmar`]]);
   if (!lista.length) return opcoes([['', 'Não há Missa neste dia']]);
-  return opcoes(lista.map((m) => [missaValor(m), missaTexto(m) + (m.local === CAPELA ? ' (de 15 em 15 dias)' : '')]), escolhida);
+  return opcoes(lista.map((m) => [missaValor(m), missaTexto(m) + (m.local === CAPELA ? ' (quinzenal, a confirmar)' : '')]), escolhida);
 }
 
 /* ---------- Mensagens e erros ---------- */
@@ -823,7 +823,7 @@ function desenhar() {
   preencherSelectMovimentosRegisto();
   const domingo = domingoAtual();
   $('capela').checked = !estado.capelaSem.includes(domingo);
-  $('capela-texto').textContent = `Pode haver Missa na Capela do Livramento às 10h30, ${dia(domingo)}. Desligue se não houver.`;
+  $('capela-texto').textContent = `Pode haver Missa na Capela do Livramento às ${estado.semanal.capela?.[0] ?? '10h30'}, ${dia(domingo)}. Desligue se não houver.`;
   desenharPrevia();
   if (foco && document.activeElement?.id !== foco) $(foco)?.focus();
 }

@@ -57,6 +57,15 @@ describe('horários vivos', { concurrency: 4 }, () => {
         assert.doesNotMatch(texto, /Hoje às|Hoje na Igreja Paroquial: Missa|\(Hoje\)|Aberto agora|Fechado (?:agora|neste momento|· abre)/);
         assert.match(texto, /Véspera de Natal \([^)]*24[^)]*\): ?Horário a confirmar com a paróquia/);
         assert.match(texto, /Natal \([^)]*25[^)]*\): ?Horário a confirmar com a paróquia/);
+        const etiquetaCartorio = p.locator('[data-bloco="hoje"] .etiqueta', { hasText: 'Horário a confirmar' });
+        if (await etiquetaCartorio.count()) {
+          assert.match(await etiquetaCartorio.first().getAttribute('class'), /etiqueta--ouro/);
+          assert.doesNotMatch(await etiquetaCartorio.first().getAttribute('class'), /etiqueta--fechado/);
+        }
+        const estadoVivo = p.locator('[data-vivo="cartorio-estado"]');
+        if (await estadoVivo.count()) {
+          assert.equal(await estadoVivo.first().getAttribute('data-aberto'), 'por-confirmar');
+        }
       });
       await comPagina({ caminho, agora: '2026-12-25T09:00:00Z' }, async (p) => {
         const texto = await p.locator('body').textContent();

@@ -44,11 +44,11 @@ test('horário especial recusa horas mal escritas e data em falta', () => {
 });
 
 test('horários especiais aparecem desde 15 dias antes e saem depois da data', () => {
-  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-03-20', nome: 'A', missas: '10h00' });
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-04').length, 0);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-05').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-20').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-03-21').length, 0);
+  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-05-20', nome: 'A', missas: '10h00' });
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-04').length, 0);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-05').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-20').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-05-21').length, 0);
 });
 
 test('dias úteis não contam fins de semana nem dias com o Cartório fechado', () => {
@@ -1283,3 +1283,47 @@ test('num domingo por confirmar, a Capela não aparece como «sem Missa»', () =
   assert.equal(estadoCapelaDomingo(base, '2028-12-22').etiqueta, 'A confirmar no Cartório');
   assert.equal(estadoCapelaDomingo(m.mudarCapela(base, '2028-12-24', false), '2028-12-22').etiqueta, 'Domingo sem Missa na Capela');
 });
+
+test('Tríduo Pascal (Quinta, Sexta e Sábado Santo) está por confirmar no motor até haver horário especial', () => {
+  const base = { ...novo(), especiais: [] };
+  /* Em 2027, a Páscoa é a 28 de março */
+  for (const [dia, nome, cartorioEsperado] of [
+    ['2027-03-25', 'Quinta-feira Santa', 'A confirmar com a paróquia'],
+    ['2027-03-26', 'Sexta-feira Santa', 'Fechado'],
+    ['2027-03-27', 'Sábado Santo', 'Fechado']
+  ]) {
+    assert.equal(m.diaPorConfirmar(base, dia), nome, dia);
+    assert.deepEqual(m.missasDoDia(base, dia), [], dia);
+    assert.equal(m.horarioDoDia(base, dia).lausperene, 'A confirmar com a paróquia', dia);
+    assert.equal(m.horarioDoDia(base, dia).cartorio, cartorioEsperado, dia);
+  }
+  /* Não se marca intenção de Missa em Sexta-feira Santa sem horário especial */
+  assert.throws(
+    () => m.registarPedido(base, missa({ data: '2027-03-26', hora: '10h00' }), 'secretariado', new Date('2027-03-20T10:00:00Z')),
+    (e) => /Sexta-feira Santa/.test(e.campos.data)
+  );
+  /* Criar horário especial para a Vigília Pascal substitui o aviso */
+  const vigilia = m.guardarEspecial(base, { data: '2027-03-27', nome: 'Vigília Pascal', missas: '21h30', lausperene: '', cartorioFechado: true });
+  assert.equal(m.diaPorConfirmar(vigilia, '2027-03-27'), '');
+  assert.deepEqual(m.missasDoDia(vigilia, '2027-03-27').map((x) => x.hora), ['21h30']);
+});
+
+test('estadoInicial nunca cria pedidos sem Missa nem sobrescreve dias por confirmar (2026–2033)', () => {
+  const semEspeciais = { especiais: [] };
+  for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2034, 0, 1); t += 86400000) {
+    const agora = new Date(t + 12 * 3600000);
+    const hoje = m.hojeEmLisboa(agora);
+    const e = m.estadoInicial(agora);
+    assert.deepEqual(
+      e.pedidos.filter((p) => m.perdeuMissa(e, p, hoje)),
+      [],
+      `pedido inicial sem Missa em ${hoje}`
+    );
+    assert.equal(
+      m.diaPorConfirmar(semEspeciais, e.especiais[0].data),
+      '',
+      `especial de exemplo sobrescreve dia por confirmar em ${hoje} (${e.especiais[0].data})`
+    );
+  }
+});
+

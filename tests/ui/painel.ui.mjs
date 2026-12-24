@@ -168,9 +168,23 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     assert.match(ligacao, /^https:\/\/www\.liturgia\.pt\/.*2027-1-22$/);
   }));
 
-  test('no Tríduo Pascal o painel não promete o horário da semana', () => comPagina({ ...TELEMOVEL, agora: '2027-03-26T09:00:00Z' }, async (p) => {
+  test('no Tríduo Pascal o painel não promete o horário da semana, mas respeita um horário especial do Cartório', () => comPagina({ ...TELEMOVEL, agora: '2027-03-26T09:00:00Z' }, async (p) => {
+    assert.match(await p.locator('[data-mostra="missas"]').textContent(), /horário a confirmar/i);
     await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
-    assert.match(await p.locator('#dia-detalhe').textContent(), /a indicar pela paróquia/);
+    const detalheSexta = await p.locator('#dia-detalhe').textContent();
+    assert.match(detalheSexta, /MissasHorário a confirmar com a paróquia/);
+    assert.doesNotMatch(detalheSexta, /\dh\d\d/);
+
+    await p.evaluate(async () => {
+      const { estadoInicial, guardarEspecial } = await import('../../shared/motor-paroquia.js');
+      const estado = guardarEspecial(estadoInicial(new Date('2027-03-26T09:00:00Z')), {
+        data: '2027-03-27', nome: 'Vigília Pascal', missas: ['21h30'], lausperene: '', cartorioFechado: true
+      });
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(estado));
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.click('[data-dia="2027-03-27"]');
+    assert.match(await p.locator('#dia-detalhe').textContent(), /21h30/);
   }));
 
   test('o calendário não promete horas de Missa no Natal nem no Ano Novo, nem nas vésperas', () => comPagina(TELEMOVEL, async (p) => {
@@ -182,6 +196,24 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
       assert.match(detalhe, /MissasHorário a confirmar com a paróquia/, dia);
       assert.doesNotMatch(detalhe, /\dh\d\d/, dia);
     }
+  }));
+
+  test('num domingo por confirmar a Capela continua assinalada sem prometer horas', () => comPagina({ ...TELEMOVEL, agora: '2028-12-24T10:00:00Z' }, async (p) => {
+    await azulejo(p, 'missas').click();
+    assert.match(await verso(p).textContent(), /Capela do Livramento.*De 15 em 15 dias/);
+    await p.keyboard.press('Escape');
+    await verso(p).waitFor({ state: 'detached' });
+    await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
+    const detalhe = await p.locator('#dia-detalhe').textContent();
+    assert.match(detalhe, /Capela.*De 15 em 15 dias/);
+    assert.doesNotMatch(detalhe, /\dh\d\d/);
+  }));
+
+  test('escolher uma festa na roda do ano anuncia a mudança para leitores de ecrã', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(() => { window.location.hash = 'sala-ano'; });
+    await p.getByRole('button', { name: 'Páscoa', exact: true }).click();
+    await p.locator('#roda-anuncio', { hasText: /28 de março de 2027/ }).waitFor();
+    assert.match(await p.locator('#roda-anuncio').textContent(), /Páscoa/i);
   }));
 
   test('pedir uma intenção no verso das Missas abre o formulário já no tipo certo', () => comPagina(TELEMOVEL, async (p) => {
@@ -212,6 +244,30 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     await p.locator('[data-mostra="missas"]', { hasText: '20h15' }).waitFor();
   }));
 
+  test('um boletim publicado e um movimento renomeado no Cartório aparecem no Painel', () => comPagina(TELEMOVEL, async (p) => {
+    await p.evaluate(async () => {
+      const { estadoInicial, guardarMovimento, guardarRascunho, publicarBoletim } = await import('../../shared/motor-paroquia.js');
+      const agora = new Date('2026-12-22T15:00:00Z');
+      let estado = guardarRascunho(estadoInicial(agora), { titulo: 'Boletim da Visita (Exemplo)', texto: 'Texto publicado no Cartório.' });
+      estado = publicarBoletim(estado, 'paroco', agora);
+      const vicentinos = estado.movimentos.find((m) => m.id === 'conferencia-vicentina');
+      estado = guardarMovimento(estado, { ...vicentinos, nome: 'Conferência Vicentina Renovada' });
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(estado));
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    await azulejo(p, 'noticias').click();
+    assert.match(await verso(p).textContent(), /Boletim da Visita \(Exemplo\)/);
+    await p.keyboard.press('Escape');
+    await verso(p).waitFor({ state: 'detached' });
+    await p.evaluate(() => { window.location.hash = 'sala-movimentos'; });
+    assert.match(await p.locator('#encontros').textContent(), /Conferência Vicentina Renovada/);
+  }));
+
+  test('um endereço com hash inválido não impede o Painel de abrir', () => comPagina({ ...TELEMOVEL, caminho: `${caminho}#%E0` }, async (p) => {
+    await azulejo(p, 'missas').waitFor();
+    assert.equal(await azulejo(p, 'missas').isVisible(), true);
+  }));
+
   test('o painel inteiro cabe no ecrã de um computador comum', () => comPagina({ caminho, largura: 1280, altura: 844 }, async (p) => {
     const fundo = await p.locator('.parede').evaluate((e) => e.getBoundingClientRect().bottom);
     assert.ok(fundo <= 844, `a parede acaba a ${fundo}px`);
@@ -219,7 +275,11 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
 
   test('nas peças, a legenda nunca sai do azulejo, mesmo com nomes compridos', async () => {
     const vistas = [[320, false], [320, true], [360, false], [390, true], [768, false], [768, true], [1024, false], [1024, true], [1280, true]];
-    for (const agora of ['2027-05-13T10:00:00Z', '2026-12-23T20:00:00Z', '2026-12-30T20:00:00Z', '2027-03-26T09:00:00Z']) await emVarias(vistas, ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora }, async (p) => {
+    const datas = [
+      '2027-05-13T10:00:00Z', '2026-12-23T20:00:00Z', '2026-12-30T20:00:00Z', '2027-03-26T09:00:00Z',
+      '2027-11-18T10:00:00Z', '2027-12-05T10:00:00Z', '2027-01-02T10:00:00Z'
+    ];
+    for (const agora of datas) await emVarias(vistas, ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora }, async (p) => {
       if (maior) await p.click('#btn-texto');
       const saem = await p.locator('.azulejo .legenda').evaluateAll((todas) => todas.filter((l) => {
         const [dentro, fora] = [l.getBoundingClientRect(), l.parentElement.getBoundingClientRect()];

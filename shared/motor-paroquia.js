@@ -3,6 +3,7 @@
 import {
   CAPELA,
   CATEGORIAS_MOVIMENTOS,
+  DIAS_MOVEIS_POR_CONFIRMAR,
   DIAS_POR_CONFIRMAR,
   EMAIL_CARTORIO,
   EMAIL_GERAL,
@@ -152,9 +153,13 @@ function analisarPeriodos(texto) {
 
 const especialDe = (estado, dia) => estado.especiais.find((e) => e.data === dia);
 
-/* «Natal», «Véspera de Natal»… ou '': o nome do dia, se tiver horário próprio que o Cartório ainda não criou */
+/* «Natal», «Véspera de Natal», «Sexta-feira Santa»… ou '': o nome do dia, se tiver horário próprio que o Cartório ainda não criou */
 export function diaPorConfirmar(estado, dia) {
-  return especialDe(estado, dia) ? '' : DIAS_POR_CONFIRMAR[dia.slice(5)] ?? '';
+  if (especialDe(estado, dia)) return '';
+  if (DIAS_POR_CONFIRMAR[dia.slice(5)]) return DIAS_POR_CONFIRMAR[dia.slice(5)];
+  const domingoDePascoa = pascoa(Number(dia.slice(0, 4)));
+  const movel = DIAS_MOVEIS_POR_CONFIRMAR.find(([offset]) => somarDias(domingoDePascoa, offset) === dia);
+  return movel ? movel[1] : '';
 }
 
 export function missasDoDia(estado, dia) {
@@ -745,7 +750,11 @@ export function proximoDia(hoje, semana) {
 
 export function estadoInicial(agora) {
   const hoje = hojeEmLisboa(agora);
-  const domingo = proximoDia(hoje, 0);
+  const semEspeciais = { especiais: [] };
+  let domingo = proximoDia(hoje, 0);
+  while (diaPorConfirmar(semEspeciais, domingo)) domingo = somarDias(domingo, 7);
+  let dataEspecial = proximoDia(somarDias(hoje, 7), 3);
+  while (diaPorConfirmar(semEspeciais, dataEspecial)) dataEspecial = somarDias(dataEspecial, 7);
   const missa = { data: domingo, hora: '11h30', local: IGREJA };
   const exemplos = [
     { diasUteis: 8, tipo: 'batizado', origem: 'site', consentimentoRgpd: true, estado: 'analise', responsavel: 'Ana (Exemplo)', nome: 'Marta e Tiago (Exemplo)', contacto: '000 000 001', pormenores: 'Gostávamos de batizar a nossa filha na primavera. Que documentos são precisos?', resposta: 'Bom dia. Enviámos a lista de documentos e propomos uma conversa no Cartório.' },
@@ -769,7 +778,7 @@ export function estadoInicial(agora) {
     capelaSem: [],
     aviso: { ativo: false, texto: '' },
     movimentos: structuredClone(MOVIMENTOS),
-    especiais: [{ data: proximoDia(somarDias(hoje, 7), 3), nome: 'Dia festivo (Exemplo)', missas: ['12h00'], lausperene: '', cartorioFechado: true }],
+    especiais: [{ data: dataEspecial, nome: 'Dia festivo (Exemplo)', missas: ['12h00'], lausperene: '', cartorioFechado: true }],
     boletim: {
       delegadoAte: '',
       rascunho: { titulo: 'Boletim da semana (Exemplo)', texto: 'Texto de exemplo para experimentar a publicação.' },
