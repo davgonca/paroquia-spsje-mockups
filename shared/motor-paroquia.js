@@ -152,7 +152,7 @@ function analisarPeriodos(texto) {
 
 const especialDe = (estado, dia) => estado.especiais.find((e) => e.data === dia);
 
-/* «Natal», «Ano Novo» ou '': o nome do dia, se tiver horário próprio que o Cartório ainda não criou */
+/* «Natal», «Véspera de Natal»… ou '': o nome do dia, se tiver horário próprio que o Cartório ainda não criou */
 export function diaPorConfirmar(estado, dia) {
   return especialDe(estado, dia) ? '' : DIAS_POR_CONFIRMAR[dia.slice(5)] ?? '';
 }
@@ -190,7 +190,7 @@ export function horarioDoDia(estado, dia) {
     porConfirmar,
     missas: missasDoDia(estado, dia),
     lausperene: especial ? especial.lausperene : lausperene,
-    cartorio: fechado ? 'Fechado' : estado.semanal.cartorio
+    cartorio: fechado ? 'Fechado' : (porConfirmar ? A_CONFIRMAR : estado.semanal.cartorio)
   };
 }
 
@@ -221,11 +221,15 @@ export function proximaMissa(estado, agora, { soConfirmadas = false } = {}) {
   return null;
 }
 
-/* Estado atual do Cartório em Europe/Lisbon e próxima abertura quando fechado */
+/* Estado atual do Cartório em Europe/Lisbon e próxima abertura quando fechado.
+   Num dia por confirmar que não seja feriado não se diz que está aberto nem fechado (porConfirmar: true). */
 export function estadoCartorio(estado, agora) {
   const hoje = hojeEmLisboa(agora);
   const agoraMin = minutos(formatoHora.format(agora).replace(':', 'h'));
   const infoHoje = horarioDoDia(estado, hoje);
+  if (infoHoje.cartorio === A_CONFIRMAR) {
+    return { aberto: false, porConfirmar: true, horarioHoje: A_CONFIRMAR, especial: '', proximoDia: null, proximoHorario: '' };
+  }
   const periodosHoje = analisarPeriodos(infoHoje.cartorio);
   const aberto = periodosHoje.some((p) => agoraMin >= p.inicioMin && agoraMin < p.fimMin);
 
@@ -252,7 +256,8 @@ export function estadoCartorio(estado, agora) {
 
   for (let offset = 1; offset <= 14; offset += 1) {
     const dia = somarDias(hoje, offset);
-    const periodos = analisarPeriodos(horarioDoDia(estado, dia).cartorio);
+    const horario = horarioDoDia(estado, dia).cartorio;
+    const periodos = horario === A_CONFIRMAR ? [{ texto: 'a confirmar' }] : analisarPeriodos(horario);
     if (periodos.length) {
       return {
         aberto: false,
@@ -380,7 +385,7 @@ function proximoCodigo(pedidos, ano) {
 function validarMissa(estado, { data, hora, local }, agora) {
   if (!eData(limpo(data)) || data < hojeEmLisboa(agora)) return { data: 'Escolha uma data a partir de hoje' };
   const porConfirmar = diaPorConfirmar(estado, data);
-  if (porConfirmar) return { data: `O horário de ${porConfirmar} ainda está por confirmar. Escolha outro dia.` };
+  if (porConfirmar) return { data: `O horário deste dia (${porConfirmar}) ainda está por confirmar. Escolha outro dia.` };
   const existe = missasDisponiveis(estado, data, agora).some((m) => m.hora === hora && m.local === local);
   return existe ? {} : { hora: 'Escolha uma das Missas desse dia' };
 }

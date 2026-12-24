@@ -62,6 +62,7 @@ function formatarLausperene(infoHoje) {
 
 function formatarCartorio(cart, hoje) {
   if (cart.aberto) return `Aberto agora (${cart.horarioHoje})`;
+  if (cart.porConfirmar) return cart.horarioHoje;
   if (cart.proximoDia === hoje) return `Fechado · hoje ${cart.proximoHorario}`;
   if (cart.proximoDia === somarDias(hoje, 1)) return `Fechado · amanhã ${cart.proximoHorario}`;
   if (cart.proximoDia) return `Fechado · ${diaSemanaCurto(cart.proximoDia)} ${cart.proximoHorario}`;
