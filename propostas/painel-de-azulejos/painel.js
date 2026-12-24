@@ -1,12 +1,12 @@
 /* Proposta 5, «Painel de Azulejos»: virar os azulejos, mergulhar nas salas e mudar o painel com o ano litúrgico.
    Os horários, formulários, Boletim e movimentos vêm dos blocos partilhados (shared/site-publico.js). */
 import {
-  CHAVE, criarArmazem, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
+  CHAVE, criarArmazem, diaPorConfirmar, estadoCartorio, hojeEmLisboa, horarioDoDia, missasDoDia, proximaMissa, somarDias
 } from '../../shared/motor-paroquia.js';
 import {
   anoLiturgicoDe, celebracoesDoMes, diaLiturgico, FESTAS_DO_ANO, proximaFesta
 } from '../../shared/calendario-liturgico.js';
-import { diaTitulo, formatarProximaMissa, listar } from '../../shared/horarios-texto.js';
+import { diaTitulo, formatarProximaMissa, HORARIO_A_CONFIRMAR, listar } from '../../shared/horarios-texto.js';
 import { leiturasDoDia, ligacaoOficial } from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
 import { h, preencher } from '../../shared/site-publico.js';
@@ -75,10 +75,11 @@ const encontro = (a) => h('li', { className: 'encontro' },
 
 const listaDeEncontros = (lista) => h('ul', { className: 'encontros', role: 'list' }, lista.map(encontro));
 
-/* No Tríduo Pascal não vigora o horário da semana: não se promete o que ainda não está marcado */
+/* No Tríduo Pascal, no Natal e no Ano Novo não vigora o horário da semana: não se promete o que ainda não está marcado */
 function missasEm(iso) {
   const a = anoLiturgicoDe(iso);
   if (iso >= somarDias(a.pascoa, -3) && iso < a.pascoa) return 'Celebrações próprias deste dia, a indicar pela paróquia';
+  if (diaPorConfirmar(estado, iso)) return HORARIO_A_CONFIRMAR;
   const horas = missasDoDia(estado, iso).filter((m) => m.local === IGREJA).map((m) => m.hora);
   return horas.length ? listar(horas) : 'Sem Missa na igreja';
 }

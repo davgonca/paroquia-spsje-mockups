@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../shared/motor-paroquia.js';
 import * as dados from '../shared/paroquia-data.js';
-import { estadoCapelaDomingo } from '../shared/horarios-texto.js';
+import { estadoCapelaDomingo, formatarProximaMissa } from '../shared/horarios-texto.js';
 import { criarTransporte } from '../shared/transporte.js';
 
 const AGORA = new Date('2026-12-22T15:00:00Z'); // terça-feira, 15h00 em Lisboa
@@ -44,11 +44,11 @@ test('horário especial recusa horas mal escritas e data em falta', () => {
 });
 
 test('horários especiais aparecem desde 15 dias antes e saem depois da data', () => {
-  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-01-06', nome: 'A', missas: '10h00' });
-  assert.equal(m.especiaisEmDestaque(e, '2026-12-21').length, 0);
-  assert.equal(m.especiaisEmDestaque(e, '2026-12-22').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-01-06').length, 1);
-  assert.equal(m.especiaisEmDestaque(e, '2027-01-07').length, 0);
+  let e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2027-03-20', nome: 'A', missas: '10h00' });
+  assert.equal(m.especiaisEmDestaque(e, '2027-03-04').length, 0);
+  assert.equal(m.especiaisEmDestaque(e, '2027-03-05').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-03-20').length, 1);
+  assert.equal(m.especiaisEmDestaque(e, '2027-03-21').length, 0);
 });
 
 test('dias úteis não contam fins de semana nem dias com o Cartório fechado', () => {
@@ -404,7 +404,7 @@ test('proximaMissa devolve a próxima de hoje, avança para amanhã, respeita 1.
 
   // Sem nenhuma Missa nos próximos 14 dias -> devolve null
   const vazio = { ...base, semanal: { ...base.semanal, missas: [[], [], [], [], [], [], []], primeiroSabado: [] } };
-  assert.equal(m.proximaMissa(vazio, AGORA), null);
+  assert.equal(m.proximaMissa(vazio, new Date('2027-03-05T15:00:00Z')), null);
 });
 
 test('estadoCartorio deteta aberto, fechado entre períodos, fim de semana e dia especial fechado', () => {
@@ -1192,4 +1192,58 @@ test('Capela do Livramento: sem calendário confirmado, os textos não prometem 
   const semMissa = m.mudarCapela(novo(), '2026-12-27', false);
   assert.match(textos(semMissa, HOJE), /Sem Missa em dom\. 27\/12/);
   assert.match(textos(semMissa, '2026-12-27'), /Sem Missa hoje/);
+});
+
+/* ---------- Natal e Ano Novo por confirmar ---------- */
+
+test('Natal e Ano Novo não prometem as horas da semana enquanto não houver horário especial', () => {
+  const base = { ...novo(), especiais: [] };
+  for (const [dia, nome] of [['2026-12-25', 'Natal'], ['2027-01-01', 'Ano Novo'], ['2027-12-25', 'Natal']]) {
+    assert.equal(m.diaPorConfirmar(base, dia), nome);
+    assert.deepEqual(m.missasDoDia(base, dia), [], dia);
+    assert.equal(m.horarioDoDia(base, dia).porConfirmar, nome);
+    assert.equal(m.horarioDoDia(base, dia).lausperene, 'A confirmar com a paróquia');
+    assert.equal(m.horarioDoDia(base, dia).cartorio, 'Fechado');
+  }
+  for (const dia of ['2026-12-24', '2026-12-26', '2026-12-31', '2027-01-02', '2026-12-08']) {
+    assert.equal(m.diaPorConfirmar(base, dia), '', dia);
+    assert.ok(m.missasDoDia(base, dia).length > 0, dia);
+  }
+});
+
+test('criar o horário especial no Cartório confirma o dia de Natal', () => {
+  const e = m.guardarEspecial({ ...novo(), especiais: [] }, { data: '2026-12-25', nome: 'Natal', missas: '11h30', lausperene: '' });
+  assert.equal(m.diaPorConfirmar(e, '2026-12-25'), '');
+  assert.deepEqual(m.missasDoDia(e, '2026-12-25').map((x) => x.hora), ['11h30']);
+  assert.equal(m.horarioDoDia(e, '2026-12-25').lausperene, '');
+  assert.deepEqual(m.especiaisEmDestaque(e, '2026-12-24').map((x) => [x.data, Boolean(x.porConfirmar)]), [['2026-12-25', false], ['2027-01-01', true]]);
+  assert.equal(formatarProximaMissa(m.proximaMissa(e, new Date('2026-12-25T09:00:00Z'))), 'Hoje às 11h30 (Natal)');
+});
+
+test('a próxima Missa anuncia o Natal por confirmar em vez de o saltar', () => {
+  const base = { ...novo(), especiais: [] };
+  const texto = (instante) => formatarProximaMissa(m.proximaMissa(base, new Date(instante)));
+  assert.equal(texto('2026-12-24T10:00:00Z'), 'Hoje às 19h00');
+  assert.equal(texto('2026-12-24T20:00:00Z'), 'Amanhã, Natal: horário a confirmar');
+  assert.equal(texto('2026-12-25T11:00:00Z'), 'Hoje, Natal: horário a confirmar');
+  assert.equal(texto('2026-12-26T00:10:00Z'), 'Hoje às 19h00');
+  assert.equal(texto('2026-12-31T20:00:00Z'), 'Amanhã, Ano Novo: horário a confirmar');
+  assert.equal(m.proximaMissa(base, new Date('2026-12-24T20:00:00Z'), { soConfirmadas: true }).data, '2026-12-26');
+});
+
+test('os dias por confirmar aparecem nos avisos desde 15 dias antes e saem depois da data', () => {
+  const base = { ...novo(), especiais: [] };
+  const nomes = (dia) => m.especiaisEmDestaque(base, dia).map((x) => x.nome);
+  assert.deepEqual(nomes('2026-12-09'), []);
+  assert.deepEqual(nomes('2026-12-10'), ['Natal']);
+  assert.deepEqual(nomes('2026-12-24'), ['Natal', 'Ano Novo']);
+  assert.deepEqual(nomes('2026-12-26'), ['Ano Novo']);
+  assert.deepEqual(nomes('2027-01-02'), []);
+});
+
+test('não se marca uma intenção para um dia por confirmar, e o erro diz porquê', () => {
+  assert.throws(
+    () => m.registarPedido({ ...novo(), especiais: [] }, missa({ data: '2026-12-25', hora: '19h00' }), 'secretariado', AGORA),
+    (e) => /horário de Natal ainda está por confirmar/i.test(e.campos.data)
+  );
 });

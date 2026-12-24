@@ -33,6 +33,10 @@ export const SEMANAL = {
 export const FERIADOS_FIXOS = ['01-01', '04-25', '05-01', '06-10', '08-15', '10-05', '11-01', '12-01', '12-08', '12-25'];
 export const FERIADOS_MOVEIS = [-2, 0, 60];
 
+/* Dias (mês-dia) com horário próprio, que muda de ano para ano: até o Cartório criar o horário especial,
+   as páginas dizem que está por confirmar e nunca mostram as horas da semana. */
+export const DIAS_POR_CONFIRMAR = { '12-25': 'Natal', '01-01': 'Ano Novo' };
+
 export const EMAIL_CARTORIO = 'cartorio@paroquiaspedroesjoao.pt';
 export const EMAIL_GERAL = 'geral@paroquiaspedroesjoao.pt';
 

@@ -138,6 +138,15 @@ a[href^="https://"]::after {
   break-inside: avoid;
 }
 
+/* Em papel, cada horário especial ocupa uma linha: com o Natal e o Ano Novo, a folha dos horários continua a caber em duas páginas */
+.horarios-especiais-lista li {
+  display: block;
+}
+
+.horarios-especiais-lista strong::after {
+  content: ": ";
+}
+
 .tabela-horarios th,
 .tabela-horarios td {
   border-bottom: 0.5pt solid #666666;

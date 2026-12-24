@@ -49,6 +49,55 @@ describe('horários vivos', { concurrency: 4 }, () => {
     }
   });
 
+  for (const caminho of ['index.html', ...PROPOSTAS]) {
+    test(`${caminho}: na véspera e no dia de Natal diz que o horário está por confirmar, sem dar horas`, async () => {
+      await comPagina({ caminho, agora: '2026-12-24T20:00:00Z' }, async (p) => {
+        const texto = await p.locator('body').textContent();
+        assert.match(texto, /Amanhã, Natal: horário a confirmar/);
+        assert.match(texto, /Natal \([^)]*25[^)]*\): ?Horário a confirmar com a paróquia/);
+      });
+      await comPagina({ caminho, agora: '2026-12-25T09:00:00Z' }, async (p) => {
+        const texto = await p.locator('body').textContent();
+        assert.match(texto, /Hoje, Natal: horário a confirmar/);
+        assert.doesNotMatch(texto, /Hoje às|Hoje na Igreja Paroquial: Missa|\(Hoje\)/);
+      });
+    });
+  }
+
+  test('o formulário não deixa marcar no dia de Natal e começa num dia com Missa', () => comPagina({ caminho: CASA, agora: '2026-12-25T09:00:00Z' }, async (p) => {
+    assert.equal(await p.inputValue('#pedido-data'), '2026-12-26');
+    await p.fill('#pedido-data', '2026-12-25');
+    assert.match(await p.locator('#pedido-hora').textContent(), /Natal: horário a confirmar/);
+    await p.locator('.pedido-alerta--info', { hasText: 'O horário de Natal ainda está por confirmar' }).waitFor();
+  }));
+
+  test('um pedido já marcado para o Natal aparece no Cartório como horário a confirmar', () => comPagina({ caminho: 'cartorio/index.html' }, async (p) => {
+    await p.evaluate(async ([base, chave]) => {
+      const { estadoInicial } = await import(`${base}shared/motor-paroquia.js`);
+      const estado = estadoInicial(new Date());
+      const pedido = estado.pedidos.find((x) => x.tipo === 'missa' && x.estado === 'novo');
+      Object.assign(pedido, { data: '2026-12-25', hora: '19h00', nome: 'Marcação de Natal (Exemplo)' });
+      localStorage.setItem(chave, JSON.stringify(estado));
+    }, [BASE, CHAVE]);
+    await p.reload({ waitUntil: 'networkidle' });
+    const linha = p.locator('#lista li', { hasText: 'Marcação de Natal' });
+    assert.match(await linha.textContent(), /Horário a confirmar/);
+    await linha.getByRole('button').first().click();
+    assert.match(await p.locator('#form-remarcar').textContent(), /horário de Natal ainda está por confirmar/);
+    await p.fill('#x-data', '2026-12-26');
+    assert.match(await p.locator('#x-hora').textContent(), /19h00/);
+  }));
+
+  test('o horário especial criado no Cartório substitui o aviso de Natal por confirmar', () => comPagina({ caminho: CASA }, async (p, ctx) => {
+    assert.match(await p.locator('[data-bloco="especiais"]').first().textContent(), /Natal.*Horário a confirmar/);
+    await noCartorio(ctx, async (painel) => {
+      assert.match(await painel.locator('#previa').textContent(), /Natal.*a confirmar com a paróquia/i);
+      await criarEspecial(painel, '2026-12-25', 'Natal', '11h30');
+    });
+    await p.locator('[data-bloco="especiais"]', { hasText: 'Missa às 11h30' }).first().waitFor();
+    assert.doesNotMatch(await p.locator('[data-bloco="especiais"]').first().textContent(), /Natal[^:]*:Horário a confirmar/);
+  }));
+
   test('o índice não mostra nenhuma hora que o horário guardado já não tem', () => comPagina({}, async (p) => {
     await p.evaluate(async ([base, chave]) => {
       const { estadoInicial } = await import(`${base}shared/motor-paroquia.js`);

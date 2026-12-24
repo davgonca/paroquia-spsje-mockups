@@ -15,6 +15,7 @@ import {
   diaTitulo,
   estadoCapelaDomingo,
   formatarProximaMissa,
+  HORARIO_A_CONFIRMAR,
   linhasCapela,
   linhasLausperene,
   linhasMissas,
@@ -109,9 +110,9 @@ function atualizarEspeciais(estado, hoje) {
     titulo.textContent = `${esp.nome} (${diaSemanaCurto(esp.data)} ${dataCurta(esp.data)}): `;
 
     const partes = [];
-    partes.push(esp.missas.length
-      ? `${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${esp.missas.join(', ')}`
-      : 'Sem Missa');
+    if (esp.porConfirmar) partes.push(HORARIO_A_CONFIRMAR);
+    else if (!esp.missas.length) partes.push('Sem Missa');
+    else partes.push(`${esp.missas.length === 1 ? 'Missa às' : 'Missas às'} ${esp.missas.join(', ')}`);
     if (esp.lausperene) partes.push(`Lausperene ${esp.lausperene}`);
     if (esp.cartorioFechado) partes.push('Cartório fechado');
 
