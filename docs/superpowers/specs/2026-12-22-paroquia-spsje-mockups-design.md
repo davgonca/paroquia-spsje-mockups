@@ -313,7 +313,7 @@ Todas mostram também a mesma informação essencial e o mesmo motor interativo,
    - **Centro na vida litúrgica, não nos movimentos:** leituras, santo, calendário e oração em primeiro plano; os movimentos aparecem pelos encontros na agenda e no azulejo «Grupos».
    - **Roda do ano:** 52 ou 53 semanas em anel, a girar com o dedo, com barra e botões equivalentes para teclado; «Ver o painel neste dia» mostra a parede noutra data.
    - **Vela:** fica acesa até à meia-noite só naquele telemóvel; nada é enviado e a intenção escolhida não é guardada.
-   - **Leituras:** referências, resumo por palavras próprias e uma pergunta; os textos completos abrem na página oficial (direitos de autor). Dias sem leituras carregadas dizem-no e dão a ligação.
+   - **Leituras:** referências, resumo por palavras próprias e uma pergunta; os textos completos abrem na página oficial (direitos de autor). Estão carregados todos os dias até 30 de junho de 2027 e, daí até ao fim do ano litúrgico (27 de novembro), os domingos e grandes dias. Dias sem leituras carregadas dizem-no e dão a ligação.
    - **Sem promessas falsas:** no Tríduo Pascal não se mostra o horário da semana; notícias, encontros e formas de ajudar levam `(Exemplo)` ou nota equivalente.
 
 ---

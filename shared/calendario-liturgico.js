@@ -105,7 +105,7 @@ function doTempo(iso, a) {
   if (iso === a.trindade) return comum('Santíssima Trindade', solene);
   if (iso === a.corpoDeDeus) return comum('Santíssimo Corpo e Sangue de Cristo', solene);
   if (iso === a.coracaoDeJesus) return comum('Sagrado Coração de Jesus', solene);
-  if (iso === somarDias(a.coracaoDeJesus, 1)) return comum('Imaculado Coração da Virgem Santa Maria', { cor: 'branco', grau: 'memória' });
+  if (iso === somarDias(a.coracaoDeJesus, 1)) return comum('Imaculado Coração da Virgem Santa Maria', { cor: 'branco', grau: 'festa' });
   if (iso === a.cristoRei) return comum('Nosso Senhor Jesus Cristo, Rei do Universo', solene);
   /* Até à Quaresma conta-se para a frente, a partir do Batismo; depois do Pentecostes conta-se para trás, a partir de Cristo Rei */
   const base = domingoAntes(iso);
