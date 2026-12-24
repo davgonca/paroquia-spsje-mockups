@@ -173,9 +173,9 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     assert.match(await p.locator('#dia-detalhe').textContent(), /a indicar pela paróquia/);
   }));
 
-  test('o calendário não promete horas de Missa no Natal nem no Ano Novo', () => comPagina(TELEMOVEL, async (p) => {
+  test('o calendário não promete horas de Missa no Natal nem no Ano Novo, nem nas vésperas', () => comPagina(TELEMOVEL, async (p) => {
     await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
-    for (const dia of ['2026-12-25', '2027-01-01']) {
+    for (const dia of ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01']) {
       if (dia.startsWith('2027')) await p.click('#mes-depois');
       await p.click(`[data-dia="${dia}"]`);
       const detalhe = await p.locator('#dia-detalhe').textContent();
@@ -218,14 +218,15 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
   }));
 
   test('nas peças, a legenda nunca sai do azulejo, mesmo com nomes compridos', async () => {
-    await emVarias([[320, false], [320, true], [360, false], [390, true], [768, false], [768, true], [1024, false], [1024, true], [1280, true]], ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora: '2027-05-13T10:00:00Z' }, async (p) => {
+    const vistas = [[320, false], [320, true], [360, false], [390, true], [768, false], [768, true], [1024, false], [1024, true], [1280, true]];
+    for (const agora of ['2027-05-13T10:00:00Z', '2026-12-23T20:00:00Z']) await emVarias(vistas, ([largura, maior]) => comPagina({ ...TELEMOVEL, largura, agora }, async (p) => {
       if (maior) await p.click('#btn-texto');
       const saem = await p.locator('.azulejo .legenda').evaluateAll((todas) => todas.filter((l) => {
         const [dentro, fora] = [l.getBoundingClientRect(), l.parentElement.getBoundingClientRect()];
         const figura = l.parentElement.querySelector('.quadro')?.getBoundingClientRect();
         return dentro.top < fora.top || dentro.bottom > fora.bottom + 1 || l.scrollWidth > l.clientWidth + 1 || l.scrollHeight > l.clientHeight + 1 || (figura && figura.height < 30);
       }).map((l) => l.textContent));
-      assert.deepEqual(saem, [], `${largura}px, letra ${maior ? 'maior' : 'normal'}`);
+      assert.deepEqual(saem, [], `${largura}px, letra ${maior ? 'maior' : 'normal'}, ${agora}`);
     }));
   });
 

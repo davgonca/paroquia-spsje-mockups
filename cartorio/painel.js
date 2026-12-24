@@ -333,7 +333,7 @@ function formRemarcar(p) {
   const form = h('form', { id: 'form-remarcar', noValidate: true },
     h('p', { className: 'erro-geral', 'data-erro-geral': '', role: 'alert', hidden: true }),
     h('p', {}, motor.diaPorConfirmar(estado, p.data)
-      ? `O horário de ${motor.diaPorConfirmar(estado, p.data)} ainda está por confirmar. Crie o horário especial desse dia ou escolha outra Missa.`
+      ? `O horário deste dia (${motor.diaPorConfirmar(estado, p.data)}) ainda está por confirmar. Crie o horário especial desse dia ou escolha outra Missa.`
       : 'Esta Missa já não está no horário desse dia. Fale com quem pediu e escolha outra.'),
     h('div', { className: 'campo-duplo' }, campo('x-data', 'Dia', data), campo('x-hora', 'Missa', selecao)),
     h('button', { type: 'submit', id: 'x-guardar', className: 'botao botao--forte' }, 'Remarcar Missa'));
@@ -712,7 +712,7 @@ function desenharPrevia() {
         ? `${diaTitulo(e.data)}. ${HORARIO_A_CONFIRMAR}. Para o publicar, crie um horário especial para este dia.`
         : `${diaTitulo(e.data)}. Missas: ${horasDe(e.missas)}. Lausperene: ${e.lausperene || 'não há'}.${e.cartorioFechado ? ' Cartório fechado.' : ''}`))),
     h('h3', {}, 'Próximos 7 dias'),
-    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado. No Natal e no Ano Novo, o site diz que o horário está por confirmar até criar um horário especial para esses dias.'),
+    h('p', { className: 'dica' }, 'Seguem o horário habitual. Nos feriados nacionais o Cartório aparece fechado. No Natal, no Ano Novo e nas vésperas, o site diz que o horário está por confirmar até criar um horário especial para esses dias.'),
     h('ul', { className: 'previa-semana' }, semana.map((d) => {
       const horario = motor.horarioDoDia(estado, d);
       const missas = horario.missas.map((m) => m.hora + (m.local === CAPELA ? ' (Capela, a confirmar)' : ''));

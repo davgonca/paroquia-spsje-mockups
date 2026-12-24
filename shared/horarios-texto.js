@@ -1,6 +1,6 @@
 /* Textos dos horários em português, iguais no índice e nas 5 propostas.
    Funções puras: recebem o estado do motor e devolvem texto, sem tocar na página. */
-import { missasDoDia, proximoDia, somarDias } from './motor-paroquia.js';
+import { diaPorConfirmar, missasDoDia, proximoDia, somarDias } from './motor-paroquia.js';
 import { CAPELA } from './paroquia-data.js';
 
 const DIAS_CURTOS = ['dom.', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', 'sáb.'];
@@ -36,7 +36,10 @@ export function formatarProximaMissa(prox) {
    só se dá uma data para dizer que não há Missa, nunca para prometer que há. */
 export function estadoCapelaDomingo(estado, hoje) {
   const domingo = proximoDia(somarDias(hoje, -1), 0);
-  const missaCapela = missasDoDia(estado, domingo).find((m) => m.local === CAPELA);
+  const porConfirmar = diaPorConfirmar(estado, domingo) && !estado.capelaSem.includes(domingo) && estado.semanal.capela.length > 0;
+  const missaCapela = porConfirmar
+    ? { hora: estado.semanal.capela[0] }
+    : missasDoDia(estado, domingo).find((m) => m.local === CAPELA);
   if (missaCapela) {
     return {
       rotuloDia: '',

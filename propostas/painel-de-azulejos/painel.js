@@ -75,7 +75,7 @@ const encontro = (a) => h('li', { className: 'encontro' },
 
 const listaDeEncontros = (lista) => h('ul', { className: 'encontros', role: 'list' }, lista.map(encontro));
 
-/* No Tríduo Pascal, no Natal e no Ano Novo não vigora o horário da semana: não se promete o que ainda não está marcado */
+/* No Tríduo Pascal, no Natal, no Ano Novo e nas vésperas não vigora o horário da semana: não se promete o que ainda não está marcado */
 function missasEm(iso) {
   const a = anoLiturgicoDe(iso);
   if (iso >= somarDias(a.pascoa, -3) && iso < a.pascoa) return 'Celebrações próprias deste dia, a indicar pela paróquia';
@@ -160,7 +160,7 @@ const VERSOS = {
         [iso === hoje() ? 'Hoje' : diaTitulo(iso), missasEm(iso)],
         temCapela(iso) && ['Capela do Livramento', 'De 15 em 15 dias. Confirme no Cartório.'],
         iso === hoje() && ['Lausperene', info.lausperene || 'Hoje não há'],
-        iso === hoje() && ['Cartório', cartorio.aberto ? 'Aberto agora' : 'Fechado agora']
+        iso === hoje() && ['Cartório', cartorio.porConfirmar ? cartorio.horarioHoje : (cartorio.aberto ? 'Aberto agora' : 'Fechado agora')]
       ]),
       botaoSala('missas', 'Ver todos os horários'),
       h('button', { type: 'button', className: 'botao', 'data-iniciar-pedido': 'missa' }, 'Pedir uma intenção')];

@@ -214,6 +214,7 @@ function descreverEspecial(esp) {
 
 function formatarCartorioResumo(cart, hoje) {
   if (cart.aberto) return `Aberto agora (${cart.horarioHoje})`;
+  if (cart.porConfirmar) return cart.horarioHoje;
   if (cart.proximoDia === hoje) return `Fechado · abre hoje (${cart.proximoHorario})`;
   if (cart.proximoDia === motor.somarDias(hoje, 1)) return `Fechado · abre amanhã (${cart.proximoHorario})`;
   if (cart.proximoDia) return `Fechado · abre ${diaSemanaCurto(cart.proximoDia)} (${cart.proximoHorario})`;
@@ -428,7 +429,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       cartorio: formatarCartorioResumo(cart, diaHoje),
       capela: capela.resumoCurto,
       'cartorio-horario': estado.semanal.cartorio,
-      'cartorio-estado': cart.aberto ? 'Aberto' : 'Fechado'
+      'cartorio-estado': cart.porConfirmar ? 'A confirmar' : (cart.aberto ? 'Aberto' : 'Fechado')
     };
 
     document.querySelectorAll('[data-vivo]').forEach((el) => {
@@ -516,6 +517,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       .map((m) => m.hora);
 
     const textoProximoCartorio = (() => {
+      if (cart.porConfirmar) return 'Antes de ir, confirme por telefone.';
       if (cart.aberto) return `Hoje: ${cart.horarioHoje}`;
       if (cart.proximoDia === diaHoje) return `Próxima abertura: hoje, ${cart.proximoHorario}.`;
       if (cart.proximoDia === motor.somarDias(diaHoje, 1)) return `Próxima abertura: amanhã, ${cart.proximoHorario}.`;
@@ -559,7 +561,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
             h('h3', { className: 'hoje-cartao-valor' },
               h('span', {
                 className: `etiqueta ${cart.aberto ? 'etiqueta--aberto' : 'etiqueta--fechado'}`
-              }, cart.aberto ? 'Aberto agora' : 'Fechado neste momento')),
+              }, cart.porConfirmar ? 'Horário a confirmar' : (cart.aberto ? 'Aberto agora' : 'Fechado neste momento'))),
             h('p', { className: 'hoje-cartao-detalhe' }, textoProximoCartorio),
             h('p', { className: 'hoje-cartao-rodape' },
               h('a', { href: CONTACTOS.telefoneHref, className: 'link-tactil' }, `Ligar: ${CONTACTOS.telefone}`))),
@@ -955,7 +957,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       const partes = [
         avisoMudanca,
         especial && `Horário especial em vigor (${especial.nome}): ${formatarMissasFrase(especial.missas)}.`,
-        porConfirmar && `O horário de ${porConfirmar} ainda está por confirmar. Escolha outro dia ou fale com o Cartório: ${CONTACTOS.telefone}.`,
+        porConfirmar && `O horário deste dia (${porConfirmar}) ainda está por confirmar. Escolha outro dia ou fale com o Cartório: ${CONTACTOS.telefone}.`,
         !especial && !porConfirmar && dataEscolhida && !lista.length
           && 'Não existem horários disponíveis para marcação nesta data (ou as Missas de hoje já começaram). Escolha outro dia.'
       ].filter(Boolean);

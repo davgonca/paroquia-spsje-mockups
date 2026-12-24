@@ -138,9 +138,26 @@ a[href^="https://"]::after {
   break-inside: avoid;
 }
 
-/* Em papel, cada horário especial ocupa uma linha: com o Natal e o Ano Novo, a folha dos horários continua a caber em duas páginas */
+/* A altura de 44px é para o dedo; em papel só ocupa espaço */
+.link-tactil {
+  min-height: 0 !important;
+  padding-block: 0 !important;
+}
+
+.horarios-links {
+  flex-flow: row wrap !important;
+  column-gap: 16pt !important;
+}
+
+/* Em papel, cada horário especial ocupa uma linha: na semana do Natal, a folha dos horários continua a caber em duas páginas */
+.horarios-especiais-lista {
+  gap: 2pt !important;
+  font-size: 9.5pt;
+}
+
 .horarios-especiais-lista li {
   display: block;
+  padding-top: 2pt;
 }
 
 .horarios-especiais-lista strong::after {
