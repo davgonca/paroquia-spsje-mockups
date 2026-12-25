@@ -75,6 +75,16 @@ describe('horários vivos', { concurrency: 4 }, () => {
     });
   }
 
+  test('na noite anterior a um dia por confirmar, o Cartório não promete que abre amanhã', async () => {
+    for (const caminho of ['index.html', CASA]) {
+      await comPagina({ caminho, agora: '2026-12-23T19:00:00Z' }, async (p) => {
+        const texto = await p.locator('body').textContent();
+        assert.doesNotMatch(texto, /abre amanhã \(a confirmar\)|Próxima abertura: amanhã, a confirmar/, caminho);
+        assert.match(texto, /amanhã: (?:horário )?a confirmar/i, caminho);
+      });
+    }
+  });
+
   for (const caminho of ['index.html', ...PROPOSTAS]) {
     test(`${caminho}: na Sexta-feira Santa diz que não há Missa e não a anuncia como próxima`, () => comPagina({ caminho, agora: '2027-03-26T09:00:00Z' }, async (p) => {
       const texto = await p.locator('body').textContent();

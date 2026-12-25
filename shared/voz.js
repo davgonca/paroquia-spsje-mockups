@@ -11,7 +11,23 @@ export const ordinaisPorExtenso = (texto) => texto.replace(/\b([1-3]?\d)\.([ºª
   return [DEZENAS[Math.floor(n / 10)], UNIDADES[n % 10]].filter(Boolean).map((p) => p + fim).join(' ') || tudo;
 });
 
-export const emFrases = (texto) => texto.match(/[^.!?…]+[.!?…]*[»”)]*\s*/g) ?? [];
+/* O \b não conhece letras com acento: sem isto, o fim de «nós.» passava pela abreviatura «S.» */
+const ABREVIATURA = /(?<![\p{L}\p{N}])(?:S|D|N|Sra?|St[oa]?|Dra?|Pe|[Ee]x|[Cc]f|p|v)\.$/u;
+
+export function emFrases(texto) {
+  if (!texto) return [];
+  const frases = [];
+  let inicio = 0;
+  for (const m of texto.matchAll(/[.!?…]+[»”)]*(?:\s+|$)/g)) {
+    const fim = m.index + m[0].length;
+    const trecho = texto.slice(inicio, fim);
+    if (fim < texto.length && ABREVIATURA.test(trecho.trimEnd())) continue;
+    frases.push(trecho);
+    inicio = fim;
+  }
+  if (inicio < texto.length) frases.push(texto.slice(inicio));
+  return frases;
+}
 
 /* Primeiro o português de Portugal e, entre iguais, a voz que vive no aparelho e não precisa de Internet */
 export function vozPortuguesa(vozes) {
@@ -45,7 +61,7 @@ export function criarLeitor({ sintese, Frase, aoMudar }) {
   function calar() {
     clearTimeout(relogio);
     atual = null;
-    sintese.cancel();
+    if (estado !== 'parado' || sintese.speaking || sintese.pending) sintese.cancel();
   }
 
   function terminar(aviso = '') {
@@ -62,7 +78,17 @@ export function criarLeitor({ sintese, Frase, aoMudar }) {
   }
 
   function dizer() {
-    const voz = vozPortuguesa(sintese.getVoices());
+    while (indice < frases.length && !String(frases[indice] ?? '').trim()) indice += 1;
+    if (indice >= frases.length) {
+      terminar();
+      return;
+    }
+    const vozes = sintese.getVoices();
+    const voz = vozPortuguesa(vozes);
+    if (vozes.length && !voz) {
+      terminar('sem-voz');
+      return;
+    }
     const frase = new Frase(frases[indice]);
     frase.lang = voz?.lang ?? 'pt-PT';
     if (voz) frase.voice = voz;
@@ -89,6 +115,7 @@ export function criarLeitor({ sintese, Frase, aoMudar }) {
 
   return {
     tocar(novas) {
+      const precisaRespirar = estado !== 'parado' || Boolean(sintese.speaking || sintese.pending);
       calar();
       const vozes = sintese.getVoices();
       if (vozes.length && !vozPortuguesa(vozes)) {
@@ -97,7 +124,13 @@ export function criarLeitor({ sintese, Frase, aoMudar }) {
       }
       frases = novas;
       indice = 0;
-      if (frases.length) dizer();
+      if (!frases.length) return;
+      if (precisaRespirar) {
+        estado = 'a-ler';
+        relogio = setTimeout(dizer, RESPIRAR);
+      } else {
+        dizer();
+      }
     },
     pausar,
     continuar() { if (estado === 'em-pausa') dizer(); },
@@ -119,7 +152,7 @@ const AVISOS = {
   falhou: 'A voz deste aparelho não respondeu. Tente outra vez.'
 };
 
-export const podeOuvir = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+export const podeOuvir = () => Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
 
 /* Liga um grupo com botões data-voz="tocar|parar|devagar" e um aviso data-voz="aviso" ao texto de `fonte`.
    Lê, por ordem, os elementos com data-ouvir: o valor do atributo ou, se estiver vazio, o texto que se vê */
@@ -127,6 +160,7 @@ export function ligarVoz(grupo, fonte) {
   const peca = (nome) => grupo.querySelector(`[data-voz="${nome}"]`);
   const [tocar, parar, devagar, avisos] = ['tocar', 'parar', 'devagar', 'aviso'].map(peca);
   const quietos = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const textoDe = (el) => ordinaisPorExtenso(el.dataset.ouvir || el.textContent).trim();
   let elementos = [];
 
   function mostrar(el) {
@@ -146,7 +180,7 @@ export function ligarVoz(grupo, fonte) {
       parar.hidden = estado === 'parado';
       avisos.textContent = AVISOS[aviso] ?? '';
       elementos.forEach((el, i) => el.toggleAttribute('data-a-ler', i === indice));
-      if (estado === 'a-ler') mostrar(elementos[indice]);
+      if (estado === 'a-ler' && elementos[indice]) mostrar(elementos[indice]);
     }
   });
 
@@ -154,8 +188,8 @@ export function ligarVoz(grupo, fonte) {
     if (grupo.dataset.estado === 'a-ler') leitor.pausar();
     else if (grupo.dataset.estado === 'em-pausa') leitor.continuar();
     else {
-      elementos = [...fonte.querySelectorAll('[data-ouvir]')];
-      leitor.tocar(elementos.map((el) => ordinaisPorExtenso(el.dataset.ouvir || el.textContent).trim()));
+      elementos = [...fonte.querySelectorAll('[data-ouvir]')].filter((el) => textoDe(el));
+      leitor.tocar(elementos.map(textoDe));
     }
   });
   parar.addEventListener('click', leitor.parar);

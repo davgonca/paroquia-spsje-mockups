@@ -37,6 +37,20 @@ describe('referências ditas por extenso', () => {
   test('uma citação no meio do resumo também se diz por extenso', () => {
     assert.equal(comReferenciasPorExtenso('Na Missa da noite lê-se Lc 2, 1-14: os pastores.'),
       'Na Missa da noite lê-se o Evangelho segundo São Lucas, capítulo 2, versículos 1 a 14: os pastores.');
+    assert.equal(comReferenciasPorExtenso('Lê-se 1 Cor 13, 1-13 e Rm 8, 31-39.'),
+      'Lê-se a Primeira Carta de São Paulo aos Coríntios, capítulo 13, versículos 1 a 13 e a Carta de São Paulo aos Romanos, capítulo 8, versículos 31 a 39.');
+    assert.equal(comReferenciasPorExtenso('Veja-se Is 53, 1-12 e At 2, 1-11.'),
+      'Veja-se o Livro de Isaías, capítulo 53, versículos 1 a 12 e os Atos dos Apóstolos, capítulo 2, versículos 1 a 11.');
+  });
+
+  test('outros livros da Bíblia, salmos com versículos e siglas desconhecidas ficam legíveis', () => {
+    assert.equal(referenciaPorExtenso('1 Tm 2, 1-8'), 'Primeira Carta de São Paulo a Timóteo, capítulo 2, versículos 1 a 8');
+    assert.equal(referenciaPorExtenso('2 Jo 1, 4-9'), 'Segunda Carta de São João, capítulo 1, versículos 4 a 9');
+    assert.equal(referenciaPorExtenso('Ct 2, 8-14'), 'Cântico dos Cânticos, capítulo 2, versículos 8 a 14');
+    assert.equal(referenciaPorExtenso('1 Mac 4, 52-59'), 'Primeiro Livro dos Macabeus, capítulo 4, versículos 52 a 59');
+    assert.equal(referenciaPorExtenso('Pr 31, 10-13'), 'Livro dos Provérbios, capítulo 31, versículos 10 a 13');
+    assert.equal(referenciaPorExtenso('Sl 24, 4-5'), 'Salmo 24, versículos 4 a 5');
+    assert.equal(referenciaPorExtenso('Xyz 1, 2-3'), 'Xyz, capítulo 1, versículos 2 a 3');
   });
 });
 
@@ -50,8 +64,15 @@ describe('texto pronto a ouvir', () => {
   test('o resumo parte-se em frases sem perder nem trocar uma letra', () => {
     assert.deepEqual(emFrases('«Se quiseres, podes curar-me.» Jesus estende a mão. Quem falta?'),
       ['«Se quiseres, podes curar-me.» ', 'Jesus estende a mão. ', 'Quem falta?']);
+    assert.deepEqual(emFrases('Festa de S. Pedro e S. João na 2.ª feira. A N.ª Sr.ª do Livramento.'),
+      ['Festa de S. Pedro e S. João na 2.ª feira. ', 'A N.ª Sr.ª do Livramento.']);
+    /* Uma palavra que acaba como uma abreviatura («nós.», «Emaús.») fecha a frase na mesma */
+    for (const fim of ['nós', 'Emaús', 'atrás', 'mês', 'avós', 'Jesus', 'pão', 'fé', 'pé']) {
+      assert.deepEqual(emFrases(`Voltam ${fim}. Depois seguem.`), [`Voltam ${fim}. `, 'Depois seguem.'], fim);
+    }
     for (const l of Object.values(LEITURAS)) {
       const frases = emFrases(l.resumo);
+      for (const f of frases) assert.doesNotMatch(f, /\p{Ll}{2}[.!?] +\p{Lu}/u, 'duas frases numa só');
       assert.equal(frases.join(''), l.resumo);
       assert.ok(frases.every((f) => f.length < 260 && /\p{L}/u.test(f)), l.resumo);
     }
@@ -77,15 +98,20 @@ describe('escolha da voz', () => {
 function preparar(vozes = [{ name: 'Joana', lang: 'pt-PT', localService: true }]) {
   const ditas = [];
   const mudancas = [];
+  let cancelamentos = 0;
   const sintese = {
     getVoices: () => vozes,
     speak(frase) { ditas.push(frase); },
-    cancel() { const ultima = ditas.at(-1); if (ultima && !ultima.acabou) { ultima.acabou = true; ultima.onerror?.({ error: 'canceled' }); } }
+    cancel() {
+      cancelamentos += 1;
+      const ultima = ditas.at(-1);
+      if (ultima && !ultima.acabou) { ultima.acabou = true; ultima.onerror?.({ error: 'canceled' }); }
+    }
   };
   class Frase { constructor(text) { this.text = text; } }
   const acabar = () => { const f = ditas.at(-1); f.acabou = true; f.onend(); };
   const leitor = criarLeitor({ sintese, Frase, aoMudar: (m) => mudancas.push(m) });
-  return { leitor, ditas, acabar, sintese, ultima: () => mudancas.at(-1) };
+  return { leitor, ditas, acabar, sintese, ultima: () => mudancas.at(-1), cancelamentos: () => cancelamentos };
 }
 
 describe('leitor', () => {
@@ -153,6 +179,26 @@ describe('leitor', () => {
     leitor.tocar(['Um.']);
     assert.equal(ditas[0].lang, 'pt-PT');
     assert.equal(ditas[0].voice, undefined);
+  });
+
+  test('se as vozes chegam depois sem português, para e avisa em vez de continuar noutra língua', () => {
+    const vozes = [];
+    const { leitor, ditas, acabar, ultima } = preparar(vozes);
+    leitor.tocar(['Um.', 'Dois.']);
+    assert.equal(ditas.length, 1);
+    vozes.push({ name: 'English', lang: 'en-US', localService: true });
+    acabar();
+    assert.equal(ditas.length, 1);
+    assert.deepEqual(ultima(), { estado: 'parado', indice: -1, aviso: 'sem-voz' });
+  });
+
+  test('arrancar do estado parado não chama cancel() antes de speak() e salta frases vazias', () => {
+    const { leitor, ditas, ultima, cancelamentos } = preparar();
+    leitor.tocar(['', '   ', 'Frase válida.']);
+    assert.equal(cancelamentos(), 0);
+    assert.equal(ditas.length, 1);
+    assert.equal(ditas[0].text, 'Frase válida.');
+    assert.deepEqual(ultima(), { estado: 'a-ler', indice: 2, aviso: '' });
   });
 
   test('um erro da voz para a leitura com aviso; uma interrupção do telemóvel fica em pausa', () => {

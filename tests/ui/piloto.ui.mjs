@@ -1,4 +1,4 @@
-/* 4 percursos ponta a ponta (E2E) do piloto entre as 4 propostas públicas e o Painel do Cartório */
+/* 4 percursos ponta a ponta (E2E) do piloto entre as 5 propostas públicas e o Painel do Cartório */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE, comPagina, verificarVista } from './apoio.mjs';

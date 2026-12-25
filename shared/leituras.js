@@ -239,17 +239,28 @@ export const ligacaoPassoARezar = (iso) => `https://passo-a-rezar.net/reprodutor
 
 const LIVROS = {
   Gn: 'Livro do Génesis', Ex: 'Livro do Êxodo', Lv: 'Livro do Levítico', Nm: 'Livro dos Números', Dt: 'Livro do Deuteronómio',
-  Js: 'Livro de Josué', '1 Sm': 'Primeiro Livro de Samuel', '2 Sm': 'Segundo Livro de Samuel', '1 Rs': 'Primeiro Livro dos Reis',
-  '2 Rs': 'Segundo Livro dos Reis', '2 Cr': 'Segundo Livro das Crónicas', Tb: 'Livro de Tobias', Est: 'Livro de Ester', Jb: 'Livro de Job',
-  Sl: 'Salmo', Sb: 'Livro da Sabedoria', Sir: 'Livro de Ben-Sirá', Is: 'Livro de Isaías', Jr: 'Livro de Jeremias', Ez: 'Profecia de Ezequiel',
-  Dn: 'Profecia de Daniel', Os: 'Profecia de Oseias', Jl: 'Profecia de Joel', Am: 'Profecia de Amós', Jn: 'Profecia de Jonas',
-  Mq: 'Profecia de Miqueias', Sf: 'Profecia de Sofonias', Ml: 'Profecia de Malaquias',
+  Js: 'Livro de Josué', Jz: 'Livro dos Juízes', Rt: 'Livro de Rute',
+  '1 Sm': 'Primeiro Livro de Samuel', '2 Sm': 'Segundo Livro de Samuel', '1 Rs': 'Primeiro Livro dos Reis',
+  '2 Rs': 'Segundo Livro dos Reis', '1 Cr': 'Primeiro Livro das Crónicas', '2 Cr': 'Segundo Livro das Crónicas',
+  Esd: 'Livro de Esdras', Ne: 'Livro de Neemias', Tb: 'Livro de Tobias', Jdt: 'Livro de Judite', Est: 'Livro de Ester',
+  '1 Mac': 'Primeiro Livro dos Macabeus', '2 Mac': 'Segundo Livro dos Macabeus',
+  Jb: 'Livro de Job', Sl: 'Salmo', Pr: 'Livro dos Provérbios', Ecl: 'Livro do Eclesiastes', Qo: 'Livro do Eclesiastes',
+  Ct: 'Cântico dos Cânticos', Sb: 'Livro da Sabedoria', Sir: 'Livro de Ben-Sirá',
+  Is: 'Livro de Isaías', Jr: 'Livro de Jeremias', Lm: 'Lamentações de Jeremias', Bar: 'Livro de Baruc',
+  Ez: 'Profecia de Ezequiel', Dn: 'Profecia de Daniel', Os: 'Profecia de Oseias', Jl: 'Profecia de Joel',
+  Am: 'Profecia de Amós', Ab: 'Profecia de Abdias', Jn: 'Profecia de Jonas', Mq: 'Profecia de Miqueias',
+  Na: 'Profecia de Naum', Hab: 'Profecia de Habacuc', Sf: 'Profecia de Sofonias', Ag: 'Profecia de Ageu',
+  Zc: 'Profecia de Zacarias', Ml: 'Profecia de Malaquias',
   Mt: 'Evangelho segundo São Mateus', Mc: 'Evangelho segundo São Marcos', Lc: 'Evangelho segundo São Lucas', Jo: 'Evangelho segundo São João',
   At: 'Atos dos Apóstolos', Rm: 'Carta de São Paulo aos Romanos', '1 Cor': 'Primeira Carta de São Paulo aos Coríntios',
   '2 Cor': 'Segunda Carta de São Paulo aos Coríntios', Gl: 'Carta de São Paulo aos Gálatas', Ef: 'Carta de São Paulo aos Efésios',
-  Fl: 'Carta de São Paulo aos Filipenses', Cl: 'Carta de São Paulo aos Colossenses', '2 Tm': 'Segunda Carta de São Paulo a Timóteo',
-  Heb: 'Carta aos Hebreus', Tg: 'Carta de São Tiago', '1 Pe': 'Primeira Carta de São Pedro', '2 Pe': 'Segunda Carta de São Pedro',
-  '1 Jo': 'Primeira Carta de São João', Ap: 'Livro do Apocalipse'
+  Fl: 'Carta de São Paulo aos Filipenses', Cl: 'Carta de São Paulo aos Colossenses',
+  '1 Ts': 'Primeira Carta de São Paulo aos Tessalonicenses', '2 Ts': 'Segunda Carta de São Paulo aos Tessalonicenses',
+  '1 Tm': 'Primeira Carta de São Paulo a Timóteo', '2 Tm': 'Segunda Carta de São Paulo a Timóteo',
+  Tt: 'Carta de São Paulo a Tito', Flm: 'Carta de São Paulo a Filémon', Heb: 'Carta aos Hebreus',
+  Tg: 'Carta de São Tiago', '1 Pe': 'Primeira Carta de São Pedro', '2 Pe': 'Segunda Carta de São Pedro',
+  '1 Jo': 'Primeira Carta de São João', '2 Jo': 'Segunda Carta de São João', '3 Jo': 'Terceira Carta de São João',
+  Jd: 'Carta de São Judas', Ap: 'Livro do Apocalipse'
 };
 
 /* «1-5.8b-12.16» → «versículos 1 a 5, 8 a 12 e 16»; «15.22–18, 1» passa para o capítulo seguinte */
@@ -265,11 +276,21 @@ function versiculosPorExtenso(versiculos) {
 }
 
 function citacaoPorExtenso(citacao) {
-  const [, livro, resto] = citacao.match(/^((?:\d )?\p{L}+) (.+)$/u);
-  if (livro === 'Sl') return `${LIVROS.Sl} ${resto}`;
-  return [LIVROS[livro], resto.split('; ').map((passagem) => {
+  const match = citacao.match(/^((?:\d )?\p{L}+) (.+)$/u);
+  if (!match) return citacao;
+  const [, livro, resto] = match;
+  if (livro === 'Sl') {
+    const [numero, ...versiculos] = resto.split(', ');
+    return versiculos.length
+      ? `${LIVROS.Sl} ${numero}, ${versiculosPorExtenso(versiculos.join(', '))}`
+      : `${LIVROS.Sl} ${resto}`;
+  }
+  const nomeLivro = LIVROS[livro] ?? livro;
+  return [nomeLivro, resto.split('; ').map((passagem) => {
     const [capitulo, ...versiculos] = passagem.split(', ');
-    return `capítulo ${capitulo}, ${versiculosPorExtenso(versiculos.join(', '))}`;
+    return versiculos.length
+      ? `capítulo ${capitulo}, ${versiculosPorExtenso(versiculos.join(', '))}`
+      : `capítulo ${capitulo}`;
   }).join('; ')].join(', ');
 }
 
@@ -281,6 +302,21 @@ export function referenciaPorExtenso(referencia) {
   return ligacao ? `${dita}, e ${outra}` : dita;
 }
 
-/* As citações do Evangelho que aparecem no meio de um resumo */
-export const comReferenciasPorExtenso = (texto) => texto.replace(/(?<!\d )\b(?:Mt|Mc|Lc|Jo) \d+, \d+[\da-d]*(?:[.-]\d+[a-d]*)*/g,
-  (citacao) => `o ${referenciaPorExtenso(citacao)}`);
+const SIGLAS_LIVROS = Object.keys(LIVROS).sort((a, b) => b.length - a.length).join('|');
+const RE_CITACAO = new RegExp(
+  `(?<!\\d )\\b(?:${SIGLAS_LIVROS}) \\d+, \\d+[\\da-d]*(?:[.-]\\d+[a-d]*)*(?:–\\d+, \\d+[\\da-d]*(?:[.-]\\d+[a-d]*)*)?`,
+  'g'
+);
+
+function artigoDoLivro(dita) {
+  if (/^Atos/.test(dita)) return 'os';
+  if (/^Lamentações/.test(dita)) return 'as';
+  if (/^(?:Carta|Profecia|(?:Primeira|Segunda|Terceira) Carta)/.test(dita)) return 'a';
+  return 'o';
+}
+
+/* As citações bíblicas que aparecem no meio de um resumo */
+export const comReferenciasPorExtenso = (texto) => texto.replace(RE_CITACAO, (citacao) => {
+  const dita = referenciaPorExtenso(citacao);
+  return `${artigoDoLivro(dita)} ${dita}`;
+});

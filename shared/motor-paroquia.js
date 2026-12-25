@@ -58,7 +58,7 @@ function alterar(estado, mudanca) {
 }
 
 const limpo = (texto) => String(texto ?? '').trim();
-const eData = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto));
+const eData = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto)) && somarDias(texto, 0) === texto;
 const eEmail = (texto) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpo(texto));
 
 /* ---------- Datas ---------- */
@@ -394,7 +394,10 @@ export function filtrarPedidos(estado, filtros, papel, hoje) {
 
 function proximoCodigo(pedidos, ano) {
   const prefixo = `PED-${ano}-`;
-  const usados = pedidos.filter((p) => p.id.startsWith(prefixo)).map((p) => Number(p.id.slice(prefixo.length)));
+  const usados = pedidos
+    .filter((p) => p.id.startsWith(prefixo))
+    .map((p) => Number(p.id.slice(prefixo.length)))
+    .filter(Number.isFinite);
   return prefixo + String(Math.max(0, ...usados) + 1).padStart(3, '0');
 }
 
@@ -806,8 +809,10 @@ export function estadoInicial(agora) {
 function eEstruturaBaseValida(e) {
   return Boolean(e) && typeof e === 'object'
     && Array.isArray(e.pedidos) && e.pedidos.every((p) => p && typeof p.id === 'string' && Array.isArray(p.historico))
-    && [e.especiais, e.capelaSem, e.movimentos, e.semanal?.missas].every(Array.isArray)
-    && e.semanal.missas.length === 7
+    && [e.especiais, e.capelaSem, e.movimentos, e.semanal?.missas, e.semanal?.lausperene, e.semanal?.capela, e.semanal?.primeiroSabado].every(Array.isArray)
+    && e.semanal.missas.length === 7 && e.semanal.missas.every(Array.isArray)
+    && e.semanal.lausperene.length === 7
+    && typeof e.semanal.cartorio === 'string'
     && e.movimentos.every((mov) => mov && typeof mov.id === 'string')
     && Boolean(e.aviso) && Boolean(e.boletim?.rascunho);
 }
