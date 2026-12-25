@@ -197,6 +197,86 @@ describe('Painel do Cartório', { concurrency: 4 }, () => {
     assert.equal(new URL(p.url()).hash, '#pedido=PED-2026-004');
   });
 
+  cartorio('uma nota reservada por guardar continua reservada quando a ficha se redesenha', async (p, ctx) => {
+    await p.click('[data-papel=paroco]');
+    await p.click('#linha-PED-2026-006');
+    await p.fill('#form-nota-texto', 'Assunto delicado (Exemplo)');
+    await p.check('#form-nota-reservada');
+    const outra = await ctx.newPage();
+    await outra.goto(p.url().split('#')[0]);
+    await outra.locator('.assento').first().waitFor();
+    await mudarEstado(outra, 'PED-2026-004', 'concluido');
+    await p.locator('#linha-PED-2026-004', { hasText: 'Concluído' }).waitFor();
+    assert.equal(await p.isChecked('#form-nota-reservada'), true, 'depois de uma mudança noutro separador');
+    await p.clock.setFixedTime(new Date('2026-12-23T00:05:00Z'));
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await p.inputValue('#form-nota-texto'), 'Assunto delicado (Exemplo)');
+    assert.equal(await p.isChecked('#form-nota-reservada'), true, 'depois da meia-noite');
+    await p.click('#form-nota-guardar');
+    assert.equal(await p.isChecked('#form-nota-reservada'), false, 'a nota seguinte começa por marcar');
+    await p.click('[data-papel=secretariado]');
+    assert.doesNotMatch(await texto(p, '#detalhe'), /Assunto delicado/);
+    assert.match(await texto(p, '.historico'), /Nota reservada ao pároco/);
+  });
+
+  cartorio('guardar um pedido não desfaz o que outra pessoa mudou entretanto', async (p, ctx) => {
+    await p.click('#linha-PED-2026-006');
+    await p.selectOption('#t-estado', 'confirmado');
+    const outra = await ctx.newPage();
+    await outra.goto(p.url().split('#')[0]);
+    await outra.locator('.assento').first().waitFor();
+    await mudarEstado(outra, 'PED-2026-006', 'concluido');
+    await p.locator('#linha-PED-2026-006', { hasText: 'Concluído' }).waitFor();
+    assert.equal(await p.inputValue('#t-estado'), 'concluido');
+    await p.selectOption('#t-responsavel', 'Pároco');
+    await p.click('#t-guardar');
+    assert.match(await texto(p, '#linha-PED-2026-006'), /Concluído/);
+  });
+
+  cartorio('uma escolha por guardar não reaparece, como se estivesse guardada, ao voltar ao pedido', async (p) => {
+    await p.click('#linha-PED-2026-006');
+    await p.selectOption('#t-estado', 'confirmado');
+    await p.click('#linha-PED-2026-004');
+    await p.click('#linha-PED-2026-006');
+    assert.equal(await p.inputValue('#t-estado'), 'novo');
+  });
+
+  for (const escolher of [true, false]) {
+    cartorio(`ao remarcar, se a Missa ${escolher ? 'escolhida' : 'proposta'} deixar de existir, pede outra em vez de a trocar`, async (p, ctx) => {
+      const outra = await ctx.newPage();
+      await outra.goto(p.url().split('#')[0]);
+      await outra.locator('.assento').first().waitFor();
+      await outra.click('#tab-conteudos');
+      const especial = async (data, missas) => {
+        await outra.fill('#e-data', data);
+        await outra.fill('#e-nome', 'Horário de teste (Exemplo)');
+        await outra.fill('#e-missas', missas);
+        await outra.locator('#e-data').evaluate((e) => e.form.requestSubmit());
+      };
+      await especial('2026-12-27', '07h15');
+      await p.locator('#linha-PED-2026-006', { hasText: 'A Missa mudou' }).waitFor();
+      await p.click('#linha-PED-2026-006');
+      await p.fill('#x-data', '2027-01-10');
+      if (escolher) await p.selectOption('#x-hora', '19h00|Igreja Paroquial');
+      const hora = (await p.inputValue('#x-hora')).split('|')[0];
+      await especial('2027-01-10', '09h15, 12h15');
+      await p.locator('#x-hora', { hasText: '09h15' }).or(p.locator('#x-hora', { hasText: '9h15' })).first().waitFor();
+      assert.equal(await p.inputValue('#x-data'), '2027-01-10');
+      assert.equal(await p.inputValue('#x-hora'), '');
+      const aviso = new RegExp(`A Missa das ${hora} já não está disponível neste dia`);
+      assert.match(await texto(p, '#x-aviso'), aviso);
+      assert.match(await texto(p, '#anuncio'), aviso);
+      await p.click('#x-guardar');
+      assert.match(await texto(p, '#form-remarcar [role=alert]'), /Escolha/);
+      await verificarVista(p, 'remarcar com a Missa perdida');
+      await p.selectOption('#x-hora', { index: 2 });
+      assert.equal(await p.locator('#x-aviso').isVisible(), false);
+      await p.click('#x-guardar');
+      await p.locator('#form-remarcar').waitFor({ state: 'detached' });
+      assert.match(await texto(p, '.historico'), /Missa remarcada para 10\/01\/2027, 12h15/);
+    });
+  }
+
   cartorio('os separadores usam-se só com o teclado', async (p) => {
     await p.focus('#tab-pedidos');
     for (const [tecla, separador] of [['ArrowRight', 'tab-intencoes'], ['End', 'tab-conteudos'], ['ArrowRight', 'tab-pedidos'], ['ArrowLeft', 'tab-conteudos'], ['Home', 'tab-pedidos']]) {

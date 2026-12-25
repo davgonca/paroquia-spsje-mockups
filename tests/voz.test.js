@@ -66,8 +66,13 @@ describe('texto pronto a ouvir', () => {
       ['«Se quiseres, podes curar-me.» ', 'Jesus estende a mão. ', 'Quem falta?']);
     assert.deepEqual(emFrases('Festa de S. Pedro e S. João na 2.ª feira. A N.ª Sr.ª do Livramento.'),
       ['Festa de S. Pedro e S. João na 2.ª feira. ', 'A N.ª Sr.ª do Livramento.']);
+    /* Uma palavra que acaba como uma abreviatura («nós.», «Emaús.») fecha a frase na mesma */
+    for (const fim of ['nós', 'Emaús', 'atrás', 'mês', 'avós', 'Jesus', 'pão', 'fé', 'pé']) {
+      assert.deepEqual(emFrases(`Voltam ${fim}. Depois seguem.`), [`Voltam ${fim}. `, 'Depois seguem.'], fim);
+    }
     for (const l of Object.values(LEITURAS)) {
       const frases = emFrases(l.resumo);
+      for (const f of frases) assert.doesNotMatch(f, /\p{Ll}{2}[.!?] +\p{Lu}/u, 'duas frases numa só');
       assert.equal(frases.join(''), l.resumo);
       assert.ok(frases.every((f) => f.length < 260 && /\p{L}/u.test(f)), l.resumo);
     }

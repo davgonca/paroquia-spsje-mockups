@@ -11,7 +11,8 @@ export const ordinaisPorExtenso = (texto) => texto.replace(/\b([1-3]?\d)\.([ºª
   return [DEZENAS[Math.floor(n / 10)], UNIDADES[n % 10]].filter(Boolean).map((p) => p + fim).join(' ') || tudo;
 });
 
-const ABREVIATURA = /\b(?:S|D|N|Sr|Sra|St|Sto|Sta|Dr|Dra|Pe|Ex|cf|p|v)\.$/i;
+/* O \b não conhece letras com acento: sem isto, o fim de «nós.» passava pela abreviatura «S.» */
+const ABREVIATURA = /(?<![\p{L}\p{N}])(?:S|D|N|Sra?|St[oa]?|Dra?|Pe|[Ee]x|[Cc]f|p|v)\.$/u;
 
 export function emFrases(texto) {
   if (!texto) return [];
