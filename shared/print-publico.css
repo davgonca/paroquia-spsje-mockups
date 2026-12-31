@@ -72,6 +72,16 @@ img[data-ilustrativa],
   display: none !important;
 }
 
+/* No papel branco, o logótipo branco passa a preto */
+.logo-paroquia[src*="branco"] {
+  filter: invert(1);
+}
+
+/* O do cabeçalho já identifica a folha */
+.logo-paroquia--rodape {
+  display: none;
+}
+
 section,
 article,
 header,

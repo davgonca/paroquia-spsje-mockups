@@ -220,6 +220,7 @@ export const CATEGORIAS_MOVIMENTOS = [
   'Formação e Comunidade'
 ];
 
+/* Os 17 movimentos são reais. As descrições com «(Exemplo)» esperam pelas palavras de cada responsável. */
 export const MOVIMENTOS = [
   {
     id: 'agrupamento-1246',
@@ -255,8 +256,8 @@ export const MOVIMENTOS = [
   },
   {
     id: 'ministros-da-palavra',
-    nome: 'Ministros da Palavra',
-    resumo: 'Proclamação da Palavra nas celebrações litúrgicas.',
+    nome: 'Ministros da Palavra e Extraordinários da Comunhão',
+    resumo: 'Proclamação da Palavra e distribuição da Comunhão nas celebrações litúrgicas.',
     categoria: 'Liturgia',
     exemplo: false,
     email: ''
@@ -286,38 +287,97 @@ export const MOVIMENTOS = [
     email: ''
   },
   {
-    id: 'coro-paroquial',
-    nome: 'Coro Paroquial',
-    resumo: 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).',
-    categoria: 'Liturgia',
-    exemplo: true,
-    email: ''
-  },
-  {
-    id: 'grupo-de-jovens',
-    nome: 'Grupo de Jovens',
-    resumo: 'Encontros de partilha, oração e serviço para jovens da paróquia (exemplo a confirmar).',
-    categoria: 'Juventude e Escutismo',
-    exemplo: true,
-    email: ''
-  },
-  {
-    id: 'ministros-comunhao',
-    nome: 'Ministros Extraordinários da Comunhão',
-    resumo: 'Apoio na distribuição da Comunhão na igreja e visita a doentes (exemplo a confirmar).',
-    categoria: 'Liturgia',
-    exemplo: true,
-    email: ''
-  },
-  {
-    id: 'pastoral-familiar',
-    nome: 'Pastoral Familiar',
-    resumo: 'Acompanhamento de casais, preparação para o Matrimónio e vida em família (exemplo a confirmar).',
+    id: 'renovamento-carismatico',
+    nome: 'Renovamento Carismático',
+    resumo: 'Grupo de oração, com louvor e escuta da Palavra (Exemplo).',
     categoria: 'Formação e Comunidade',
-    exemplo: true,
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'liam',
+    nome: 'LIAM — Liga Intensificadora da Ação Missionária',
+    resumo: 'Oração pelas missões e apoio aos missionários (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'geracoes-grupo-coral',
+    nome: 'Gerações — Grupo Coral',
+    resumo: 'Canto nas celebrações, com vozes de várias idades (Exemplo).',
+    categoria: 'Liturgia',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'fe-e-luz',
+    nome: 'Comunidade Fé e Luz',
+    resumo: 'Encontro, amizade e oração com pessoas com deficiência intelectual, famílias e amigos (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'familias-com-vida',
+    nome: 'Famílias com Vida',
+    resumo: 'Encontros de famílias para rezar, conversar e crescer em conjunto (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'apoio-a-doentes',
+    nome: 'Movimento de Apoio a Doentes',
+    resumo: 'Visita e companhia a quem está doente (Exemplo).',
+    categoria: 'Caridade e Ação Social',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'grupos-biblicos',
+    nome: 'Grupos Bíblicos',
+    resumo: 'Leitura e partilha da Bíblia em pequenos grupos (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'legiao-de-maria',
+    nome: 'Legião de Maria',
+    resumo: 'Oração do Terço e visita a quem precisa (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'grupos-de-vida',
+    nome: 'Grupos de Vida',
+    resumo: 'Pequenos grupos que se encontram para rezar e partilhar a vida (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
     email: ''
   }
 ];
+
+/* Símbolos dos movimentos, a partir dos logótipos entregues pelo David a 30 de dezembro de 2026: só limpos e recortados.
+   O caminho conta da raiz do projeto. Faltam os do Agrupamento 1246, das Areias e da Catequese. */
+export const LOGOTIPOS_MOVIMENTOS = {
+  'acolitos': { ficheiro: 'img/movimentos/acolitos.webp', largura: 344, altura: 320 },
+  'apoio-a-doentes': { ficheiro: 'img/movimentos/apoio-a-doentes.webp', largura: 320, altura: 320 },
+  'conferencia-vicentina': { ficheiro: 'img/movimentos/conferencia-vicentina.webp', largura: 320, altura: 320 },
+  'familias-com-vida': { ficheiro: 'img/movimentos/familias-com-vida.webp', largura: 400, altura: 224 },
+  'fe-e-luz': { ficheiro: 'img/movimentos/fe-e-luz.webp', largura: 316, altura: 320 },
+  'fna': { ficheiro: 'img/movimentos/fna.webp', largura: 249, altura: 320 },
+  'geracoes-grupo-coral': { ficheiro: 'img/movimentos/geracoes-grupo-coral.webp', largura: 237, altura: 320 },
+  'grupos-biblicos': { ficheiro: 'img/movimentos/grupos-biblicos.webp', largura: 320, altura: 320 },
+  'grupos-de-vida': { ficheiro: 'img/movimentos/grupos-de-vida.webp', largura: 191, altura: 320 },
+  'legiao-de-maria': { ficheiro: 'img/movimentos/legiao-de-maria.webp', largura: 164, altura: 320 },
+  'liam': { ficheiro: 'img/movimentos/liam.webp', largura: 319, altura: 320 },
+  'mar-solidario': { ficheiro: 'img/movimentos/mar-solidario.webp', largura: 400, altura: 185 },
+  'ministros-da-palavra': { ficheiro: 'img/movimentos/ministros-da-palavra.webp', largura: 251, altura: 320 },
+  'renovamento-carismatico': { ficheiro: 'img/movimentos/renovamento-carismatico.webp', largura: 225, altura: 320 }
+};
 
 export const AREAS_PASTORAIS = [
   {

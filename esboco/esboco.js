@@ -21,6 +21,7 @@ import {
   listar,
   textoPorConfirmar
 } from '../shared/horarios-texto.js';
+import { CATEGORIAS_MOVIMENTOS, LOGOTIPOS_MOVIMENTOS } from '../shared/paroquia-data.js';
 
 const root = document.documentElement;
 const announcer = document.getElementById('live-announcer');
@@ -31,7 +32,6 @@ const vpButtons = Array.from(document.querySelectorAll('[data-set-vp]'));
 const ctaOpiniao = document.getElementById('cta-opiniao');
 const frames = Array.from(document.querySelectorAll('.viewport-frame'));
 const filterBtns = Array.from(document.querySelectorAll('[data-mov-filter]'));
-const movCards = Array.from(document.querySelectorAll('[data-mov-cat]'));
 const avisoEl = document.getElementById('aviso-paroquial');
 const avisoTextoEl = document.getElementById('aviso-paroquial-texto');
 const especiaisEl = document.getElementById('especiais-destaque');
@@ -43,6 +43,32 @@ const armazem = criarArmazem({
   getItem: (chave) => window.localStorage.getItem(chave),
   setItem: (chave, valor) => window.localStorage.setItem(chave, valor)
 }, agora);
+
+/* Movimentos da pré-visualização da proposta 3: a mesma lista das propostas, com o que o Cartório tiver mudado.
+   Os filtros seguem a ordem de CATEGORIAS_MOVIMENTOS. */
+const FILTROS = ['liturgia', 'caridade', 'escutismo', 'comunidade'];
+const movCards = armazem.ler().movimentos.map((mov) => {
+  const cartao = document.createElement('article');
+  cartao.className = 'mov-item';
+  cartao.dataset.movCat = FILTROS[CATEGORIAS_MOVIMENTOS.indexOf(mov.categoria)] ?? '';
+  const logo = LOGOTIPOS_MOVIMENTOS[mov.id];
+  if (logo) {
+    const img = document.createElement('img');
+    Object.assign(img, { src: logo.ficheiro, alt: '', width: logo.largura, height: logo.altura, loading: 'lazy' });
+    cartao.append(img);
+  }
+  const partes = [['span', mov.categoria], ['strong', mov.nome], ['p', mov.resumo]].map(([tag, texto]) => {
+    const el = document.createElement(tag);
+    el.textContent = texto;
+    return el;
+  });
+  partes[0].className = 'kicker-ouro';
+  const corpo = document.createElement('div');
+  corpo.append(...partes);
+  cartao.append(corpo);
+  return cartao;
+});
+document.querySelector('[data-movimentos]')?.replaceChildren(...movCards);
 
 function announce(message) {
   if (!announcer) return;

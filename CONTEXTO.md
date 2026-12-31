@@ -39,13 +39,14 @@ Extraídos do cartaz oficial da paróquia, do Patriarcado/Anuário Católico e d
   - 3.ª, 4.ª e 5.ª feira: `10h40–18h45`
   - 6.ª feira, Sábado e Domingo: `17h00–18h45`
 - **Cartório Paroquial:** 2.ª a 6.ª feira, `10h00–12h00` e `16h00–18h00`.
-- **Movimentos reais confirmados (8):** Agrupamento 1246 (Escuteiros CNE), FNA (Fraternidade de Nuno Álvares), Catequese Paroquial, Mar Solidário, Conferência Vicentina, Ministros da Palavra, Acólitos e Areias *(descrição a completar pelo núcleo)*. Mais 4 exemplos típicos marcados *«Exemplo a confirmar»* (Coro Paroquial, Grupo de Jovens, Ministros Extraordinários da Comunhão, Pastoral Familiar).
+- **Movimentos reais confirmados (17, pelo David a 2026-12-30):** Agrupamento 1246, FNA, Mar Solidário, Conferência Vicentina, Ministros da Palavra e Extraordinários da Comunhão, Acólitos, Areias, Catequese, Renovamento Carismático, LIAM, Gerações (Grupo Coral), Fé e Luz, Famílias com Vida, Movimento de Apoio a Doentes, Grupos Bíblicos, Legião de Maria e Grupos de Vida (GV). As descrições dos 9 novos levam `(Exemplo)` e a das Areias está por completar, até cada responsável as escrever. Os 4 exemplos antigos (coro, jovens, ministros da comunhão e pastoral familiar) saíram.
 
 ---
 
 ## 3. Identidade Visual e Regras de Privacidade (RGPD)
 
-- **Logótipo oficial:** vetorizado a partir do cartaz (`img/logo-paroquia.svg` sobre `#1D4362` e `img/logo-paroquia-traco.svg` monocromático).
+- **Logótipo oficial:** redesenhado em vetor a partir da imagem enviada pelo David a 2026-12-30, sem mudar o desenho: `img/logo-paroquia-completo.svg` (roxo `#5C345D`, fundos claros) e `img/logo-paroquia-completo-branco.svg` (fundos escuros). A versão azul simplificada (`img/logo-paroquia.svg`) fica só para ícones pequenos.
+- **Logótipos dos movimentos:** 14, em `img/movimentos/`, limpos sem mudar o desenho e registados em `LOGOTIPOS_MOVIMENTOS`. Faltam os do Agrupamento 1246, das Areias e da Catequese. O da SSVP (Sociedade de São Vicente de Paulo) está na Conferência Vicentina.
 - **ADN visual (azulejos interiores reais):** a igreja é revestida interiormente por murais contemporâneos de azulejos em azul-cobalto, ouro/mel e esmalte branco, com madeira escura de nogueira no altar.
   - Paleta oficial em `shared/tokens.css`: `--azul-paroquial: #1D4362`, `--azul-liturgico: #262E5E`, `--ouro-vidrado: #B88735` (tinta acessível `--ouro-tinta: #6B490E`), `--esmalte: #FAF8F4`, `--madeira-altar: #4B2E1E`.
 - **Regras RGPD inegociáveis (repositório público):**
@@ -74,12 +75,12 @@ Resumo da opinião do Cartório depois de ver a primeira versão: gostou do resu
 |---|---|---|---|
 | **Especificação** | `docs/superpowers/specs/2026-12-22-paroquia-spsje-mockups-design.md` | **Atualizada e alinhada (PRs #8–#9)** | Guia dos 6 Sacramentos (+ Ordem), Unção só por telefone no site, movimentos encaminhados via Cartório e modos RGPD |
 | **Plano + Blueprint** | `docs/superpowers/plans/2026-12-23-piloto-end-to-end-reencaminhamento.md`, `docs/arquitetura-producao-reencaminhamento.md` | **Concluídos (8/8 tarefas)** | Inclui contrato `POST /api/pedidos`, 3 opções de alojamento sem código e checklist RGPD Art. 9.º |
-| **Motor Puro + Transporte** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `shared/horarios-texto.js`, `shared/transporte.js`, `tests/motor-paroquia.test.js` | **Testes unitários a passar** | `lerHora` flexível, `proximaMissa`, `estadoCartorio`, `reencaminharPedido`, migração `v1 → v2`, honeypot e contrato HTTP |
+| **Motor Puro + Transporte** | `shared/paroquia-data.js`, `shared/motor-paroquia.js`, `shared/horarios-texto.js`, `shared/transporte.js`, `tests/motor-paroquia.test.js` | **Testes unitários a passar** | `lerHora` flexível, `proximaMissa`, `estadoCartorio`, `reencaminharPedido`, migração `v1 → v2`, honeypot e contrato HTTP. Quem tinha a lista antiga de movimentos guardada recebe a nova sem perder o que o Cartório escreveu (`movimentosEdicao`) |
 | **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Completo (demo end-to-end)** | Deep-link `#pedido=ID`, `?de=<slug>`, novos tipos (incl. Unção registada por telefone/balcão), Folha de Intenções e Reencaminhamento de emails (`resumo_estruturado` vs. `aviso_minimo`) |
 | **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Unificado com `shared/`** | Horários ao vivo do motor, `shared/conforto.js`, ligações diretas às 5 propostas, separador **Alojamento e Email** e **Dar opinião** |
 | **4 Maquetes Completas** | `propostas/{luz-e-presenca,casa-comum,caminho-e-comunidade,traco-paroquial}/`, `propostas/arranque.js`, `shared/site-publico.js`, `shared/site-base.css`, `shared/print-publico.css` | **Completas e verificadas** | 4 arquiteturas visuais distintas ligadas ao motor ao vivo, Sacramentos, pedidos com pré-visualização de email e impressão limpa |
 | **5. Painel de Azulejos** | `propostas/painel-de-azulejos/`, `shared/{calendario-liturgico,santos,leituras,voz,vida-paroquial}.js`, `img/painel/`, `ferramentas/` | **Completa e verificada** | Parede de azulejos que muda com o ano litúrgico, com pintura própria nas grandes festas; virar → mergulhar; leituras com botão «Ouvir» e Passo a Rezar, santos, calendário, vela, notícias e ajuda. Resumos, frases dos santos, encontros e notícias são de exemplo, a rever com o pároco |
-| **Qualidade & CI** | `.htmlvalidate.json`, `tests/{motor-paroquia,calendario-liturgico,vida-paroquial,voz,regras-paginas}.test.js`, `tests/ui/{apoio,cartorio,indice,ouvir,paginas,painel,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 7 páginas HTML válidas, 162 testes unitários/regras + bateria completa Playwright & `axe-core` (320px/390px/1440px, letra normal e maior, voz e 4 percursos E2E) |
+| **Qualidade & CI** | `.htmlvalidate.json`, `tests/{motor-paroquia,movimentos,calendario-liturgico,vida-paroquial,voz,regras-paginas}.test.js`, `tests/ui/{apoio,cartorio,indice,logotipos,ouvir,paginas,painel,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 7 páginas HTML válidas, 170 testes unitários/regras + bateria completa Playwright & `axe-core` (320px/390px/1440px, letra normal e maior, voz e 4 percursos E2E) |
 
 ---
 
@@ -107,7 +108,7 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 
 - **Protocolo de trabalho:**
   1. **Plano primeiro, sempre:** não alterar arquitetura nem iniciar uma grande tarefa sem OK do David.
-  2. **Branches e PRs pequenos por tarefa:** uma tarefa do plano = 1 PR pequeno e verificável, facilitando revisão cruzada pelo outro agente.
+  2. **Branches e PRs pequenos por tarefa:** uma tarefa do plano = 1 PR pequeno e verificável, facilitando revisão cruzada pelo outro agente. Todos os PRs abertos para review levam na descrição imagens do que mudou.
   3. **Regra de entrada de novos requisitos:** atualizar primeiro `docs/superpowers/specs/...` + `shared/` + `tests/`, e só depois atualizar a interface.
 - **Divisão natural de pontos fortes:**
   - **Claude Code (local no PC do David):** iteração rápida lado a lado, refinamento de regras puras/copy pastoral e cruzamento privado com notas do `david-workspace` (que nunca entram neste repo público).
@@ -119,6 +120,8 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 
 > **Em pausa desde 2026-12-25, por decisão do David:** não construir nada novo até haver opiniões das pessoas que vão usar o site. A análise feita antes da pausa e o que propomos a seguir (ainda por aprovar) estão em [`docs/analise-antes-das-opinioes.md`](docs/analise-antes-das-opinioes.md).
 
+> **Exceção, com o OK do David a 2026-12-30:** entraram os movimentos e os logótipos que ele enviou.
+
 *(O piloto avança com textos de exemplo assinalados; o site final de produção depende destas confirmações — detalhe na secção 10 da spec.)*
 - [ ] Contacto para urgências pastorais fora do horário do Cartório e quem atende.
 - [ ] Horário das Confissões (não consta do cartaz).
@@ -129,6 +132,8 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 - [ ] Quem pode publicar o Boletim na ausência do pároco e política de conservação/acesso de dados (RGPD Art. 9.º).
 - [ ] Proposta 5: rever os resumos das leituras, as frases dos santos, os textos das pinturas e as perguntas, e confirmar os salmos (só alguns foram conferidos com o Lecionário português); confirmar o calendário próprio do Patriarcado e quem escreve as notícias e a agenda.
 - [ ] **Pedido ao Secretariado Nacional de Liturgia** para mostrar as leituras completas no site e as poder ler em voz alta: o texto está pronto em [`docs/pedido-autorizacao-leituras.md`](docs/pedido-autorizacao-leituras.md); falta o pároco enviá-lo.
+- [ ] Descrição de cada movimento, escrita pelo seu responsável, e os logótipos do Agrupamento 1246, das Areias e da Catequese.
+- [ ] Ficheiro original do logótipo da paróquia, se o designer o tiver.
 - [ ] Validação do modo de email preferido (*Resumo estruturado* vs. *Aviso mínimo*), prazos de resposta e dados da Folha de Intenções.
 
 ---
@@ -158,3 +163,4 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 | 2026-12-24 | **Antigravity** | ramo `fix/robustez-motor-voz-leituras-painel` | **Revisão geral e correções de robustez pós-PR #24** (com o OK do David): datas impossíveis (`2027-02-31`) recusadas em `eData`, validação completa de `semanal` em `eEstruturaBaseValida` e proteção contra `NaN` em `proximoCodigo`; correções em `shared/voz.js` (vozes assíncronas sem português, sem `cancel()` a frio em `tocar()`, frases vazias e `emFrases` com abreviaturas/ordinais); tabela completa dos 73 livros bíblicos e salmos com versículos em `shared/leituras.js`; sincronização à meia-noite de todas as salas na Proposta 5 e no Painel do Cartório; preservação de seleções por guardar e sincronização do hash `#pedido=` no Cartório; texto do Cartório na véspera de dia por confirmar, `WeakMap` no MB WAY do rodapé e `listar()` no índice. | **David / Claude Code:** rever e integrar o PR; após a escolha do Conselho Pastoral, avançar para a refatoração estrutural (`site-publico.js` e `shared/dom.js`) já focada na proposta vencedora. |
 | 2026-12-25 | **Claude Code** | ramo `fix/robustez-motor-voz-leituras-painel` | **Revisão do PR #25 e quatro correções**, a pedido do David: no Painel do Cartório, a caixa «Reservada ao pároco» acompanha o texto por guardar (desmarcava-se quando a ficha se redesenhava, também por mudanças noutro separador); «Guardar» já não desfaz o estado ou o responsável que outra pessoa mudou entretanto; ao remarcar, se a Missa que estava à vista sair do horário, a página avisa e pede outra em vez de a trocar sozinha. Em `shared/voz.js`, «nós.» e «Emaús.» voltam a fechar a frase. | **David:** decidir o merge do PR #25. |
 | 2026-12-25 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Trabalho em pausa e análise guardada**, a pedido do David, em `docs/analise-antes-das-opinioes.md`: destacar a proposta 5 mantendo as outras quatro, perguntas novas, ordem para mostrar o site, o que falta e custos estimados. Só documentação; nada disto está aprovado nem construído. | **David:** recolher opiniões de quem vai usar o site, começando pelo pároco. **Todos:** não construir nada novo até lá. |
+| 2026-12-31 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Os 17 movimentos e os logótipos verdadeiros**, com o OK do David: 9 movimentos novos no lugar dos 4 exemplos, símbolo em cada cartão, logótipo da paróquia no cabeçalho e no rodapé das 5 propostas (um só na impressão) e a página das propostas a ler a mesma lista de `shared/`. Regra nova: todos os PRs abertos para review levam imagens. | **Cada responsável:** confirmar a descrição do seu movimento. **David:** logótipos do Agrupamento 1246, das Areias e da Catequese. O resto continua em pausa à espera de opiniões. |

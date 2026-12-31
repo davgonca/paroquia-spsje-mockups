@@ -151,21 +151,13 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
      - Aparecem em destaque no topo do site desde 15 dias antes *(proposta a confirmar)* e saem sozinhos depois da data.
      - Na maquete usam-se datas de exemplo, marcadas `(Exemplo)`, até a paróquia indicar as reais.
 
-3. **Diretório de Movimentos e Pastorais (12 entradas + cartão CSPSPSJE):**
-   - **Confirmados (8):**
-     1. **Agrupamento 1246 — Escuteiros (CNE)** *(Juventude e Escutismo)*
-     2. **FNA — Fraternidade de Nuno Álvares** *(Juventude e Escutismo / Adultos)*
-     3. **Catequese Paroquial** *(Formação e Comunidade)*
-     4. **Mar Solidário** *(Caridade e Ação Social)*
-     5. **Conferência Vicentina** *(Caridade e Ação Social)*
-     6. **Ministros da Palavra** *(Liturgia)*
-     7. **Acólitos** *(Liturgia)*
-     8. **Areias** *(Formação e Comunidade — nota «descrição a completar pelo núcleo»)*
-   - **Exemplos típicos claramente marcados com etiqueta «Exemplo a confirmar» (4):**
-     9. **Coro Paroquial** *(Liturgia)*
-     10. **Grupo de Jovens** *(Juventude e Escutismo)*
-     11. **Ministros Extraordinários da Comunhão** *(Liturgia)*
-     12. **Pastoral Familiar** *(Formação e Comunidade)*
+3. **Diretório de Movimentos e Pastorais (17 entradas + cartão CSPSPSJE):**
+   - **Confirmados pelo David a 2026-12-30.** Cada cartão mostra o símbolo do movimento; as descrições por confirmar levam «(Exemplo)».
+     - *Liturgia:* Ministros da Palavra e Extraordinários da Comunhão, Acólitos, Gerações — Grupo Coral.
+     - *Caridade e Ação Social:* Mar Solidário, Conferência Vicentina, Movimento de Apoio a Doentes.
+     - *Juventude e Escutismo:* Agrupamento 1246 — Escuteiros (CNE), FNA — Fraternidade de Nuno Álvares.
+     - *Formação e Comunidade:* Areias (descrição a completar pelo núcleo), Catequese Paroquial, Renovamento Carismático, LIAM — Liga Intensificadora da Ação Missionária, Comunidade Fé e Luz, Famílias com Vida, Grupos Bíblicos, Legião de Maria, Grupos de Vida.
+   - Um movimento criado no Painel do Cartório pode levar a etiqueta «Exemplo a confirmar».
    - **Filtro por categoria** (*Todos*, *Liturgia*, *Caridade e Ação Social*, *Juventude e Escutismo*, *Formação e Comunidade*) + **pesquisa de texto livre**.
 
 4. **Boletim Pastoral e Áreas Pastorais:**

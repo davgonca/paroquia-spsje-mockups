@@ -103,12 +103,6 @@
   color: var(--azul-liturgico);
 }
 
-.friso-casa img {
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
 .friso-dia h1 {
   font-size: clamp(2.1rem, 9.5vw, 3.2rem);
   line-height: 1.05;
@@ -1292,13 +1286,8 @@ html[data-sem-movimento] .verso::backdrop {
   }
 
   .friso-casa {
-    max-width: 15rem;
+    max-width: 19rem;
     font-size: 1.0625rem;
-  }
-
-  .friso-casa img {
-    width: 48px;
-    height: 48px;
   }
 
   .friso-dia {
@@ -1418,5 +1407,11 @@ html[data-sem-movimento] .verso::backdrop {
 
   .sala-topo {
     border: 0;
+  }
+
+  /* O friso com o logótipo não se imprime: fica o do rodapé, mais pequeno */
+  .rodape-painel .logo-paroquia--rodape {
+    display: block;
+    height: 4.5rem;
   }
 }
