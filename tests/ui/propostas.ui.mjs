@@ -1,6 +1,7 @@
 /* Comportamento comum às 5 propostas e ao índice: horários vivos, formulário, Boletim, impressão e telemóvel */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { CONTACTOS, LIGACOES_MAPA } from '../../shared/paroquia-data.js';
 import { PAGINAS } from '../apoio-paginas.js';
 import { abrirSalaDe, BASE, comPagina, verificarVista } from './apoio.mjs';
 
@@ -322,6 +323,21 @@ describe('propostas', { concurrency: 4 }, () => {
       await p.locator('[data-boletim-id="publicado"]').waitFor();
       await p.locator('[data-boletim-id]').nth(1).click();
       await verificarVista(p, 'edição antiga do Boletim');
+    }));
+
+    test(`${caminho}: os horários dizem onde ficam a igreja e a Capela, com o caminho no Google Maps`, () => comPagina({ caminho, reducedMotion: 'reduce' }, async (p) => {
+      await abrirSalaDe(p, '[data-bloco="horarios"]');
+      const bloco = p.locator('[data-bloco="horarios"]');
+      for (const [local, morada, nome] of [['igreja', CONTACTOS.moradaIgreja, 'da igreja'], ['capela', CONTACTOS.moradaCapela, 'da Capela']]) {
+        const linhas = await bloco.getByText(morada, { exact: true }).locator('.codigo-postal').evaluate((e) => e.getClientRects().length);
+        assert.equal(linhas, 1, `o código postal de «${morada}» fica numa só linha`);
+        const mapa = bloco.getByRole('link', { name: `Abrir no Google Maps o caminho ${nome} (nova janela)` });
+        assert.deepEqual(await mapa.evaluate((a) => [a.getAttribute('href'), a.target, a.rel]), [LIGACOES_MAPA[local], '_blank', 'noopener noreferrer']);
+      }
+      /* No papel fica a morada: nem o botão, nem um endereço de internet com duas linhas */
+      await p.emulateMedia({ media: 'print' });
+      assert.equal(await bloco.locator('.morada a').first().isVisible(), false);
+      assert.deepEqual(await p.locator('a[href*="google.com/maps"]').evaluateAll((as) => as.filter((a) => a.checkVisibility()).map((a) => getComputedStyle(a, '::after').content).filter((c) => c !== 'none')), []);
     }));
 
     for (const [botao, bloco, paginas] of [['Imprimir horários', 'horarios', 2], ['Imprimir / Guardar PDF', 'boletim', 2]]) {

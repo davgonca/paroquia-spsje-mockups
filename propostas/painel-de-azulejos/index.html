@@ -131,6 +131,7 @@
           </button>
         </li>
       </ul>
+      <a class="friso-perguntas" href="#sala-perguntas"><strong>Perguntas frequentes</strong> <span>Missas, caminho até à igreja, Batismo, casamento e mais</span></a>
     </div>
 
     <section id="sala-ano" class="sala" aria-labelledby="titulo-ano">
@@ -315,11 +316,31 @@
       </div>
     </section>
 
+    <section id="sala-perguntas" class="sala" aria-labelledby="titulo-perguntas">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-perguntas" tabindex="-1">Perguntas frequentes</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <p class="sala-intro">Toque numa pergunta para ver a resposta. Se não encontrar a sua, ligue para o Cartório.</p>
+        <div id="perguntas" class="perguntas"></div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="rodape-painel">
     <div class="largura">
       <div data-bloco="rodape" data-fundo="escuro"></div>
+      <details class="sacramento-detalhes por-fazer">
+        <summary>Por fazer: o que falta confirmar com a paróquia</summary>
+        <div class="sacramento-detalhes-corpo">
+          <p>Lista de trabalho desta maquete. Sai daqui quando o site for oficial.</p>
+          <ul id="por-fazer" class="por-fazer-lista"></ul>
+        </div>
+      </details>
       <p class="rodape-painel-nota">Pinturas digitais originais, inspiradas no gesto do painel de azulejos da nossa igreja. Calendário, resumos, notícias e encontros são de exemplo, a rever com o pároco.</p>
     </div>
   </footer>

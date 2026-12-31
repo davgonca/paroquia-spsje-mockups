@@ -311,6 +311,42 @@
     linear-gradient(128deg, rgba(255, 255, 255, 0.45) 0 10%, rgba(255, 255, 255, 0) 30% 76%, rgba(29, 67, 98, 0.07));
 }
 
+/* O friso do fundo fecha a parede de lado a lado e abre as perguntas frequentes */
+.friso-perguntas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.1rem 1rem;
+  min-height: 44px;
+  margin-top: var(--junta);
+  padding: 0.7rem 1rem 0.75rem;
+  border-radius: 2px;
+  background: var(--azul-liturgico);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  color: var(--superficie);
+  text-align: center;
+  text-decoration: none;
+}
+
+.friso-perguntas strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.friso-perguntas:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.friso-perguntas:focus-visible {
+  outline: 4px solid var(--azul-noite);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 7px var(--superficie);
+}
+
 /* Num ecrã estreito, «Texto maior» pede peças maiores: duas por fila, e a figura passa a quatro */
 @media (max-width: 47.49rem) {
   html[data-texto-maior] .parede {
@@ -1237,6 +1273,20 @@ html[data-sem-movimento] .verso::backdrop {
   gap: 0.5rem;
 }
 
+.perguntas {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+.perguntas summary {
+  font-size: 1.125rem;
+}
+
+.perguntas .sacramento-detalhes-corpo {
+  font-size: 1.0625rem;
+}
+
 #encontros {
   display: grid;
   gap: 1rem;
@@ -1269,6 +1319,21 @@ html[data-sem-movimento] .verso::backdrop {
 
 .rodape-painel :where(h2, h3, h4) {
   color: var(--ouro-claro);
+}
+
+.por-fazer {
+  margin-top: 1.5rem;
+  --site-superficie-suave: rgba(255, 255, 255, 0.08);
+}
+
+.por-fazer-lista {
+  display: grid;
+  gap: 1rem 2rem;
+  list-style: none;
+}
+
+.por-fazer-quem {
+  color: var(--site-destaque);
 }
 
 .rodape-painel-nota {
@@ -1347,6 +1412,7 @@ html[data-sem-movimento] .verso::backdrop {
 
   .noticias,
   .ajudas,
+  .por-fazer-lista,
   .encontros--grelha {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1390,6 +1456,7 @@ html[data-sem-movimento] .verso::backdrop {
   .capela-vela > :not(.vela-oracao),
   .calendario-mes,
   .intencoes,
+  .por-fazer,
   #sala-ano,
   #sala-vela,
   #sala-ajudar button {
