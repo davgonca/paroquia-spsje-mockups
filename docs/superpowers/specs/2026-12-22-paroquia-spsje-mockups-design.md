@@ -120,7 +120,7 @@ Para conciliar o ritmo cinemático em scroll (Maquete 1) com máxima simplicidad
 1. **Identificação e Contactos:**
    - **Paróquia de São Pedro e São João do Estoril** · Patriarcado de Lisboa · Vigararia de Cascais
    - **Pároco:** Padre Paulo Jorge Ferregatão Neves Figueira
-   - **Igreja Paroquial:** Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril
+   - **Igreja Paroquial:** Praceta Padre João Cabeçadas, 60, 2765-486 Estoril
    - **Capela:** Capela de Nossa Senhora do Livramento, Largo do Livramento, 2765-382 Estoril
    - **Telefone:** `+351 21 466 1819`
    - **Emails:** `geral@paroquiaspedroesjoao.pt` · `cartorio@paroquiaspedroesjoao.pt`
@@ -306,6 +306,9 @@ Todas mostram também a mesma informação essencial e o mesmo motor interativo,
    - **Roda do ano:** 52 ou 53 semanas em anel, a girar com o dedo, com barra e botões equivalentes para teclado; «Ver o painel neste dia» mostra a parede noutra data.
    - **Vela:** fica acesa até à meia-noite só naquele telemóvel; nada é enviado e a intenção escolhida não é guardada.
    - **Leituras:** referências, resumo por palavras próprias e uma pergunta; os textos completos abrem na página oficial (direitos de autor). Estão carregados todos os dias até 30 de junho de 2027 e, daí até ao fim do ano litúrgico (27 de novembro), os domingos e grandes dias. Dias sem leituras carregadas dizem-no e dão a ligação. Para mostrar os textos completos é preciso autorização escrita do Secretariado Nacional de Liturgia (pedido em `docs/pedido-autorizacao-leituras.md`).
+   - **Perguntas frequentes** (pedidas pelo David a 2026-12-31): um friso azul fecha a parede de lado a lado e abre uma sala com dez perguntas; cada resposta abre ao toque e leva ao horário, ao pedido, ao telefone ou ao mapa. Só diz o que está confirmado; o resto fica «a confirmar com a paróquia». Um 11.º azulejo quadrado foi posto de lado, porque deixava um buraco no desenho da parede.
+   - **«Por fazer»** (pedido pelo David a 2026-12-31): no rodapé, uma lista fechada com o que falta confirmar e quem pode responder. É para a fase de maquete: não se imprime e sai quando o site for oficial.
+   - **Como chegar** (nas 5 propostas): a morada da igreja e a da Capela, nos horários, com um botão que abre o caminho no Google Maps. O mapa embutido foi posto de lado, porque enviava dados de quem visita para a Google e obrigava a pedir consentimento.
    - **Ouvir as leituras** (pedido pelo David a 2026-12-24): um botão lê em voz alta o dia, as leituras ditas por extenso («Evangelho segundo São Lucas, capítulo 1…»), o resumo e a pergunta. Tem pausa, parar e «Mais devagar», realça a frase que está a ser lida e os botões acompanham a página. A voz é a do aparelho, de preferência em português de Portugal; sem voz portuguesa, a página avisa em vez de ler com sotaque estrangeiro. Nada começa sozinho, e cala-se ao mudar de dia ou sair da sala. Para quem prefere uma voz humana, há uma ligação à oração em áudio desse dia no Passo a Rezar, até uma semana à frente. Alternativas postas de lado: gravar áudio (alguém teria de o fazer todos os dias) e um serviço de voz na Internet (pago, e o texto sairia do aparelho).
    - **Sem promessas falsas:** no Tríduo Pascal não se mostra o horário da semana; notícias, encontros e formas de ajudar levam `(Exemplo)` ou nota equivalente.
 

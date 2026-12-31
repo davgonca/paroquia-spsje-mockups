@@ -58,7 +58,7 @@ export const CONTACTOS = {
   patriarcado: 'Patriarcado de Lisboa',
   vigararia: 'Vigararia de Cascais',
   paroco: 'Padre Paulo Jorge Ferregatão Neves Figueira',
-  moradaIgreja: 'Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril',
+  moradaIgreja: 'Praceta Padre João Cabeçadas, 60, 2765-486 Estoril',
   moradaCapela: 'Largo do Livramento, 2765-382 Estoril',
   telefone: '+351 21 466 1819',
   telefoneHref: 'tel:+351214661819',
@@ -82,6 +82,14 @@ export const CONTACTOS = {
     url: 'https://cspspsje.pt/inicio/',
     resumo: 'Creche, Pré-Escolar, Apoio Domiciliário, Centro de Dia e Espaço ConVida.'
   }
+};
+
+/* Abrem o Google Maps já com o caminho até lá. São ligações e não um mapa dentro da página,
+   que enviava dados de quem visita para a Google e obrigava a pedir consentimento */
+const caminhoAte = (morada) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(morada)}`;
+export const LIGACOES_MAPA = {
+  igreja: caminhoAte(CONTACTOS.moradaIgreja),
+  capela: caminhoAte(CONTACTOS.moradaCapela)
 };
 
 export const SACRAMENTOS = [

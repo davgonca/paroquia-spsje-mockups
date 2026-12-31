@@ -6,7 +6,7 @@ import { comPagina, verificarVista } from './apoio.mjs';
 const caminho = 'propostas/painel-de-azulejos/index.html';
 const TELEMOVEL = { caminho, largura: 390, altura: 664, reducedMotion: 'reduce' };
 const AZULEJOS = ['ano', 'missas', 'leituras', 'santo', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'movimentos', 'acolher'];
-const SALAS = ['ano', 'missas', 'leituras', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'sacramentos', 'movimentos', 'acolher'];
+const SALAS = ['ano', 'missas', 'leituras', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'sacramentos', 'movimentos', 'acolher', 'perguntas'];
 
 const azulejo = (p, id) => p.locator(`[data-azulejo="${id}"]`);
 const comFoco = (p) => p.evaluate(() => document.activeElement.dataset.azulejo ?? document.activeElement.id);
@@ -322,6 +322,57 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     await p.evaluate(() => { window.location.hash = 'sala-calendario'; });
     assert.match(await p.locator('#dia-detalhe h2').first().textContent(), /24 de dezembro/);
   }));
+
+  test('o friso do fundo abre as perguntas frequentes, e «Voltar ao painel» devolve o foco ao friso', () => comPagina(TELEMOVEL, async (p) => {
+    const friso = p.getByRole('link', { name: /^Perguntas frequentes/ });
+    await friso.click();
+    await p.getByRole('heading', { level: 1, name: 'Perguntas frequentes' }).waitFor();
+    const perguntas = p.locator('#sala-perguntas details');
+    assert.equal(await perguntas.count(), 10);
+    assert.equal(await p.locator('#sala-perguntas details[open]').count(), 0);
+    await p.getByText('Quando me posso confessar?').click();
+    assert.equal(await p.locator('#sala-perguntas details[open]').count(), 1);
+    assert.match(await p.locator('#sala-perguntas details[open]').innerText(), /a confirmar com a paróquia/);
+    await p.locator('#sala-perguntas [data-voltar]').click();
+    await friso.waitFor();
+    assert.equal(await friso.evaluate((e) => e === document.activeElement), true);
+  }));
+
+  test('da pergunta passa-se ao pedido já no tipo certo, e uma mudança de horário não fecha a pergunta aberta', () => comPagina({ ...TELEMOVEL, caminho: `${caminho}#sala-perguntas` }, async (p, ctx) => {
+    await p.getByText('A que horas há Missa?').click();
+    const outra = await ctx.newPage();
+    await outra.goto(p.url());
+    await outra.evaluate(async () => {
+      const { estadoInicial } = await import('../../shared/motor-paroquia.js');
+      const estado = estadoInicial(new Date('2026-12-22T15:00:00Z'));
+      estado.semanal.missas[0] = ['20h15'];
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(estado));
+    });
+    await p.locator('#sala-perguntas details[open]', { hasText: 'Domingo: 20h15' }).waitFor();
+    await outra.close();
+    await p.getByText('Como batizo o meu filho?').click();
+    await p.getByRole('button', { name: 'Pedir o Batismo' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Fazer um pedido' }).waitFor();
+    assert.equal(await p.locator('[data-tipo-pedido="batizado"]').getAttribute('aria-pressed'), 'true');
+  }));
+
+  test('o rodapé guarda a lista «Por fazer», fechada, e não a imprime', () => comPagina(TELEMOVEL, async (p) => {
+    const lista = p.locator('.por-fazer');
+    assert.equal(await lista.getAttribute('open'), null);
+    await lista.locator('summary').click();
+    assert.equal(await lista.locator('li').count(), 12);
+    assert.match(await lista.locator('li').first().innerText(), /Quem pode responder/);
+    await p.emulateMedia({ media: 'print' });
+    assert.equal(await lista.isVisible(), false);
+  }));
+
+  for (const [largura, maior] of [[320, false], [320, true], [390, false], [1280, false], [1280, true]]) {
+    test(`com todas as perguntas e a lista «Por fazer» abertas a ${largura}px, letra ${maior ? 'maior' : 'normal'}`, () => comPagina({ ...TELEMOVEL, largura, caminho: `${caminho}#sala-perguntas` }, async (p) => {
+      if (maior) await p.click('#btn-texto');
+      await p.locator('#sala-perguntas details, .por-fazer').evaluateAll((todos) => todos.forEach((d) => { d.open = true; }));
+      await verificarVista(p, 'perguntas abertas');
+    }));
+  }
 
   test('o painel inteiro cabe no ecrã de um computador comum', () => comPagina({ caminho, largura: 1280, altura: 844 }, async (p) => {
     const fundo = await p.locator('.parede').evaluate((e) => e.getBoundingClientRect().bottom);

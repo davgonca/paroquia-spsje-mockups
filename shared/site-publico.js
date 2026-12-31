@@ -11,6 +11,7 @@ import {
   EMAIL_CARTORIO,
   EMAIL_GERAL,
   IGREJA,
+  LIGACOES_MAPA,
   LOGOTIPOS_MOVIMENTOS,
   NOTA_ORDEM,
   ROTAS_REENCAMINHAMENTO,
@@ -41,7 +42,6 @@ const DIAS_SEMANA = [
   'Sábado'
 ];
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
-const MAPA_GOOGLE_URL = 'https://www.google.com/maps/search/?api=1&query=Praceta%20Padre%20Jo%C3%A3o%20Soares%20Cabe%C3%A7adas%2060%2C%202765-486%20Estoril';
 
 /* Endereço de um ficheiro da raiz do projeto, seja qual for a página que usa este módulo */
 const daRaiz = (ficheiro) => new URL(`../${ficheiro}`, import.meta.url).href;
@@ -167,6 +167,17 @@ export function h(tag, props = {}, ...filhos) {
   el.append(...comConteudo(filhos));
   return el;
 }
+
+const codigoPostal = (morada) => morada.lastIndexOf(', ') + 2;
+const moradaComMapa = (morada, href, deOnde) => h('div', { className: 'morada' },
+  h('p', {}, morada.slice(0, codigoPostal(morada)), h('span', { className: 'codigo-postal' }, morada.slice(codigoPostal(morada)))),
+  h('a', {
+    href,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    className: 'botao botao--pequeno',
+    'aria-label': `Abrir no Google Maps o caminho ${deOnde} (nova janela)`
+  }, 'Abrir no Google Maps'));
 
 /* Troca o conteúdo de um elemento. O replaceChildren nativo escreveria «false» na página. */
 export function preencher(el, ...filhos) {
@@ -650,6 +661,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
                       h('th', { scope: 'row' }, `${DIAS_SEMANA[indice]}${eHoje ? ' (Hoje)' : ''}`),
                       h('td', {}, `${textoHoras}${notaSabado}`));
                   })))),
+            moradaComMapa(CONTACTOS.moradaIgreja, LIGACOES_MAPA.igreja, 'da igreja'),
             h('div', { className: 'horarios-capela-box' },
               h('h4', {}, CAPELA),
               h('p', {},
@@ -658,7 +670,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               h('p', {}, capela.rotuloDia
                 ? [h('strong', {}, `${capela.rotuloDia}: `), capela.estadoTexto, '.']
                 : 'Antes de ir, confirme no Cartório se há Missa.'),
-              h('p', { className: 'dica' }, CONTACTOS.moradaCapela))),
+              moradaComMapa(CONTACTOS.moradaCapela, LIGACOES_MAPA.capela, 'da Capela'))),
 
           /* Cartão Lausperene */
           h('article', { className: 'horarios-cartao' },
@@ -2062,7 +2074,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               h('p', {}, h('a', { href: `mailto:${CONTACTOS.emailGeral}`, className: 'link-tactil' }, CONTACTOS.emailGeral)),
               h('p', {},
                 h('a', {
-                  href: MAPA_GOOGLE_URL,
+                  href: LIGACOES_MAPA.igreja,
                   target: '_blank',
                   rel: 'noopener noreferrer',
                   className: 'link-tactil'

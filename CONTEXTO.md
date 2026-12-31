@@ -21,7 +21,7 @@
 
 Extraídos do cartaz oficial da paróquia, do Patriarcado/Anuário Católico e da confirmação direta com o David:
 
-- **Morada Igreja Paroquial:** Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril.
+- **Morada Igreja Paroquial:** Praceta Padre João Cabeçadas, 60, 2765-486 Estoril. *(Corrigida pelo David a 2026-12-31: sem «Soares».)*
 - **Capela:** Capela de Nossa Senhora do Livramento, Largo do Livramento, 2765-382 Estoril.
 - **Comunidades servidas:** São Pedro do Estoril, São João do Estoril, Areias, Atibá, Livramento e Galiza.
 - **Telefone:** `+351 21 466 1819`.
@@ -79,8 +79,8 @@ Resumo da opinião do Cartório depois de ver a primeira versão: gostou do resu
 | **Painel do Cartório** | `cartorio/index.html`, `painel.js`, `painel.css`, `print.css` | **Completo (demo end-to-end)** | Deep-link `#pedido=ID`, `?de=<slug>`, novos tipos (incl. Unção registada por telefone/balcão), Folha de Intenções e Reencaminhamento de emails (`resumo_estruturado` vs. `aviso_minimo`) |
 | **Esboço / Índice** | `index.html`, `esboco/esboco.css`, `esboco/esboco.js` | **Unificado com `shared/`** | Horários ao vivo do motor, `shared/conforto.js`, ligações diretas às 5 propostas, separador **Alojamento e Email** e **Dar opinião** |
 | **4 Maquetes Completas** | `propostas/{luz-e-presenca,casa-comum,caminho-e-comunidade,traco-paroquial}/`, `propostas/arranque.js`, `shared/site-publico.js`, `shared/site-base.css`, `shared/print-publico.css` | **Completas e verificadas** | 4 arquiteturas visuais distintas ligadas ao motor ao vivo, Sacramentos, pedidos com pré-visualização de email e impressão limpa |
-| **5. Painel de Azulejos** | `propostas/painel-de-azulejos/`, `shared/{calendario-liturgico,santos,leituras,voz,vida-paroquial}.js`, `img/painel/`, `ferramentas/` | **Completa e verificada** | Parede de azulejos que muda com o ano litúrgico, com pintura própria nas grandes festas; virar → mergulhar; leituras com botão «Ouvir» e Passo a Rezar, santos, calendário, vela, notícias e ajuda. Resumos, frases dos santos, encontros e notícias são de exemplo, a rever com o pároco |
-| **Qualidade & CI** | `.htmlvalidate.json`, `tests/{motor-paroquia,movimentos,calendario-liturgico,vida-paroquial,voz,regras-paginas}.test.js`, `tests/ui/{apoio,cartorio,indice,logotipos,ouvir,paginas,painel,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 7 páginas HTML válidas, 170 testes unitários/regras + bateria completa Playwright & `axe-core` (320px/390px/1440px, letra normal e maior, voz e 4 percursos E2E) |
+| **5. Painel de Azulejos** | `propostas/painel-de-azulejos/`, `shared/{calendario-liturgico,santos,leituras,voz,vida-paroquial,perguntas}.js`, `img/painel/`, `ferramentas/` | **Completa e verificada** | Parede de azulejos que muda com o ano litúrgico, com pintura própria nas grandes festas; virar → mergulhar; leituras com botão «Ouvir» e Passo a Rezar, santos, calendário, vela, notícias e ajuda; friso com dez perguntas frequentes e lista «Por fazer» no rodapé. Resumos, frases dos santos, encontros e notícias são de exemplo, a rever com o pároco |
+| **Qualidade & CI** | `.htmlvalidate.json`, `tests/{motor-paroquia,movimentos,perguntas,calendario-liturgico,vida-paroquial,voz,regras-paginas}.test.js`, `tests/ui/{apoio,cartorio,indice,logotipos,ouvir,paginas,painel,piloto,propostas}.ui.mjs`, `.github/workflows/qualidade.yml` | **Verde (`npm run test:tudo`)** | 7 páginas HTML válidas, 177 testes unitários/regras + bateria completa Playwright & `axe-core` (320px/390px/1440px, letra normal e maior, voz e 4 percursos E2E) |
 
 ---
 
@@ -120,7 +120,7 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 
 > **Em pausa desde 2026-12-25, por decisão do David:** não construir nada novo até haver opiniões das pessoas que vão usar o site. A análise feita antes da pausa e o que propomos a seguir (ainda por aprovar) estão em [`docs/analise-antes-das-opinioes.md`](docs/analise-antes-das-opinioes.md).
 
-> **Exceção, com o OK do David a 2026-12-30:** entraram os movimentos e os logótipos que ele enviou.
+> **Exceções, com o OK do David a 2026-12-30 e 31:** entraram os movimentos e os logótipos que ele enviou e, na proposta 5, as perguntas frequentes e a lista «Por fazer».
 
 *(O piloto avança com textos de exemplo assinalados; o site final de produção depende destas confirmações — detalhe na secção 10 da spec.)*
 - [ ] Contacto para urgências pastorais fora do horário do Cartório e quem atende.
@@ -134,6 +134,14 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 - [ ] **Pedido ao Secretariado Nacional de Liturgia** para mostrar as leituras completas no site e as poder ler em voz alta: o texto está pronto em [`docs/pedido-autorizacao-leituras.md`](docs/pedido-autorizacao-leituras.md); falta o pároco enviá-lo.
 - [ ] Descrição de cada movimento, escrita pelo seu responsável, e os logótipos do Agrupamento 1246, das Areias e da Catequese.
 - [ ] Ficheiro original do logótipo da paróquia, se o designer o tiver.
+- [ ] Estacionamento, rampa e lugar para cadeira de rodas na igreja.
+- [ ] Comunhão levada a casa dos doentes: como se pede e quem a leva.
+- [ ] Horários dos grupos da catequese; regras de proteção de menores e a quem falar.
+- [ ] IBAN, recibos de donativo e oferta habitual por uma intenção de Missa.
+- [ ] Textos para «Quem somos» e a história do painel de azulejos (quem pintou, quando e o que conta).
+- [ ] Como receber os avisos da semana (lista de email ou grupo) e se faz falta uma página em inglês.
+
+*(Estes pontos também aparecem no rodapé da proposta 5, na lista «Por fazer» de `shared/perguntas.js`: ao confirmar um, atualizar os dois sítios.)*
 - [ ] Validação do modo de email preferido (*Resumo estruturado* vs. *Aviso mínimo*), prazos de resposta e dados da Folha de Intenções.
 
 ---
@@ -164,3 +172,4 @@ Qualquer agente ou pessoa que escreva código neste repositório deve respeitar 
 | 2026-12-25 | **Claude Code** | ramo `fix/robustez-motor-voz-leituras-painel` | **Revisão do PR #25 e quatro correções**, a pedido do David: no Painel do Cartório, a caixa «Reservada ao pároco» acompanha o texto por guardar (desmarcava-se quando a ficha se redesenhava, também por mudanças noutro separador); «Guardar» já não desfaz o estado ou o responsável que outra pessoa mudou entretanto; ao remarcar, se a Missa que estava à vista sair do horário, a página avisa e pede outra em vez de a trocar sozinha. Em `shared/voz.js`, «nós.» e «Emaús.» voltam a fechar a frase. | **David:** decidir o merge do PR #25. |
 | 2026-12-25 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Trabalho em pausa e análise guardada**, a pedido do David, em `docs/analise-antes-das-opinioes.md`: destacar a proposta 5 mantendo as outras quatro, perguntas novas, ordem para mostrar o site, o que falta e custos estimados. Só documentação; nada disto está aprovado nem construído. | **David:** recolher opiniões de quem vai usar o site, começando pelo pároco. **Todos:** não construir nada novo até lá. |
 | 2026-12-31 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Os 17 movimentos e os logótipos verdadeiros**, com o OK do David: 9 movimentos novos no lugar dos 4 exemplos, símbolo em cada cartão, logótipo da paróquia no cabeçalho e no rodapé das 5 propostas (um só na impressão) e a página das propostas a ler a mesma lista de `shared/`. Regra nova: todos os PRs abertos para review levam imagens. | **Cada responsável:** confirmar a descrição do seu movimento. **David:** logótipos do Agrupamento 1246, das Areias e da Catequese. O resto continua em pausa à espera de opiniões. |
+| 2026-12-31 | **Claude Code** | ramo `claude/gracious-newton-v05cl2` | **Como chegar, perguntas frequentes e «Por fazer»**, com o OK do David: a morada da igreja (corrigida, sem «Soares») e a da Capela têm um botão que abre o caminho no Google Maps, nos horários das 5 propostas; na proposta 5, um friso no fundo da parede abre dez perguntas frequentes e o rodapé tem a lista do que falta confirmar e de quem pode responder. Ligação em vez de mapa embutido, para não enviar dados de quem visita para a Google. | **David:** tocar em «Abrir no Google Maps» e confirmar que o sítio está certo; levar a lista «Por fazer» ao pároco e ao Cartório. |

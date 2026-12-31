@@ -596,6 +596,17 @@ body {
   font-weight: 700;
 }
 
+.morada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+}
+
+.codigo-postal {
+  white-space: nowrap;
+}
+
 .horarios-capela-box,
 .horarios-especiais-box {
   padding: 0.85rem 1rem;

@@ -11,6 +11,7 @@ import {
   comReferenciasPorExtenso, leiturasDoDia, ligacaoOficial, ligacaoPassoARezar, referenciaPorExtenso
 } from '../../shared/leituras.js';
 import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
+import { perguntasFrequentes, POR_FAZER } from '../../shared/perguntas.js';
 import { h, preencher } from '../../shared/site-publico.js';
 import {
   acontecimentosDoDia, AJUDAS, CORES, NOTICIAS, ORACOES, proximosAcontecimentos, SIMBOLOS
@@ -381,7 +382,8 @@ function mostrarParede() {
   salas.forEach((s) => s.removeAttribute('data-aberta'));
   painel.removeAttribute('data-fechado');
   window.scrollTo({ top: alturaDaParede, behavior: 'instant' });
-  (azulejos.get(nome === 'sacramentos' ? 'pedidos' : nome) ?? $('dia-titulo')).focus({ preventScroll: true });
+  const origem = azulejos.get(nome === 'sacramentos' ? 'pedidos' : nome) ?? painel.querySelector(`a[href="#sala-${nome}"]`);
+  (origem ?? $('dia-titulo')).focus({ preventScroll: true });
 }
 
 /* O endereço diz onde estamos (#missas é o verso, #sala-missas é a sala):
@@ -653,6 +655,27 @@ function desenharEncontros() {
     h('p', { className: 'nota' }, 'Dias e horas de exemplo, a indicar por cada grupo.'));
 }
 
+/* As perguntas criam-se uma vez e só as respostas mudam com o horário: a que estiver aberta continua aberta */
+function desenharPerguntas() {
+  const perguntas = perguntasFrequentes(estado);
+  if (!$('perguntas').childElementCount) {
+    preencher($('perguntas'), perguntas.map((p) => h('details', { className: 'sacramento-detalhes' },
+      h('summary', {}, p.pergunta),
+      h('div', { id: `resposta-${p.id}`, className: 'sacramento-detalhes-corpo' }))));
+  }
+  perguntas.forEach((p) => preencher($(`resposta-${p.id}`),
+    p.resposta.map((linha) => h('p', {}, linha)),
+    h('div', { className: 'acoes' }, p.acoes.map((a) => (a.pedido
+      ? h('button', { type: 'button', className: 'botao', 'data-iniciar-pedido': a.pedido }, a.texto)
+      : h('a', {
+        href: a.sala ? `#sala-${a.sala}` : a.href,
+        className: 'botao',
+        target: a.fora && '_blank',
+        rel: a.fora && 'noopener noreferrer',
+        'aria-label': a.fora && `${a.texto} no Google Maps (nova janela)`
+      }, a.texto))))));
+}
+
 /* ---------- Ligações ---------- */
 
 function desenharTudo() {
@@ -660,6 +683,7 @@ function desenharTudo() {
   desenharLeituras();
   desenharCalendario();
   desenharEncontros();
+  desenharPerguntas();
   desenharVela();
 }
 
@@ -747,6 +771,9 @@ window.setInterval(atualizarNoTempo, 60000);
 preencher($('vela-intencoes'), ORACOES.map((o, i) => h('label', { className: 'intencao' },
   h('input', { type: 'radio', name: 'intencao', value: o.intencao, checked: i === 0 }),
   h('span', {}, o.intencao))));
+preencher($('por-fazer'), POR_FAZER.map((p) => h('li', {},
+  h('p', {}, h('strong', {}, `${p.titulo}. `), p.texto),
+  h('p', { className: 'por-fazer-quem' }, `Quem pode responder: ${p.quem}`))));
 desenharNoticias();
 desenharAjudar();
 desenharTudo();

@@ -202,7 +202,7 @@ Esta checklist deve ser revista e validada pelo **Pároco (Padre Paulo Figueira)
 > *«Tomei conhecimento de que os dados que indico neste formulário serão tratados pela Paróquia de São Pedro e São João do Estoril apenas para dar resposta a este pedido pastoral ou administrativo, de acordo com a Política de Privacidade. Confirmo que não envio documentos de identificação nem dados clínicos e, no caso de menores, que atuo como encarregado de educação.»*
 
 **Elementos obrigatórios na página de Política de Privacidade do site definitivo:**
-- [ ] **Responsável pelo tratamento:** Fábrica da Igreja Paroquial de São Pedro e São João do Estoril (morada oficial: Praceta Padre João Soares Cabeçadas, 60, 2765-486 Estoril; contacto de privacidade a indicar).
+- [ ] **Responsável pelo tratamento:** Fábrica da Igreja Paroquial de São Pedro e São João do Estoril (morada oficial: Praceta Padre João Cabeçadas, 60, 2765-486 Estoril; contacto de privacidade a indicar).
 - [ ] **Contacto do Encarregado de Proteção de Dados (EPD/DPO):** contacto oficial do EPD do Patriarcado de Lisboa (a preencher com o texto vigente do Patriarcado).
 - [ ] **Finalidade e fundamento de licitude:** resposta a pedidos pastorais, celebrações e atividades da paróquia (RGPD Art. 6.º n.º 1 alínea a) e Art. 9.º n.º 2 alíneas a) e d)).
 - [ ] **Destinatários:** exclusivamente a equipa autorizada do Cartório Paroquial, o Pároco e, nos pedidos dirigidos a um movimento específico, a coordenação oficial desse movimento encaminhada pelo Cartório. Sem cedência a terceiros comerciais.

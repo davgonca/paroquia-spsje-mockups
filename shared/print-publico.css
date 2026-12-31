@@ -116,7 +116,12 @@ a {
   text-decoration: underline;
 }
 
-a[href^="https://"]::after {
+.morada .botao {
+  display: none !important;
+}
+
+/* O endereço do mapa tem duas linhas de símbolos: no papel basta a morada */
+a[href^="https://"]:not([href*="google.com/maps"])::after {
   content: " (" attr(href) ")";
   font-size: 9pt;
   font-weight: 400;
