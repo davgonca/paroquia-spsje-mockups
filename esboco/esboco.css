@@ -1484,6 +1484,9 @@ a.btn-open-proposal {
 }
 
 .mov-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
   background: var(--esmalte);
   border: 1px solid var(--junta-azulejo);
   border-radius: 12px;
@@ -1492,6 +1495,13 @@ a.btn-open-proposal {
 
 .mov-item[hidden] {
   display: none;
+}
+
+.mov-item img {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
 }
 
 .mov-item strong {

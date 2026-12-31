@@ -11,6 +11,7 @@ import {
   EMAIL_CARTORIO,
   EMAIL_GERAL,
   IGREJA,
+  LOGOTIPOS_MOVIMENTOS,
   NOTA_ORDEM,
   ROTAS_REENCAMINHAMENTO,
   SACRAMENTOS
@@ -41,6 +42,9 @@ const DIAS_SEMANA = [
 ];
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
 const MAPA_GOOGLE_URL = 'https://www.google.com/maps/search/?api=1&query=Praceta%20Padre%20Jo%C3%A3o%20Soares%20Cabe%C3%A7adas%2060%2C%202765-486%20Estoril';
+
+/* Endereço de um ficheiro da raiz do projeto, seja qual for a página que usa este módulo */
+const daRaiz = (ficheiro) => new URL(`../${ficheiro}`, import.meta.url).href;
 
 const TIPOS_FORMULARIO = [
   { id: 'missa', rotulo: 'Marcação de Missa' },
@@ -1572,6 +1576,20 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       .trim();
   }
 
+  /* O nome vem logo a seguir no cartão: o símbolo não se repete aos leitores de ecrã */
+  function simboloMovimento(id) {
+    const logo = Object.hasOwn(LOGOTIPOS_MOVIMENTOS, id) && LOGOTIPOS_MOVIMENTOS[id];
+    return logo && h('img', {
+      className: 'movimento-simbolo',
+      src: daRaiz(logo.ficheiro),
+      alt: '',
+      width: logo.largura,
+      height: logo.altura,
+      loading: 'lazy',
+      decoding: 'async'
+    });
+  }
+
   function desenharListaMovimentos({ usarTransicao = false } = {}) {
     const { botoesCat, contagem, lista, vazio } = refsMovimentos;
     if (!lista || !contagem || !vazio) return;
@@ -1611,9 +1629,11 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       preencher(lista,
         ...filtrados.map((m) => h('li', {},
           h('article', { className: 'movimento-cartao', 'data-movimento-id': m.id },
-            h('div', { className: 'movimento-etiquetas' },
-              h('span', { className: 'etiqueta' }, m.categoria),
-              m.exemplo && h('span', { className: 'etiqueta etiqueta--ouro' }, 'Exemplo a confirmar')),
+            h('div', { className: 'movimento-topo' },
+              simboloMovimento(m.id),
+              h('div', { className: 'movimento-etiquetas' },
+                h('span', { className: 'etiqueta' }, m.categoria),
+                m.exemplo && h('span', { className: 'etiqueta etiqueta--ouro' }, 'Exemplo a confirmar'))),
             h('h3', { className: 'movimento-nome' }, m.nome),
             h('p', {}, m.resumo),
             h('p', { className: 'dica' },
@@ -1732,7 +1752,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       mostrarTitulo && h('div', { className: 'bloco-cabecalho' },
         h('div', {},
           h('h2', { className: 'bloco-titulo' }, 'Movimentos e Pastorais'),
-          h('p', { className: 'bloco-intro' }, 'Diretório vivo atualizado diretamente pelo Painel do Cartório. Os 4 exemplos marcados aguardam confirmação local.'))),
+          h('p', { className: 'bloco-intro' }, 'Diretório vivo atualizado diretamente pelo Painel do Cartório. As descrições com «(Exemplo)» esperam pelas palavras de cada grupo.'))),
       filtrosSearch,
       lista,
       vazio,
@@ -2007,6 +2027,14 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
 
       preencher(bloco,
         h('div', { className: 'rodape-oficial' },
+          h('img', {
+            className: 'logo-paroquia logo-paroquia--rodape',
+            src: daRaiz(bloco.dataset.fundo === 'escuro' ? 'img/logo-paroquia-completo-branco.svg' : 'img/logo-paroquia-completo.svg'),
+            alt: `Logótipo da ${CONTACTOS.paroquia}`,
+            width: 592,
+            height: 494,
+            loading: 'lazy'
+          }),
           mostrarTitulo && h('h2', { className: 'bloco-titulo' }, 'Horários, contactos e donativos'),
           h('div', { className: 'rodape-grelha' },
             /* Coluna 1: Missas */

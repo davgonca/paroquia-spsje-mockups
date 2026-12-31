@@ -793,6 +793,7 @@ export function estadoInicial(agora) {
     capelaSem: [],
     aviso: { ativo: false, texto: '' },
     movimentos: structuredClone(MOVIMENTOS),
+    movimentosEdicao: MOVIMENTOS_EDICAO,
     especiais: [{ data: dataEspecial, nome: 'Dia festivo (Exemplo)', missas: ['12h00'], lausperene: '', cartorioFechado: true }],
     boletim: {
       delegadoAte: '',
@@ -825,6 +826,32 @@ function eEstadoValidoV2(e) {
   return eEstruturaBaseValida(e) && e.versao === 2
     && Boolean(e.reencaminhamento) && Object.hasOwn(MODOS_EMAIL, e.reencaminhamento.modoEmail)
     && Array.isArray(e.emailsSimulados);
+}
+
+/* Edição da lista de movimentos. A 2 (30 de dezembro de 2026) trouxe os movimentos reais no lugar dos exemplos. */
+const MOVIMENTOS_EDICAO = 2;
+const EXEMPLOS_RETIRADOS = ['coro-paroquial', 'grupo-de-jovens', 'ministros-comunhao', 'pastoral-familiar'];
+const TEXTOS_ANTERIORES = {
+  'ministros-da-palavra': { nome: 'Ministros da Palavra', resumo: 'Proclamação da Palavra nas celebrações litúrgicas.' }
+};
+
+/* Quem já abriu o site tem a lista antiga guardada: junta-lhe os movimentos novos e tira os exemplos,
+   sem mexer no que o Cartório escreveu nem nos grupos a que alguém já fez um pedido. */
+function atualizarMovimentos(estado) {
+  if (estado.movimentosEdicao >= MOVIMENTOS_EDICAO) return estado;
+  const guardados = new Map(estado.movimentos.map((mov) => [mov.id, mov]));
+  const comPedido = new Set(estado.pedidos.map((p) => p.movimentoId));
+  const oficiais = MOVIMENTOS.map((mov) => {
+    const guardado = guardados.get(mov.id);
+    if (!guardado) return structuredClone(mov);
+    const textos = Object.entries(TEXTOS_ANTERIORES[mov.id] ?? {})
+      .filter(([campo, texto]) => guardado[campo] === texto)
+      .map(([campo]) => [campo, mov[campo]]);
+    return { ...guardado, ...Object.fromEntries(textos) };
+  });
+  const outros = estado.movimentos.filter((mov) => !MOVIMENTOS_POR_ID.has(mov.id)
+    && !(EXEMPLOS_RETIRADOS.includes(mov.id) && mov.exemplo && !comPedido.has(mov.id)));
+  return { ...estado, movimentos: [...oficiais, ...outros], movimentosEdicao: MOVIMENTOS_EDICAO };
 }
 
 const MOVIMENTOS_POR_ID = new Map(MOVIMENTOS.map((mov) => [mov.id, mov]));
@@ -873,8 +900,8 @@ export function criarArmazem(armazenamento, agora) {
     if (memoria) return memoria;
     try {
       const guardado = JSON.parse(armazenamento.getItem(CHAVE));
-      if (eEstadoValidoV2(guardado)) return guardado;
-      if (eEstadoValidoV1(guardado)) return migrarEstado(guardado);
+      if (eEstadoValidoV2(guardado)) return atualizarMovimentos(guardado);
+      if (eEstadoValidoV1(guardado)) return atualizarMovimentos(migrarEstado(guardado));
     } catch { /* dados ilegíveis ou bloqueados: recomeça com os exemplos */ }
     return estadoInicial(agora());
   };

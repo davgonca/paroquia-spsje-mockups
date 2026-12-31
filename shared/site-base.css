@@ -1171,6 +1171,22 @@ body {
   background: var(--site-superficie);
 }
 
+.movimento-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  min-height: 4.75rem;
+}
+
+/* Símbolos altos, largos e redondos ficam com a mesma altura; os cartões são claros em todas as propostas */
+.movimento-simbolo {
+  flex: none;
+  width: auto;
+  height: auto;
+  max-width: 8.5rem;
+  max-height: 4.75rem;
+}
+
 .movimento-etiquetas {
   display: flex;
   flex-wrap: wrap;
@@ -1441,6 +1457,25 @@ body {
   margin-top: 0.85rem;
   font-size: 0.9rem;
   color: var(--site-tinta-suave);
+}
+
+/* ---------- Logótipo oficial da paróquia ---------- */
+/* Roxo sobre fundo claro, branco sobre fundo escuro. Abaixo de 4rem as linhas finas perdem-se: aí usa-se o ícone (img/logo-paroquia.svg). */
+.logo-paroquia {
+  flex: none;
+  display: block;
+  width: auto;
+  height: 4.25rem;
+}
+
+.logo-paroquia--rodape {
+  height: 9rem;
+}
+
+@media (min-width: 60rem) {
+  .logo-paroquia:not(.logo-paroquia--rodape) {
+    height: 5.5rem;
+  }
 }
 
 /* ---------- Bloco 10: Rodapé Oficial ---------- */

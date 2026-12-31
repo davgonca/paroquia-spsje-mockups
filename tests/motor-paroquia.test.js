@@ -327,9 +327,8 @@ test('dados oficiais: contactos, 6 Sacramentos (+ nota Ordem), movimentos, área
   assert.match(dados.NOTA_ORDEM.titulo, /Ordem/);
 
   assert.equal(dados.CATEGORIAS_MOVIMENTOS.length, 4);
-  assert.equal(dados.MOVIMENTOS.length, 12);
-  assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo === false).length, 8);
-  assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo === true).length, 4);
+  assert.equal(dados.MOVIMENTOS.length, 17);
+  assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo).length, 0, 'todos os movimentos são reais');
   dados.MOVIMENTOS.forEach((x) => {
     assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(x.categoria), x.id);
     assert.equal(typeof x.exemplo, 'boolean', x.id);
@@ -754,16 +753,16 @@ test('guardarMovimento valida email, preserva ou atualiza exemplo e persiste cat
   assert.equal(aposPreservar.exemplo, true);
 
   // Confirmar movimento de exemplo (exemplo: false) e limpar email (email: '')
-  e = m.guardarMovimento(e, { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Confirmado.', exemplo: false, email: 'coro.oficial@exemplo.invalid' });
-  const coro = e.movimentos.find((x) => x.id === 'coro-paroquial');
+  e = m.guardarMovimento(e, { id: criado.id, nome: 'Grupo Coral', resumo: 'Confirmado.', exemplo: false, email: 'coro.oficial@exemplo.invalid' });
+  const coro = e.movimentos.find((x) => x.id === criado.id);
   assert.equal(coro.exemplo, false);
   assert.equal(coro.email, 'coro.oficial@exemplo.invalid');
 
-  e = m.guardarMovimento(e, { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Confirmado.', email: '' });
-  assert.equal(e.movimentos.find((x) => x.id === 'coro-paroquial').email, '');
+  e = m.guardarMovimento(e, { id: criado.id, nome: 'Grupo Coral', resumo: 'Confirmado.', email: '' });
+  assert.equal(e.movimentos.find((x) => x.id === criado.id).email, '');
   const comPedido = m.registarPedido(e, {
     tipo: 'movimento', origem: 'site', nome: 'Rui (Exemplo)', contacto: '910 000 666',
-    movimentoId: 'coro-paroquial', consentimentoRgpd: true
+    movimentoId: criado.id, consentimentoRgpd: true
   }, 'secretariado', AGORA);
   assert.equal(m.reencaminharPedido(comPedido, comPedido.pedidos.at(-1)).para, dados.EMAIL_CARTORIO);
 });
