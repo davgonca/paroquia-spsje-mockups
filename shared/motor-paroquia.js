@@ -830,12 +830,20 @@ function eEstadoValidoV2(e) {
 
 /* Edição da lista de movimentos. A 2 (30 de dezembro de 2026) trouxe os movimentos reais no lugar dos exemplos. */
 const MOVIMENTOS_EDICAO = 2;
-const EXEMPLOS_RETIRADOS = ['coro-paroquial', 'grupo-de-jovens', 'ministros-comunhao', 'pastoral-familiar'];
+/* Os exemplos tal como vinham no site: um que já não esteja assim foi escrito pelo Cartório e nunca se tira */
+const EXEMPLOS_RETIRADOS = {
+  'coro-paroquial': { nome: 'Coro Paroquial', resumo: 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).', categoria: 'Liturgia', exemplo: true, email: '' },
+  'grupo-de-jovens': { nome: 'Grupo de Jovens', resumo: 'Encontros de partilha, oração e serviço para jovens da paróquia (exemplo a confirmar).', categoria: 'Juventude e Escutismo', exemplo: true, email: '' },
+  'ministros-comunhao': { nome: 'Ministros Extraordinários da Comunhão', resumo: 'Apoio na distribuição da Comunhão na igreja e visita a doentes (exemplo a confirmar).', categoria: 'Liturgia', exemplo: true, email: '' },
+  'pastoral-familiar': { nome: 'Pastoral Familiar', resumo: 'Acompanhamento de casais, preparação para o Matrimónio e vida em família (exemplo a confirmar).', categoria: 'Formação e Comunidade', exemplo: true, email: '' }
+};
+const eExemploIntacto = (mov) => Object.hasOwn(EXEMPLOS_RETIRADOS, mov.id)
+  && Object.entries(EXEMPLOS_RETIRADOS[mov.id]).every(([campo, valor]) => mov[campo] === valor);
 const TEXTOS_ANTERIORES = {
   'ministros-da-palavra': { nome: 'Ministros da Palavra', resumo: 'Proclamação da Palavra nas celebrações litúrgicas.' }
 };
 
-/* Quem já abriu o site tem a lista antiga guardada: junta-lhe os movimentos novos e tira os exemplos,
+/* Quem já abriu o site tem a lista antiga guardada: junta-lhe os movimentos novos e tira os exemplos em que ninguém tocou,
    sem mexer no que o Cartório escreveu nem nos grupos a que alguém já fez um pedido. */
 function atualizarMovimentos(estado) {
   if (estado.movimentosEdicao >= MOVIMENTOS_EDICAO) return estado;
@@ -850,7 +858,7 @@ function atualizarMovimentos(estado) {
     return { ...guardado, ...Object.fromEntries(textos) };
   });
   const outros = estado.movimentos.filter((mov) => !MOVIMENTOS_POR_ID.has(mov.id)
-    && !(EXEMPLOS_RETIRADOS.includes(mov.id) && mov.exemplo && !comPedido.has(mov.id)));
+    && !(eExemploIntacto(mov) && !comPedido.has(mov.id)));
   return { ...estado, movimentos: [...oficiais, ...outros], movimentosEdicao: MOVIMENTOS_EDICAO };
 }
 

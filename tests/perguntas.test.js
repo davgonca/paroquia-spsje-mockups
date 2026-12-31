@@ -36,6 +36,14 @@ describe('perguntas frequentes', () => {
     assert.ok(resposta('donativo').includes(CONTACTOS.mbway.replaceAll(' ', '\u00A0')));
   });
 
+  test('a hora da Capela vem sempre com o aviso para confirmar antes de ir; sem Missa na Capela, não há aviso', () => {
+    const e = estado();
+    assert.match(resposta('missas', e), /domingo às 10h30 \(de 15 em 15 dias\)\. Antes de ir, confirme no Cartório se há Missa\./);
+    e.semanal.capela = [];
+    assert.match(resposta('missas', e), /Livramento: Sem Missa habitual\./);
+    assert.doesNotMatch(resposta('missas', e), /Antes de ir/);
+  });
+
   test('o que a paróquia ainda não confirmou diz-se que está a confirmar', () => {
     for (const id of ['chegar', 'confissoes', 'intencao', 'batismo', 'catequese', 'casamento', 'falecimento', 'doentes', 'donativo']) {
       assert.match(resposta(id), /a confirmar com (?:a paróquia|o Cartório)/, id);
