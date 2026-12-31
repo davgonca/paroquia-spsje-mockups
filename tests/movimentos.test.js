@@ -44,10 +44,10 @@ describe('quem já tinha a lista antiga guardada', () => {
     antigo('acolitos', 'Acólitos', 'Serviço ao altar nas Eucaristias e solenidades.'),
     antigo('areias', 'Areias', 'Núcleo das Areias (descrição a completar pelo núcleo).'),
     antigo('catequese', 'Catequese Paroquial', 'Acompanhamento de crianças e jovens na fé (1.º ao 10.º ano).'),
-    antigo('coro-paroquial', 'Coro Paroquial', 'Canto (exemplo a confirmar).', true),
-    antigo('grupo-de-jovens', 'Grupo de Jovens', 'Encontros (exemplo a confirmar).', true),
-    antigo('ministros-comunhao', 'Ministros Extraordinários da Comunhão', 'Comunhão (exemplo a confirmar).', true),
-    antigo('pastoral-familiar', 'Pastoral Familiar', 'Famílias (exemplo a confirmar).', true)
+    antigo('coro-paroquial', 'Coro Paroquial', 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).', true),
+    { ...antigo('grupo-de-jovens', 'Grupo de Jovens', 'Encontros de partilha, oração e serviço para jovens da paróquia (exemplo a confirmar).', true), categoria: 'Juventude e Escutismo' },
+    antigo('ministros-comunhao', 'Ministros Extraordinários da Comunhão', 'Apoio na distribuição da Comunhão na igreja e visita a doentes (exemplo a confirmar).', true),
+    { ...antigo('pastoral-familiar', 'Pastoral Familiar', 'Acompanhamento de casais, preparação para o Matrimónio e vida em família (exemplo a confirmar).', true), categoria: 'Formação e Comunidade' }
   ];
   const lerGuardado = (mudar = () => {}) => {
     const { movimentosEdicao, ...estado } = m.estadoInicial(AGORA);
@@ -82,6 +82,21 @@ describe('quem já tinha a lista antiga guardada', () => {
   test('um exemplo que já tenha um pedido fica, para o pedido não perder o nome do grupo', () => {
     const { estado } = lerGuardado((e) => { e.pedidos[0] = { ...e.pedidos[0], tipo: 'movimento', movimentoId: 'grupo-de-jovens' }; });
     assert.deepEqual(ids(estado), [...IDS, 'grupo-de-jovens']);
+  });
+
+  test('um exemplo que o Cartório já tenha editado fica, mesmo com a caixa «exemplo por confirmar» marcada', () => {
+    for (const mudanca of [
+      { nome: 'Jovens do Estoril (Exemplo)' },
+      { resumo: 'Encontros às sextas à noite (Exemplo).' },
+      { email: 'jovens@exemplo.invalid' },
+      { categoria: 'Formação e Comunidade' }
+    ]) {
+      const { estado } = lerGuardado((e) => Object.assign(e.movimentos.find((x) => x.id === 'grupo-de-jovens'), mudanca));
+      assert.deepEqual(ids(estado), [...IDS, 'grupo-de-jovens'], JSON.stringify(mudanca));
+      const grupo = estado.movimentos.find((x) => x.id === 'grupo-de-jovens');
+      assert.deepEqual({ ...grupo, ...mudanca }, grupo);
+      assert.equal(grupo.exemplo, true, 'continua marcado como exemplo');
+    }
   });
 
   test('a atualização faz-se uma vez: depois de guardar, manda o que está guardado', () => {

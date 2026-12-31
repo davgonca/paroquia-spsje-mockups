@@ -47,7 +47,11 @@ const armazem = criarArmazem({
 /* Movimentos da pré-visualização da proposta 3: a mesma lista das propostas, com o que o Cartório tiver mudado.
    Os filtros seguem a ordem de CATEGORIAS_MOVIMENTOS. */
 const FILTROS = ['liturgia', 'caridade', 'escutismo', 'comunidade'];
-const movCards = armazem.ler().movimentos.map((mov) => {
+const listaMovimentos = document.querySelector('[data-movimentos]');
+let movCards = [];
+let movimentosDesenhados = '';
+
+function criarCartaoMovimento(mov) {
   const cartao = document.createElement('article');
   cartao.className = 'mov-item';
   cartao.dataset.movCat = FILTROS[CATEGORIAS_MOVIMENTOS.indexOf(mov.categoria)] ?? '';
@@ -67,8 +71,24 @@ const movCards = armazem.ler().movimentos.map((mov) => {
   corpo.append(...partes);
   cartao.append(corpo);
   return cartao;
-});
-document.querySelector('[data-movimentos]')?.replaceChildren(...movCards);
+}
+
+/* Mostra só a área escolhida nos botões e diz quantos movimentos ficaram à vista */
+function filtrarMovimentos() {
+  const cat = filterBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('data-mov-filter') ?? 'todos';
+  movCards.forEach((card) => { card.hidden = cat !== 'todos' && card.dataset.movCat !== cat; });
+  return movCards.filter((card) => !card.hidden).length;
+}
+
+/* Só refaz os cartões quando a lista muda, e mantém a área que estava escolhida */
+function atualizarMovimentos({ movimentos }) {
+  const assinatura = JSON.stringify(movimentos);
+  if (!listaMovimentos || assinatura === movimentosDesenhados) return;
+  movimentosDesenhados = assinatura;
+  movCards = movimentos.map(criarCartaoMovimento);
+  listaMovimentos.replaceChildren(...movCards);
+  filtrarMovimentos();
+}
 
 function announce(message) {
   if (!announcer) return;
@@ -199,6 +219,7 @@ function atualizarEstadoVivo() {
   });
 
   atualizarHorarios(estado);
+  atualizarMovimentos(estado);
   atualizarAviso(estado);
   atualizarEspeciais(estado, hoje);
 }
@@ -286,15 +307,8 @@ vpButtons.forEach((btn) => {
 
 filterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const cat = btn.getAttribute('data-mov-filter');
     filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    let visible = 0;
-    movCards.forEach((card) => {
-      const show = cat === 'todos' || card.getAttribute('data-mov-cat') === cat;
-      card.hidden = !show;
-      if (show) visible += 1;
-    });
-    announce(visible + ' movimentos visíveis');
+    announce(`${filtrarMovimentos()} movimentos visíveis`);
   });
 });
 

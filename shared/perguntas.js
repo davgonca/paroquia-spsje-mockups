@@ -15,7 +15,9 @@ export function perguntasFrequentes({ semanal }) {
       id: 'missas',
       pergunta: 'A que horas há Missa?',
       resposta: [
-        ...[...linhasMissas(semanal), ...linhasCapela(semanal)].map((l) => `${l.etiqueta}: ${l.valor}.`),
+        ...linhasMissas(semanal).map((l) => `${l.etiqueta}: ${l.valor}.`),
+        /* Falta saber em que domingos há Missa na Capela: a hora nunca vai sem este aviso */
+        ...linhasCapela(semanal).map((l) => `${l.etiqueta}: ${l.valor}.${semanal.capela.length ? ' Antes de ir, confirme no Cartório se há Missa.' : ''}`),
         'No Natal, no Ano Novo, na Páscoa e noutros dias de festa o horário pode mudar. Veja sempre a página das Missas antes de sair de casa.'
       ],
       acoes: [{ texto: 'Ver Missas e horários', sala: 'missas' }]

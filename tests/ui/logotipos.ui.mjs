@@ -72,7 +72,7 @@ describe('símbolos dos movimentos', { concurrency: 4 }, () => {
       if (sessionStorage.preparado) return;
       sessionStorage.preparado = 'sim';
       addEventListener('DOMContentLoaded', () => {
-        const antigo = { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Canto (exemplo a confirmar).', categoria: 'Liturgia', exemplo: true, email: '' };
+        const antigo = { id: 'coro-paroquial', nome: 'Coro Paroquial', resumo: 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).', categoria: 'Liturgia', exemplo: true, email: '' };
         import(new URL('../../shared/motor-paroquia.js', location.href)).then((m) => {
           const { movimentosEdicao, ...estado } = m.estadoInicial(new Date());
           localStorage.setItem(m.CHAVE, JSON.stringify({ ...estado, movimentos: [...estado.movimentos.slice(0, 8), antigo] }));
@@ -94,4 +94,42 @@ describe('símbolos dos movimentos', { concurrency: 4 }, () => {
     await p.click('[data-mov-filter="caridade"]');
     assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina', 'Mar Solidário', 'Movimento de Apoio a Doentes']);
   }));
+
+  test('a página das cinco propostas acompanha o que o Cartório muda, sem perder o filtro escolhido', () => comPagina({ caminho: 'index.html', reducedMotion: 'reduce' }, async (p, ctx) => {
+    await p.click('#tab-p3');
+    await p.click('[data-mov-filter="caridade"]');
+    const cartorio = await ctx.newPage();
+    await cartorio.goto(p.url());
+    await cartorio.evaluate(async () => {
+      const m = await import('./shared/motor-paroquia.js');
+      let estado = m.estadoInicial(new Date());
+      estado = m.guardarMovimento(estado, { id: 'mar-solidario', nome: 'Mar Solidário renovado (Exemplo)', resumo: 'Texto novo (Exemplo).' });
+      estado = m.guardarMovimento(estado, { id: '', nome: 'Grupo de caridade novo (Exemplo)', resumo: 'Criado agora (Exemplo).', categoria: 'Caridade e Ação Social' });
+      estado = m.guardarMovimento(estado, { id: '', nome: 'Grupo de liturgia novo (Exemplo)', resumo: 'Criado agora (Exemplo).', categoria: 'Liturgia' });
+      localStorage.setItem(m.CHAVE, JSON.stringify(estado));
+    });
+    const nomes = p.locator('.mov-item:visible strong');
+    await nomes.filter({ hasText: 'Mar Solidário renovado (Exemplo)' }).waitFor();
+    assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina', 'Grupo de caridade novo (Exemplo)', 'Mar Solidário renovado (Exemplo)', 'Movimento de Apoio a Doentes']);
+    assert.equal(await p.locator('[data-mov-filter="caridade"]').getAttribute('aria-pressed'), 'true');
+    await p.click('[data-mov-filter="todos"]');
+    assert.equal(await p.locator('.mov-item:visible').count(), MOVIMENTOS.length + 2);
+    await cartorio.close();
+  }));
+
+  for (const [largura, maior] of [[320, true], [768, false], [768, true], [900, true], [1024, true], [1280, false]]) {
+    test(`na página das cinco propostas, os textos cabem no cartão a ${largura}px, letra ${maior ? 'maior' : 'normal'}`, () => comPagina({ caminho: 'index.html', largura, reducedMotion: 'reduce' }, async (p) => {
+      if (maior) await p.click('#btn-texto');
+      await p.click('#tab-p3');
+      const fora = await p.locator('.mov-item').evaluateAll((cartoes) => cartoes.filter((c) => {
+        const limite = c.getBoundingClientRect().right;
+        return [...c.querySelectorAll('*')].some((e) => {
+          const texto = document.createRange();
+          texto.selectNodeContents(e);
+          return Math.max(e.getBoundingClientRect().right, texto.getBoundingClientRect().right) > limite + 0.5;
+        });
+      }).map((c) => c.querySelector('strong').textContent));
+      assert.deepEqual(fora, []);
+    }));
+  }
 });
