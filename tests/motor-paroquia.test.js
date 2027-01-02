@@ -327,7 +327,7 @@ test('dados oficiais: contactos, 6 Sacramentos (+ nota Ordem), movimentos, área
   assert.match(dados.NOTA_ORDEM.titulo, /Ordem/);
 
   assert.equal(dados.CATEGORIAS_MOVIMENTOS.length, 4);
-  assert.equal(dados.MOVIMENTOS.length, 17);
+  assert.equal(dados.MOVIMENTOS.length, 24);
   assert.equal(dados.MOVIMENTOS.filter((x) => x.exemplo).length, 0, 'todos os movimentos são reais');
   dados.MOVIMENTOS.forEach((x) => {
     assert.ok(dados.CATEGORIAS_MOVIMENTOS.includes(x.categoria), x.id);

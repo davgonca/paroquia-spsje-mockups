@@ -6,7 +6,7 @@ import { comPagina, verificarVista } from './apoio.mjs';
 const caminho = 'propostas/painel-de-azulejos/index.html';
 const TELEMOVEL = { caminho, largura: 390, altura: 664, reducedMotion: 'reduce' };
 const AZULEJOS = ['ano', 'missas', 'leituras', 'santo', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'movimentos', 'acolher'];
-const SALAS = ['ano', 'missas', 'leituras', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'sacramentos', 'movimentos', 'acolher', 'perguntas'];
+const SALAS = ['ano', 'missas', 'leituras', 'vela', 'calendario', 'noticias', 'ajudar', 'pedidos', 'sacramentos', 'movimentos', 'organizacao', 'acolher', 'perguntas'];
 
 const azulejo = (p, id) => p.locator(`[data-azulejo="${id}"]`);
 const comFoco = (p) => p.evaluate(() => document.activeElement.dataset.azulejo ?? document.activeElement.id);
@@ -360,7 +360,7 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
     const lista = p.locator('.por-fazer');
     assert.equal(await lista.getAttribute('open'), null);
     await lista.locator('summary').click();
-    assert.equal(await lista.locator('li').count(), 12);
+    assert.equal(await lista.locator('li').count(), 13);
     assert.match(await lista.locator('li').first().innerText(), /Quem pode responder/);
     await p.emulateMedia({ media: 'print' });
     assert.equal(await lista.isVisible(), false);
@@ -371,6 +371,60 @@ describe('painel de azulejos', { concurrency: 4 }, () => {
       if (maior) await p.click('#btn-texto');
       await p.locator('#sala-perguntas details, .por-fazer').evaluateAll((todos) => todos.forEach((d) => { d.open = true; }));
       await verificarVista(p, 'perguntas abertas');
+    }));
+  }
+
+  test('«Como nos organizamos» abre-se pelo azulejo dos grupos, mostra os grupos de cada área e devolve o foco ao azulejo', () => comPagina(TELEMOVEL, async (p) => {
+    await azulejo(p, 'movimentos').click();
+    await verso(p).getByRole('link', { name: 'Como nos organizamos' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Como nos organizamos' }).waitFor();
+    const sala = p.locator('#sala-organizacao');
+    assert.match(await sala.innerText(), /O Pároco\s+Conselho Pastoral\s+Secretariado Permanente\s+Conselho Económico/);
+    assert.equal(await sala.locator('details').count(), 7);
+    assert.equal(await sala.locator('details[open]').count(), 0);
+    await sala.getByText('Evangelização', { exact: true }).click();
+    assert.deepEqual((await sala.locator('details[open] li > span').allInnerTexts()), [
+      'Familiar', 'Famílias com Vida', 'Preparação para o Batismo (CPB)', 'Catequese Paroquial', 'Grupos de Vida',
+      'Adultos', 'Catequese de Adultos', 'Deus & Eu', 'Juvenil', 'Agrupamento 1246 — Escuteiros (CNE)', 'Grupo de Jovens'
+    ]);
+    await sala.locator('[data-voltar]').click();
+    await azulejo(p, 'movimentos').waitFor();
+    assert.equal(await comFoco(p), 'movimentos');
+  }));
+
+  test('a organização segue os nomes e o horário do Cartório, sem fechar a área aberta', () => comPagina({ ...TELEMOVEL, caminho: `${caminho}#sala-organizacao` }, async (p, ctx) => {
+    await p.locator('#sala-organizacao').getByText('Associações', { exact: true }).click();
+    const outra = await ctx.newPage();
+    await outra.goto(p.url());
+    await outra.evaluate(async () => {
+      const { estadoInicial, guardarMovimento } = await import('../../shared/motor-paroquia.js');
+      const estado = guardarMovimento(estadoInicial(new Date('2026-12-22T15:00:00Z')), { id: 'areias', nome: 'Areias renovada (Exemplo)', resumo: 'Texto novo (Exemplo).' });
+      estado.semanal.cartorio = '09h00–11h00';
+      localStorage.setItem('paroquia_spsje_demo_v1', JSON.stringify(estado));
+    });
+    await p.locator('#sala-organizacao details[open]', { hasText: 'Areias renovada (Exemplo)' }).waitFor();
+    assert.match(await p.locator('#sala-organizacao').innerText(), /09h00–11h00/);
+    await outra.close();
+    await p.getByRole('link', { name: 'Conhecer os grupos e falar com eles' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Grupos e encontros' }).waitFor();
+    await p.locator('#sala-movimentos').getByRole('link', { name: 'Como nos organizamos' }).click();
+    await p.getByRole('heading', { level: 1, name: 'Como nos organizamos' }).waitFor();
+  }));
+
+  test('em papel, a organização sai completa, mesmo com as áreas fechadas', () => comPagina({ ...TELEMOVEL, caminho: `${caminho}#sala-organizacao` }, async (p) => {
+    const aVista = () => p.locator('#organizacao li > span').evaluateAll((nomes) => nomes.filter((e) => e.checkVisibility() && e.closest('div').clientHeight > 5).length);
+    const total = await p.locator('#organizacao li > span').count();
+    assert.equal(await aVista(), 3, 'no ecrã, com tudo fechado, só se veem os três conselhos');
+    await p.emulateMedia({ media: 'print' });
+    assert.equal(await aVista(), total);
+    assert.equal(await p.getByText('Toque numa área').isVisible(), false);
+  }));
+
+  for (const [largura, maior] of [[320, false], [320, true], [390, false], [768, true], [1280, false], [1280, true]]) {
+    test(`com todas as áreas da organização abertas a ${largura}px, letra ${maior ? 'maior' : 'normal'}`, () => comPagina({ ...TELEMOVEL, largura, caminho: `${caminho}#sala-organizacao` }, async (p) => {
+      if (maior) await p.click('#btn-texto');
+      await p.locator('#sala-organizacao details').evaluateAll((todos) => todos.forEach((d) => { d.open = true; }));
+      await verificarVista(p, 'organização aberta');
     }));
   }
 

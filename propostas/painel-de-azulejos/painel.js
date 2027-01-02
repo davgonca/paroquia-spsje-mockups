@@ -10,7 +10,7 @@ import { diaTitulo, formatarProximaMissa, listar, textoPorConfirmar } from '../.
 import {
   comReferenciasPorExtenso, leiturasDoDia, ligacaoOficial, ligacaoPassoARezar, referenciaPorExtenso
 } from '../../shared/leituras.js';
-import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS } from '../../shared/paroquia-data.js';
+import { CAPELA, CONTACTOS, IGREJA, MOVIMENTOS, ORGANIZACAO } from '../../shared/paroquia-data.js';
 import { perguntasFrequentes, POR_FAZER } from '../../shared/perguntas.js';
 import { h, preencher } from '../../shared/site-publico.js';
 import {
@@ -260,7 +260,8 @@ const VERSOS = {
     return ['Grupos e encontros',
       h('p', {}, 'Quem somos, o que fazemos e quando nos encontramos. Há lugar para todas as idades.'),
       listaDeEncontros(proximosAcontecimentos(dia(), 60).filter((a) => a.movimento).slice(0, 2)),
-      botaoSala('movimentos', 'Conhecer os grupos')];
+      botaoSala('movimentos', 'Conhecer os grupos'),
+      h('a', { href: '#sala-organizacao', className: 'botao' }, 'Como nos organizamos')];
   },
   acolher() {
     return ['Precisa de nós?',
@@ -355,6 +356,8 @@ async function guardarVerso({ mergulhar = false } = {}) {
 
 /* ---------- Mergulhar numa sala ---------- */
 
+/* Salas sem azulejo próprio: o foco volta ao azulejo que as abriu */
+const AZULEJO_DA_SALA = { sacramentos: 'pedidos', organizacao: 'movimentos' };
 let alturaDaParede = 0;
 let salaAberta = '';
 
@@ -365,7 +368,7 @@ function mostrarSala(sala, desde) {
   painel.setAttribute('data-fechado', '');
   salas.forEach((s) => s.toggleAttribute('data-aberta', s === sala));
   if (antes === sala.id) return;
-  voz?.parar();
+  calarVozes();
   window.scrollTo({ top: 0, behavior: 'instant' });
   sala.querySelector('h1').focus({ preventScroll: true });
   if (!desde || semMovimento()) return;
@@ -376,13 +379,13 @@ function mostrarSala(sala, desde) {
 
 function mostrarParede() {
   if (!salaAberta) return;
-  voz?.parar();
+  calarVozes();
   const nome = salaAberta.replace('sala-', '');
   salaAberta = '';
   salas.forEach((s) => s.removeAttribute('data-aberta'));
   painel.removeAttribute('data-fechado');
   window.scrollTo({ top: alturaDaParede, behavior: 'instant' });
-  const origem = azulejos.get(nome === 'sacramentos' ? 'pedidos' : nome) ?? painel.querySelector(`a[href="#sala-${nome}"]`);
+  const origem = azulejos.get(AZULEJO_DA_SALA[nome] ?? nome) ?? painel.querySelector(`a[href="#sala-${nome}"]`);
   (origem ?? $('dia-titulo')).focus({ preventScroll: true });
 }
 
@@ -655,6 +658,54 @@ function desenharEncontros() {
     h('p', { className: 'nota' }, 'Dias e horas de exemplo, a indicar por cada grupo.'));
 }
 
+/* ---------- Sala: como nos organizamos ---------- */
+
+const areas = () => [...$('organizacao').querySelectorAll('details')];
+/* Para se ouvir tudo, as áreas têm de estar abertas: abrem-se antes de a voz começar */
+$('ouvir-organizacao').querySelector('[data-voz="tocar"]').addEventListener('click', () => areas().forEach((a) => { a.open = true; }));
+const vozOrganizacao = podeOuvir() ? ligarVoz($('ouvir-organizacao'), $('organizacao')) : null;
+$('ouvir-organizacao').hidden = !vozOrganizacao;
+
+const calarVozes = () => [voz, vozOrganizacao].forEach((v) => v?.parar());
+
+function listaDeGrupos(grupos) {
+  return h('ul', { className: 'organizacao-grupos', role: 'list' }, grupos.map((g) => {
+    const nome = g.nome ?? nomeDoMovimento(g.movimento);
+    return h('li', {},
+      h('span', { className: g.grupos && 'organizacao-ramo', 'data-ouvir': g.dito ?? nome.replace('N.ª Sr.ª', 'Nossa Senhora') }, nome),
+      g.grupos && listaDeGrupos(g.grupos));
+  }));
+}
+
+/* As áreas criam-se uma vez e só os grupos mudam com o Cartório: a que estiver aberta continua aberta */
+let organizacaoDesenhada = '';
+function desenharOrganizacao() {
+  const assinatura = JSON.stringify([estado.semanal.cartorio, estado.movimentos.map((m) => [m.id, m.nome])]);
+  if (assinatura === organizacaoDesenhada) return;
+  organizacaoDesenhada = assinatura;
+  vozOrganizacao?.parar();
+  if (!$('organizacao').childElementCount) {
+    preencher($('organizacao'),
+      h('div', { className: 'conselhos' },
+        h('p', { className: 'conselhos-paroco', 'data-ouvir': '' }, 'O Pároco'),
+        h('ul', { role: 'list' }, ORGANIZACAO.conselhos.map((c) => h('li', {}, h('span', { 'data-ouvir': '' }, c))))),
+      ORGANIZACAO.partes.map((parte) => h('section', { className: 'organizacao-parte' },
+        h('h2', { 'data-ouvir': '' }, parte.titulo),
+        parte.areas.map((a) => h('details', { className: 'sacramento-detalhes' },
+          h('summary', {}, h('span', { 'data-ouvir': '' }, a.nome)),
+          h('div', { id: `area-${a.id}`, className: 'sacramento-detalhes-corpo' }))))),
+      h('section', { className: 'organizacao-parte' },
+        h('h2', { 'data-ouvir': '' }, 'Cartório'),
+        h('p', { id: 'organizacao-cartorio' })));
+  }
+  ORGANIZACAO.partes.forEach((parte) => parte.areas.forEach((a) => preencher($(`area-${a.id}`), listaDeGrupos(a.grupos))));
+  const atende = 'de segunda a sexta-feira';
+  $('organizacao-cartorio').textContent = `É o Secretariado Paroquial. Atende ${atende}, ${estado.semanal.cartorio}.`;
+  $('organizacao-cartorio').dataset.ouvir = `O Cartório atende ${atende}, ${estado.semanal.cartorio.replaceAll('–', ' às ')}.`;
+}
+
+/* ---------- Sala: perguntas frequentes ---------- */
+
 /* As perguntas criam-se uma vez e só as respostas mudam com o horário: a que estiver aberta continua aberta */
 function desenharPerguntas() {
   const perguntas = perguntasFrequentes(estado);
@@ -683,6 +734,7 @@ function desenharTudo() {
   desenharLeituras();
   desenharCalendario();
   desenharEncontros();
+  desenharOrganizacao();
   desenharPerguntas();
   desenharVela();
 }

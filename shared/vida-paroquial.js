@@ -75,7 +75,7 @@ const ENCONTROS = [
   { titulo: 'Preparação dos Ministros da Palavra', semana: 2, vezes: [2], hora: '21h00', local: 'Igreja Paroquial', movimento: 'ministros-da-palavra', pausa: true },
   { titulo: 'Ensaio dos Acólitos', semana: 0, vezes: [1], hora: '12h30', local: 'Igreja Paroquial', movimento: 'acolitos', pausa: true },
   { titulo: 'Encontro da FNA', semana: 5, vezes: [2], hora: '21h30', local: 'Sala 1', movimento: 'fna', pausa: true },
-  { titulo: 'Encontro do núcleo das Areias', semana: 4, vezes: [3], hora: '21h00', local: 'Areias', movimento: 'areias' }
+  { titulo: 'Encontro da Associação das Areias', semana: 4, vezes: [3], hora: '21h00', local: 'Areias', movimento: 'areias' }
 ];
 
 const COM_DATA = [

@@ -121,6 +121,7 @@ export const POR_FAZER = [
   { titulo: 'Urgências', texto: 'A quem ligar fora do horário do Cartório, por um doente grave ou um falecimento.', quem: 'Pároco' },
   { titulo: 'Estacionamento e rampa', texto: 'Onde deixar o carro, por onde entra uma cadeira de rodas e onde fica durante a Missa.', quem: 'Cartório' },
   { titulo: 'Quem somos', texto: 'O pároco, a equipa e a história da paróquia.', quem: 'Pároco' },
+  { titulo: 'O que faz cada grupo', texto: 'A descrição, o dia e o lugar de encontro, pelas palavras do próprio grupo.', quem: 'Responsável de cada grupo' },
   { titulo: 'História dos azulejos', texto: 'Quem pintou o painel da igreja, quando, e o que conta.', quem: 'Pároco' },
   { titulo: 'Comunhão a doentes em casa', texto: 'Como se pede e quem a leva.', quem: 'Pároco e Ministros Extraordinários da Comunhão' },
   { titulo: 'Horários da catequese', texto: 'O dia, a hora e a sala de cada ano.', quem: 'Catequese' },
