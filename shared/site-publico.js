@@ -825,7 +825,13 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
               className: sac.urgenciaTelefonica ? 'botao botao--urgente' : 'botao'
             }, sac.urgenciaTelefonica
               ? `Ligar para o Cartório: ${CONTACTOS.telefone}`
-              : `Contactar Cartório: ${CONTACTOS.telefone}`)));
+              : `Contactar Cartório: ${CONTACTOS.telefone}`),
+          sac.equipa && h('button', {
+            type: 'button',
+            className: 'botao',
+            'data-iniciar-pedido': 'movimento',
+            'data-movimento-id': sac.equipa.movimento
+          }, sac.equipa.acaoLabel)));
       });
 
       preencher(bloco,
@@ -1899,7 +1905,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
       arquivoLista);
 
     const areasBloco = h('div', { className: 'areas-pastorais' },
-      h('h3', { className: 'areas-titulo' }, 'As 4 Áreas Pastorais'),
+      h('h3', { className: 'areas-titulo' }, 'Encontre um grupo por área'),
       h('ul', { className: 'areas-grelha', role: 'list' },
         AREAS_PASTORAIS.map((area) => h('li', {},
           h('article', { className: 'area-cartao' },
@@ -2150,7 +2156,7 @@ export function iniciarSitePublico({ propostaId = '', propostaNome = '' } = {}) 
     });
   });
 
-  /* Montagem inicial (ordem: movimentos antes do boletim para ligar os botões das 4 Áreas Pastorais) */
+  /* Montagem inicial (ordem: movimentos antes do boletim para ligar os botões das áreas) */
   obterAnunciador();
   montarSacramentos();
   montarPedidos();

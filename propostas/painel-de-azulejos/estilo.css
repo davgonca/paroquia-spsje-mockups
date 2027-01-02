@@ -952,7 +952,8 @@ html[data-sem-movimento] .verso::backdrop {
 }
 
 /* Azul da névoa a toda a volta das letras, e um contorno que só aparece em modo de alto contraste */
-.leituras [data-a-ler] {
+.leituras [data-a-ler],
+.organizacao [data-a-ler] {
   border-radius: 3px;
   outline: 2px solid transparent;
   background: var(--azul-nevoa);
@@ -1287,6 +1288,106 @@ html[data-sem-movimento] .verso::backdrop {
   font-size: 1.0625rem;
 }
 
+/* Como nos organizamos: o organograma da paróquia, com os ramos desenhados como a argamassa entre as peças */
+.organizacao {
+  display: grid;
+  gap: 2rem;
+  max-width: 46rem;
+  margin-top: 1.25rem;
+  --ramo: 2px solid var(--ouro-vidrado);
+}
+
+.conselhos {
+  display: grid;
+  justify-items: start;
+}
+
+.conselhos ul,
+.organizacao-grupos {
+  list-style: none;
+}
+
+.conselhos-paroco,
+.conselhos span {
+  display: block;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--azul-paroquial);
+  border-radius: 3px;
+  font-family: var(--letra-titulo);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--azul-paroquial);
+}
+
+.conselhos-paroco {
+  background: var(--azul-paroquial);
+  font-size: 1.6rem;
+  color: var(--superficie);
+}
+
+.conselhos-paroco[data-a-ler] {
+  color: var(--azul-paroquial);
+}
+
+.conselhos span {
+  background: var(--superficie);
+}
+
+.conselhos li {
+  position: relative;
+  padding: 0.75rem 0 0 2.5rem;
+}
+
+/* No telemóvel os ramos descem pelo lado esquerdo; a partir do tablet abrem-se em leque */
+.conselhos li::before,
+.conselhos li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+}
+
+.conselhos li::before {
+  bottom: 0;
+  border-left: var(--ramo);
+}
+
+.conselhos li:last-child::before {
+  bottom: calc(50% - 0.375rem);
+}
+
+.conselhos li::after {
+  top: calc(50% + 0.375rem);
+  width: 1.25rem;
+  border-top: var(--ramo);
+}
+
+.organizacao-parte {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.organizacao summary {
+  font-size: 1.125rem;
+}
+
+.organizacao-grupos {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1.0625rem;
+}
+
+.organizacao-grupos .organizacao-grupos {
+  margin: 0.5rem 0 0.25rem 0.25rem;
+  padding-left: 1rem;
+  border-left: var(--ramo);
+}
+
+.organizacao-ramo {
+  font-weight: 600;
+  color: var(--azul-paroquial);
+}
+
 #encontros {
   display: grid;
   gap: 1rem;
@@ -1416,6 +1517,63 @@ html[data-sem-movimento] .verso::backdrop {
   .encontros--grelha {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .conselhos {
+    justify-items: center;
+  }
+
+  .conselhos-paroco {
+    position: relative;
+    margin-bottom: 1.25rem;
+  }
+
+  .conselhos-paroco::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 1px);
+    height: 1.25rem;
+    border-left: var(--ramo);
+  }
+
+  .conselhos ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .conselhos li {
+    display: grid;
+    padding: 1.25rem 0.5rem 0;
+  }
+
+  .conselhos span {
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  .conselhos li::before,
+  .conselhos li:last-child::before {
+    bottom: auto;
+    left: calc(50% - 1px);
+    height: 1.25rem;
+  }
+
+  .conselhos li::after {
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .conselhos li:first-child::after {
+    left: 50%;
+    width: 50%;
+  }
+
+  .conselhos li:last-child::after {
+    width: 50%;
+  }
 }
 
 /* Num tablet, «Texto maior» tira uma coluna para as peças crescerem */
@@ -1466,6 +1624,20 @@ html[data-sem-movimento] .verso::backdrop {
   html[data-imprimir='horarios'] .sala-corpo > :not([data-bloco='horarios']),
   html[data-imprimir='boletim'] .sala-corpo > :not([data-bloco='boletim']) {
     display: none !important;
+  }
+
+  /* Em papel não se toca nas áreas para as abrir: saem todas com os seus grupos */
+  .organizacao .sacramento-detalhes::details-content {
+    block-size: auto !important;
+    content-visibility: visible !important;
+  }
+
+  .organizacao .sacramento-detalhes {
+    break-inside: avoid;
+  }
+
+  .organizacao summary::before {
+    display: none;
   }
 
   .sala {

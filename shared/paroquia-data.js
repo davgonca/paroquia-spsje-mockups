@@ -102,8 +102,9 @@ export const SACRAMENTOS = [
     passos: [
       'Enviar o pedido inicial ou contactar o Cartório para verificar datas disponíveis.',
       'Entregar presencialmente a documentação necessária no Cartório Paroquial.',
-      'Participar na conversa de preparação com pais e padrinhos.'
+      'Participar na preparação de pais e padrinhos, com a equipa de Preparação para o Batismo (CPB).'
     ],
+    equipa: { movimento: 'preparacao-batismo', acaoLabel: 'Falar com a equipa de preparação' },
     documentos: [
       'Assento de nascimento da criança (apresentado presencialmente no Cartório).',
       'Comprovativo de idoneidade dos padrinhos (emitido pela paróquia de residência, quando aplicável).'
@@ -228,7 +229,8 @@ export const CATEGORIAS_MOVIMENTOS = [
   'Formação e Comunidade'
 ];
 
-/* Os 17 movimentos são reais. As descrições com «(Exemplo)» esperam pelas palavras de cada responsável. */
+/* Os 24 grupos são reais: 17 confirmados pelo David em dezembro de 2026 e 7 do organograma da paróquia, que ele confirmou estar atual em janeiro de 2027.
+   As descrições com «(Exemplo)» esperam pelas palavras de cada responsável. */
 export const MOVIMENTOS = [
   {
     id: 'agrupamento-1246',
@@ -256,7 +258,7 @@ export const MOVIMENTOS = [
   },
   {
     id: 'conferencia-vicentina',
-    nome: 'Conferência Vicentina',
+    nome: 'Conferência Vicentina N.ª Sr.ª das Graças',
     resumo: 'Acompanhamento de famílias carenciadas da paróquia.',
     categoria: 'Caridade e Ação Social',
     exemplo: false,
@@ -280,8 +282,8 @@ export const MOVIMENTOS = [
   },
   {
     id: 'areias',
-    nome: 'Areias',
-    resumo: 'Núcleo das Areias (descrição a completar pelo núcleo).',
+    nome: 'Associação Cultural das Areias',
+    resumo: 'Associação da comunidade das Areias (descrição a completar pela associação).',
     categoria: 'Formação e Comunidade',
     exemplo: false,
     email: ''
@@ -345,7 +347,7 @@ export const MOVIMENTOS = [
   {
     id: 'grupos-biblicos',
     nome: 'Grupos Bíblicos',
-    resumo: 'Leitura e partilha da Bíblia em pequenos grupos (Exemplo).',
+    resumo: 'Há dois grupos: Frei Miguel Negreiros, à 3.ª feira, e Grupo I, à 6.ª feira. Leitura e partilha da Bíblia (Exemplo).',
     categoria: 'Formação e Comunidade',
     exemplo: false,
     email: ''
@@ -365,11 +367,137 @@ export const MOVIMENTOS = [
     categoria: 'Formação e Comunidade',
     exemplo: false,
     email: ''
+  },
+  {
+    id: 'preparacao-batismo',
+    nome: 'Preparação para o Batismo (CPB)',
+    resumo: 'Equipa que prepara os pais e os padrinhos para o Batismo; descrição a confirmar (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'catequese-de-adultos',
+    nome: 'Catequese de Adultos',
+    resumo: 'Caminho de fé para quem já é adulto; descrição a confirmar (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'deus-e-eu',
+    nome: 'Deus & Eu',
+    resumo: 'Grupo de adultos; descrição a confirmar (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'grupo-de-jovens',
+    nome: 'Grupo de Jovens',
+    resumo: 'Grupo para os jovens da paróquia; descrição a confirmar (Exemplo).',
+    categoria: 'Juventude e Escutismo',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'equipa-de-acolhimento',
+    nome: 'Equipa de Acolhimento',
+    resumo: 'Equipa que recebe quem chega à igreja; descrição a confirmar (Exemplo).',
+    categoria: 'Liturgia',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'biblioteca',
+    nome: 'Biblioteca',
+    resumo: 'Biblioteca da paróquia; lugar, horário e descrição a confirmar (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
+  },
+  {
+    id: 'passeios-e-peregrinacoes',
+    nome: 'Passeios e Peregrinações',
+    resumo: 'Passeios e peregrinações em comunidade; datas e descrição a confirmar (Exemplo).',
+    categoria: 'Formação e Comunidade',
+    exemplo: false,
+    email: ''
   }
 ];
 
+/* Como a paróquia se organiza, segundo o organograma afixado na paróquia.
+   `movimento` é um grupo da lista de cima, de onde vem sempre o nome; `nome` é o que não tem cartão próprio.
+   Cada grupo da lista aparece aqui uma só vez. Não leva nomes de pessoas. */
+export const ORGANIZACAO = {
+  conselhos: ['Conselho Pastoral', 'Secretariado Permanente', 'Conselho Económico'],
+  partes: [
+    {
+      titulo: 'Pastorais',
+      areas: [
+        {
+          id: 'evangelizacao',
+          nome: 'Evangelização',
+          grupos: [
+            { nome: 'Familiar', grupos: [{ movimento: 'familias-com-vida' }, { movimento: 'preparacao-batismo' }] },
+            { movimento: 'catequese' },
+            { movimento: 'grupos-de-vida' },
+            { nome: 'Adultos', grupos: [{ movimento: 'catequese-de-adultos' }, { movimento: 'deus-e-eu' }] },
+            { nome: 'Juvenil', grupos: [{ movimento: 'agrupamento-1246' }, { movimento: 'grupo-de-jovens' }] }
+          ]
+        },
+        {
+          id: 'liturgica',
+          nome: 'Litúrgica',
+          grupos: [
+            { movimento: 'ministros-da-palavra' },
+            { movimento: 'acolitos' },
+            { movimento: 'equipa-de-acolhimento' },
+            { nome: 'Grupos Corais', grupos: [{ movimento: 'geracoes-grupo-coral' }] }
+          ]
+        },
+        {
+          id: 'socio-caritativa',
+          nome: 'Sócio-caritativa',
+          grupos: [
+            { nome: 'Centro Social Paroquial' },
+            { movimento: 'mar-solidario' },
+            { movimento: 'conferencia-vicentina' },
+            { movimento: 'apoio-a-doentes' }
+          ]
+        },
+        { id: 'cultural', nome: 'Cultural', grupos: [{ movimento: 'biblioteca' }, { movimento: 'passeios-e-peregrinacoes' }] },
+        { id: 'comunicacao', nome: 'Comunicação', grupos: [{ nome: 'Redes Sociais' }] }
+      ]
+    },
+    {
+      titulo: 'Movimentos e associações',
+      areas: [
+        {
+          id: 'movimentos-apostolicos',
+          nome: 'Movimentos apostólicos',
+          grupos: [
+            {
+              movimento: 'grupos-biblicos',
+              grupos: [
+                { nome: 'Frei Miguel Negreiros (3.ª feira)', dito: 'Frei Miguel Negreiros, à terça-feira' },
+                { nome: 'Grupo I (6.ª feira)', dito: 'Grupo I, à sexta-feira' }
+              ]
+            },
+            { movimento: 'legiao-de-maria' },
+            { movimento: 'liam' },
+            { movimento: 'renovamento-carismatico' },
+            { movimento: 'fe-e-luz' }
+          ]
+        },
+        { id: 'associacoes', nome: 'Associações', grupos: [{ movimento: 'areias' }, { movimento: 'fna' }] }
+      ]
+    }
+  ]
+};
+
 /* Símbolos dos movimentos, a partir dos logótipos entregues pelo David a 30 de dezembro de 2026: só limpos e recortados.
-   O caminho conta da raiz do projeto. Faltam os do Agrupamento 1246, das Areias e da Catequese. */
+   O caminho conta da raiz do projeto. Faltam os do Agrupamento 1246, das Areias, da Catequese e dos 7 grupos que vieram do organograma. */
 export const LOGOTIPOS_MOVIMENTOS = {
   'acolitos': { ficheiro: 'img/movimentos/acolitos.webp', largura: 344, altura: 320 },
   'apoio-a-doentes': { ficheiro: 'img/movimentos/apoio-a-doentes.webp', largura: 320, altura: 320 },

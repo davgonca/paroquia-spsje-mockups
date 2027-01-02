@@ -299,8 +299,32 @@
         </div>
       </div>
       <div class="largura sala-corpo">
+        <p><a href="#sala-organizacao" class="botao">Como nos organizamos</a></p>
         <div id="encontros"></div>
         <div data-bloco="movimentos"></div>
+      </div>
+    </section>
+
+    <section id="sala-organizacao" class="sala" aria-labelledby="titulo-organizacao">
+      <div class="sala-topo">
+        <div class="largura sala-topo-linha">
+          <button type="button" class="voltar" data-voltar>Voltar ao painel</button>
+          <h1 id="titulo-organizacao" tabindex="-1">Como nos organizamos</h1>
+        </div>
+      </div>
+      <div class="largura sala-corpo">
+        <p class="sala-intro">À volta do pároco há quem o ajude a decidir e muitos grupos que dão vida à paróquia. <span data-nao-imprimir>Toque numa área para ver os seus grupos.</span></p>
+        <div>
+          <div id="ouvir-organizacao" class="ouvir" role="group" aria-label="Ouvir como nos organizamos" data-estado="parado" data-nao-imprimir hidden>
+            <button type="button" class="botao botao--forte" data-voz="tocar">Ouvir</button>
+            <button type="button" class="botao" data-voz="parar" hidden>Parar</button>
+            <button type="button" class="botao" data-voz="devagar" aria-pressed="false">Mais devagar</button>
+            <p class="ouvir-aviso" data-voz="aviso" role="status"></p>
+          </div>
+          <div id="organizacao" class="organizacao"></div>
+        </div>
+        <p data-nao-imprimir><a href="#sala-movimentos" class="botao botao--forte">Conhecer os grupos e falar com eles</a></p>
+        <p class="nota">Feito a partir do organograma afixado na paróquia.</p>
       </div>
     </section>
 

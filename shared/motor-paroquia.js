@@ -828,8 +828,9 @@ function eEstadoValidoV2(e) {
     && Array.isArray(e.emailsSimulados);
 }
 
-/* Edição da lista de movimentos. A 2 (30 de dezembro de 2026) trouxe os movimentos reais no lugar dos exemplos. */
-const MOVIMENTOS_EDICAO = 2;
+/* Edição da lista de movimentos. A 2 (dezembro de 2026) trouxe os movimentos reais no lugar dos exemplos;
+   a 3 (janeiro de 2027) trouxe os grupos e os nomes do organograma da paróquia. */
+const MOVIMENTOS_EDICAO = 3;
 /* Os exemplos tal como vinham no site: um que já não esteja assim foi escrito pelo Cartório e nunca se tira */
 const EXEMPLOS_RETIRADOS = {
   'coro-paroquial': { nome: 'Coro Paroquial', resumo: 'Animação litúrgica e canto nas celebrações dominicais e solenidades (exemplo a confirmar).', categoria: 'Liturgia', exemplo: true, email: '' },
@@ -839,15 +840,20 @@ const EXEMPLOS_RETIRADOS = {
 };
 const eExemploIntacto = (mov) => Object.hasOwn(EXEMPLOS_RETIRADOS, mov.id)
   && Object.entries(EXEMPLOS_RETIRADOS[mov.id]).every(([campo, valor]) => mov[campo] === valor);
+/* Textos do site que entretanto mudaram: só se trocam onde ainda estão como vinham */
 const TEXTOS_ANTERIORES = {
-  'ministros-da-palavra': { nome: 'Ministros da Palavra', resumo: 'Proclamação da Palavra nas celebrações litúrgicas.' }
+  'ministros-da-palavra': { nome: 'Ministros da Palavra', resumo: 'Proclamação da Palavra nas celebrações litúrgicas.' },
+  'conferencia-vicentina': { nome: 'Conferência Vicentina' },
+  areias: { nome: 'Areias', resumo: 'Núcleo das Areias (descrição a completar pelo núcleo).' },
+  'grupos-biblicos': { resumo: 'Leitura e partilha da Bíblia em pequenos grupos (Exemplo).' }
 };
 
-/* Quem já abriu o site tem a lista antiga guardada: junta-lhe os movimentos novos e tira os exemplos em que ninguém tocou,
-   sem mexer no que o Cartório escreveu nem nos grupos a que alguém já fez um pedido. */
+/* Quem já abriu o site tem uma lista antiga guardada: junta-lhe os grupos novos e tira os exemplos em que ninguém tocou,
+   sem mexer no que o Cartório escreveu nem nos grupos a que alguém já fez um pedido.
+   O Grupo de Jovens era um exemplo e afinal existe: se ninguém lhe tocou, recebe o texto de agora. */
 function atualizarMovimentos(estado) {
   if (estado.movimentosEdicao >= MOVIMENTOS_EDICAO) return estado;
-  const guardados = new Map(estado.movimentos.map((mov) => [mov.id, mov]));
+  const guardados = new Map(estado.movimentos.filter((mov) => !eExemploIntacto(mov)).map((mov) => [mov.id, mov]));
   const comPedido = new Set(estado.pedidos.map((p) => p.movimentoId));
   const oficiais = MOVIMENTOS.map((mov) => {
     const guardado = guardados.get(mov.id);

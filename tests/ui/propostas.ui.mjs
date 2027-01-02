@@ -252,6 +252,14 @@ describe('formulário de pedidos', { concurrency: 4 }, () => {
     assert.equal(await p.inputValue('#pedido-movimento'), 'acolitos');
   }));
 
+  test('do guia do Batismo fala-se com a equipa de preparação, já escolhida no formulário', () => comPagina({ caminho: CASA, reducedMotion: 'reduce' }, async (p) => {
+    const batismo = p.locator('[data-sacramento="batismo"]');
+    await batismo.getByRole('button', { name: 'Falar com a equipa de preparação' }).click();
+    assert.equal(await p.locator('[data-tipo-pedido="movimento"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await p.locator('#pedido-movimento option:checked').textContent(), 'Preparação para o Batismo (CPB)');
+    assert.equal(await p.locator('[data-sacramento]').getByRole('button', { name: 'Falar com a equipa de preparação' }).count(), 1);
+  }));
+
   test('depois de enviar, um novo pedido do mesmo tipo começa limpo e com data', () => comPagina({ caminho: CASA, reducedMotion: 'reduce' }, async (p) => {
     await p.fill('#pedido-intencao', 'Por X (Exemplo)');
     await p.fill('#pedido-nome', 'A (Exemplo)');

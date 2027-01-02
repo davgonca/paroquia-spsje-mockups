@@ -53,7 +53,7 @@ describe('símbolos dos movimentos', { concurrency: 4 }, () => {
   for (const caminho of PROPOSTAS) {
     test(`${caminho}: cada cartão mostra o símbolo do seu movimento, inteiro e sem repetir o nome aos leitores de ecrã`, () => comPagina({ caminho, reducedMotion: 'reduce' }, async (p) => {
       await abrirSalaDe(p, '[data-bloco="movimentos"]');
-      assert.equal(await p.locator('.movimento-cartao').count(), 17);
+      assert.equal(await p.locator('.movimento-cartao').count(), MOVIMENTOS.length);
       for (const { id, nome } of MOVIMENTOS) {
         const img = p.locator(`.movimento-cartao[data-movimento-id="${id}"] img`);
         assert.equal(await img.count(), LOGOTIPOS_MOVIMENTOS[id] ? 1 : 0, nome);
@@ -92,7 +92,7 @@ describe('símbolos dos movimentos', { concurrency: 4 }, () => {
     const nomes = p.locator('.mov-item:visible strong');
     assert.deepEqual(await nomes.allTextContents(), MOVIMENTOS.map((m) => m.nome));
     await p.click('[data-mov-filter="caridade"]');
-    assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina', 'Mar Solidário', 'Movimento de Apoio a Doentes']);
+    assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina N.ª Sr.ª das Graças', 'Mar Solidário', 'Movimento de Apoio a Doentes']);
   }));
 
   test('a página das cinco propostas acompanha o que o Cartório muda, sem perder o filtro escolhido', () => comPagina({ caminho: 'index.html', reducedMotion: 'reduce' }, async (p, ctx) => {
@@ -110,7 +110,7 @@ describe('símbolos dos movimentos', { concurrency: 4 }, () => {
     });
     const nomes = p.locator('.mov-item:visible strong');
     await nomes.filter({ hasText: 'Mar Solidário renovado (Exemplo)' }).waitFor();
-    assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina', 'Grupo de caridade novo (Exemplo)', 'Mar Solidário renovado (Exemplo)', 'Movimento de Apoio a Doentes']);
+    assert.deepEqual((await nomes.allTextContents()).sort(), ['Conferência Vicentina N.ª Sr.ª das Graças', 'Grupo de caridade novo (Exemplo)', 'Mar Solidário renovado (Exemplo)', 'Movimento de Apoio a Doentes']);
     assert.equal(await p.locator('[data-mov-filter="caridade"]').getAttribute('aria-pressed'), 'true');
     await p.click('[data-mov-filter="todos"]');
     assert.equal(await p.locator('.mov-item:visible').count(), MOVIMENTOS.length + 2);

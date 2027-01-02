@@ -146,3 +146,33 @@ describe('ouvir as leituras', { concurrency: 4 }, () => {
     }
   }
 });
+
+describe('ouvir como a paróquia se organiza', { concurrency: 4 }, () => {
+  const ORGANIZACAO = { ...NATAL, caminho: 'propostas/painel-de-azulejos/index.html#sala-organizacao' };
+  const grupo = (p) => p.locator('#ouvir-organizacao');
+
+  test('abre as áreas e lê tudo por ordem, com os dias por extenso', () => comPagina(ORGANIZACAO, async (p) => {
+    assert.deepEqual(await ditas(p), [], 'nada começa sozinho');
+    await grupo(p).getByRole('button', { name: 'Ouvir', exact: true }).click();
+    assert.equal(await p.locator('#organizacao details:not([open])').count(), 0);
+    assert.equal(await p.locator('#organizacao [data-a-ler]').textContent(), 'O Pároco');
+    while (!await p.evaluate(() => window.vozFalsa.calada())) await acabar(p);
+    const tudo = await ditas(p);
+    assert.deepEqual(tudo.slice(0, 8), ['O Pároco', 'Conselho Pastoral', 'Secretariado Permanente', 'Conselho Económico', 'Pastorais', 'Evangelização', 'Familiar', 'Famílias com Vida']);
+    for (const dita of ['Conferência Vicentina Nossa Senhora das Graças', 'Frei Miguel Negreiros, à terça-feira', 'Grupo I, à sexta-feira', 'Associação Cultural das Areias']) assert.ok(tudo.includes(dita), dita);
+    assert.match(tudo.at(-1), /^O Cartório atende de segunda a sexta-feira/);
+  }));
+
+  test('cala-se ao sair da sala', () => comPagina(ORGANIZACAO, async (p) => {
+    await grupo(p).getByRole('button', { name: 'Ouvir', exact: true }).click();
+    await p.locator('#sala-organizacao [data-voltar]').click();
+    await p.locator('[data-azulejo="movimentos"]').waitFor();
+    assert.equal(await p.evaluate(() => window.vozFalsa.calada()), true);
+  }));
+
+  test('a ler, a 320px e com letra maior, a página continua em ordem', () => comPagina({ ...ORGANIZACAO, largura: 320 }, async (p) => {
+    await p.click('#btn-texto');
+    await grupo(p).getByRole('button', { name: 'Ouvir', exact: true }).click();
+    await verificarVista(p, 'organização a ler');
+  }));
+});

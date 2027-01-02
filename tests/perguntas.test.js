@@ -66,9 +66,10 @@ describe('perguntas frequentes', () => {
   });
 });
 
-test('a lista «Por fazer» tem os doze pontos, cada um com quem pode responder', () => {
-  assert.equal(POR_FAZER.length, 12);
-  assert.equal(new Set(POR_FAZER.map((p) => p.titulo)).size, 12);
+test('a lista «Por fazer» tem os treze pontos, cada um com quem pode responder', () => {
+  assert.equal(POR_FAZER.length, 13);
+  assert.equal(new Set(POR_FAZER.map((p) => p.titulo)).size, 13);
+  assert.ok(POR_FAZER.some((p) => p.titulo === 'O que faz cada grupo'));
   for (const p of POR_FAZER) assert.ok(p.texto.endsWith('.') && p.quem, p.titulo);
 });
 
